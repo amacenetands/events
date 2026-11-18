@@ -1,0 +1,10 @@
+name: Dorset Museum
+url: https://www.dorsetmuseum.org/whats-on/
+city: bournemouth
+extract:
+- jsonld
+- adapter
+- llm
+source: llm
+today: 2026-11-18
+notes: Dorset Museum (Dorchester, regional) what's on grid; cards link per-event pages.

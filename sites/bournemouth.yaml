@@ -1,0 +1,311 @@
+# bournemouth venues (/new-city): Bournemouth, Poole, Christchurch, Wimborne conurbation.
+# Schema: src/config.py VenueConfig. `hint` is sent to the LLM, `about` never.
+venues:
+- name: Bournemouth International Centre (BIC)
+  url: https://www.bic.co.uk/whats-on
+  tags: [bournemouth]
+  type: concert-hall
+  category_hint: concert
+  about: BH Live arena/conference centre. Server-rendered, RSS feed exists (https://www.bic.co.uk/feed.rss).
+- name: Bournemouth Pavilion
+  url: https://www.bournemouthpavilion.co.uk/whats-on
+  tags: [bournemouth]
+  type: theatre
+  category_hint: theatre
+  about: BH Live Pavilion theatre + ballroom. Same CMS as BIC.
+- name: Lighthouse Poole
+  url: https://www.lighthousepoole.co.uk/whats-on/
+  tags: [family, poole]
+  type: arts-centre
+  category_hint: theatre
+  extract: [spektrix, jsonld, llm]
+- name: The Regent Centre Christchurch
+  url: https://www.regentcentre.co.uk/whats-on
+  tags: [family, christchurch]
+  type: theatre
+  category_hint: theatre
+  extract: [spektrix, jsonld, llm]
+- name: Bournemouth Symphony Orchestra
+  url: https://bsolive.com/whats-on
+  tags: [bournemouth]
+  type: concert-hall
+  category_hint: concert
+  extract: [spektrix, jsonld, llm]
+- name: Pavilion Dance South West
+  url: https://pdsw.org.uk/whats-on/
+  tags: [family, bournemouth]
+  type: arts-centre
+  category_hint: theatre
+  extract: [spektrix, jsonld, llm]
+- name: Poole Museum
+  url: https://www.poolemuseum.org.uk/discover/exhibitions
+  tags: [family, museums, poole]
+  type: museum
+  category_hint: exhibition
+  disabled: true
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: disabled
+    note: "Contensis page embeds event JSON in inline state on /whats-on; parse it (dated slugs)"
+    checked: 2026-11-18
+- name: Highcliffe Castle
+  url: https://www.highcliffecastle.co.uk/events/
+  tags: [family, christchurch]
+  type: heritage
+  category_hint: other
+- name: O2 Academy Bournemouth
+  url: https://www.o2academybournemouth.co.uk/
+  tags: [bournemouth]
+  type: music-venue
+  category_hint: concert
+- name: Shelley Theatre
+  url: https://www.shelleytheatre.co.uk/
+  tags: [bournemouth]
+  type: theatre
+  category_hint: theatre
+  fetch: {mode: browser}
+  disabled: true
+  health:
+    issue: dead_site
+    verdict: wontfix
+    symptom: disabled
+    note: "Theatre still closed; month tabs index.php?mIndex=N server-rendered but list no events"
+    checked: 2026-11-18
+    tried: [alt_url, ticketing]
+- name: Tivoli Theatre Wimborne
+  url: https://www.tivoliwimborne.co.uk/whats-on
+  tags: [family]
+  type: theatre
+  category_hint: theatre
+- name: Bournemouth Council What's On
+  url: https://www.bournemouth.co.uk/whats-on/events
+  tags: [bournemouth]
+  type: aggregator
+  category_hint: other
+  must_determine_venue: true
+- name: Bournemouth Family Events
+  url: https://www.bournemouth.co.uk/whats-on/events/family-events
+  tags: [family, bournemouth]
+  type: aggregator
+  category_hint: kids
+  must_determine_venue: true
+- name: Bournemouth Music Events
+  url: https://www.bournemouth.co.uk/whats-on/events/music-events
+  tags: [bournemouth]
+  type: aggregator
+  category_hint: concert
+  must_determine_venue: true
+- name: Poole Tourism What's On
+  url: https://www.pooletourism.com/whats-on/events
+  tags: [poole]
+  type: aggregator
+  category_hint: other
+  must_determine_venue: true
+- name: BCP Family Information Directory What's On
+  url: https://www.fid.bcpcouncil.gov.uk/family-information-directory/whats-on
+  tags: [family]
+  type: aggregator
+  category_hint: kids
+  must_determine_venue: true
+- name: The Old Fire Station
+  url: https://www.theoldfirestation.co.uk/?allEvents=1
+  tags: [bournemouth]
+  type: music-venue
+  category_hint: concert
+- name: Christchurch Priory
+  url: https://www.christchurchpriory.org/events
+  tags: [christchurch]
+  type: church
+  category_hint: other
+  extract: [jsonld, llm]
+- name: St Peter's Church Bournemouth
+  url: https://www.stpetersbournemouth.org.uk/events-and-services/
+  tags: [bournemouth]
+  type: church
+  category_hint: concert
+  hint: "Concerts and special events only; skip routine services, prayer and worship times."
+- name: St Peter's Lunchtime Concerts
+  url: https://www.stpetersbournemouth.org.uk/music/lunchtime-concerts/
+  tags: [bournemouth]
+  type: church
+  category_hint: concert
+  disabled: true
+  health:
+    issue: other
+    verdict: watch
+    symptom: disabled
+    note: "Redundant: stpetersbournemouth.org.uk/events/ calendar covers recitals; keep disabled"
+    checked: 2026-11-18
+- name: Compton Acres
+  url: https://www.comptonacres.co.uk/whats-on
+  tags: [family, poole]
+  type: garden
+  category_hint: other
+  fetch: {mode: browser}
+  disabled: true
+  health:
+    issue: llm_zero
+    verdict: open
+    symptom: disabled
+    note: "Plain GET now shows dated list (DD/MM/YYYY); re-enable, drop browser mode, recrawl"
+    checked: 2026-11-18
+- name: Kingston Lacy (National Trust)
+  url: https://www.nationaltrust.org.uk/visit/dorset/kingston-lacy/events
+  tags: [family]
+  type: heritage
+  category_hint: other
+  fetch: {mode: browser}
+- name: Dorset Museum
+  url: https://www.dorsetmuseum.org/whats-on/
+  tags: [family, museums]
+  type: museum
+  category_hint: exhibition
+  about: "Dorchester, ~40 km: outside the 12 km radius; regional museum. Drop if noisy."
+- name: BCP Libraries Events
+  url: https://www.bcpcouncil.gov.uk/libraries/events-and-courses-at-our-libraries
+  tags: [family, libraries]
+  type: library
+  category_hint: kids
+  disabled: true
+  health:
+    issue: other
+    verdict: open
+    symptom: disabled
+    note: "Events only in monthly PDF /Assets/Libraries/Whats-on-at-our-libraries.pdf; add PDF adapter"
+    checked: 2026-11-18
+- name: Arts University Bournemouth Events
+  url: https://www.aub.ac.uk/events
+  tags: [bournemouth]
+  type: university
+  category_hint: lecture
+- name: Oceanarium Bournemouth
+  url: https://www.oceanarium.co.uk/
+  tags: [family]
+  type: attraction
+  category_hint: kids
+  disabled: true
+  health:
+    issue: off_topic
+    verdict: wontfix
+    symptom: disabled
+    note: "Attraction homepage, no dated events; /events and /whats-on 404"
+    checked: 2026-11-18
+    tried: [alt_url]
+- name: Bournemouth Little Theatre Club
+  url: https://www.bournemouthlittletheatre.co.uk/
+  tags: [bournemouth]
+  type: theatre
+  category_hint: theatre
+  fetch: {mode: browser}
+- name: Bournemouth Air Festival
+  url: https://www.bournemouthairfestival.co.uk/
+  tags: [family, festival]
+  type: festival
+  category_hint: festival
+  fetch: {mode: browser}
+  disabled: true
+  health:
+    issue: dead_site
+    verdict: wontfix
+    symptom: disabled
+    note: "Site says festival cancelled by council; no events published"
+    checked: 2026-11-18
+    tried: [alt_url]
+- name: Russell-Cotes Art Gallery & Museum
+  url: https://russellcotes.com/whats-on/
+  tags: [family, museums]
+  type: museum
+  category_hint: exhibition
+  disabled: true
+  health:
+    issue: conn_error
+    verdict: watch
+    symptom: disabled
+    note: "Plain GET now 200 with dated listing (exhibitions, tours, events); re-enable and crawl"
+    checked: 2026-11-18
+- name: Vue Poole
+  url: https://www.myvue.com/cinema/poole/whats-on
+  type: cinema
+  category_hint: other
+  disabled: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: "Cloudflare challenge ('Just a moment'); sitemap 403, no feed/API"
+    checked: 2026-11-18
+    tried: [feed, api, alt_url]
+- name: Odeon Bournemouth
+  url: https://www.odeon.co.uk/cinemas/bournemouth-bh2/
+  type: cinema
+  category_hint: other
+  disabled: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: "403 with challenge page; sitemap/RSS also 403; no feed/API"
+    checked: 2026-11-18
+    tried: [feed, api, alt_url]
+- name: Museum of East Dorset
+  url: https://www.museumofeastdorset.co.uk/
+  tags: [museums]
+  type: museum
+  category_hint: exhibition
+  disabled: true
+  health:
+    issue: conn_error
+    verdict: watch
+    symptom: disabled
+    note: "Recovered: plain GET 200; /events/ has dated events; re-enable and crawl"
+    checked: 2026-11-18
+- name: Moors Valley Country Park
+  url: https://moors-valley.co.uk/events/
+  tags: [family]
+  type: park
+  category_hint: kids
+  fetch: {mode: browser}
+  disabled: true
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: disabled
+    note: "Events page links Christmas sub-pages (Santa Specials, Bunker Night Walk); crawl those for dates"
+    checked: 2026-11-18
+- name: Dorset Wildlife Trust Events
+  url: https://www.dorsetwildlifetrust.org.uk/events
+  tags: [family]
+  type: nature
+  category_hint: other
+- name: Bournemouth Natural Science Society
+  url: https://bnss.org.uk/events/upcoming-events/
+  tags: [museums]
+  type: society
+  category_hint: lecture
+- name: Bournemouth Exhibitions (council)
+  url: https://www.bournemouth.co.uk/whats-on/exhibitions
+  tags: [museums, bournemouth]
+  type: aggregator
+  category_hint: exhibition
+  must_determine_venue: true
+- name: Bournemouth Festivals (council)
+  url: https://www.bournemouth.co.uk/whats-on/festivals
+  tags: [family, festival, bournemouth]
+  type: aggregator
+  category_hint: festival
+  must_determine_venue: true
+- name: Bournemouth Sports Events (council)
+  url: https://www.bournemouth.co.uk/whats-on/events/sports-events
+  tags: [bournemouth]
+  type: aggregator
+  category_hint: other
+  must_determine_venue: true
+  disabled: true
+  health:
+    issue: off_topic
+    verdict: wontfix
+    symptom: disabled
+    note: "Council sports list (parkrun, runs); not cultural, intentionally excluded"
+    checked: 2026-11-18
+    tried: [alt_url]

@@ -1,0 +1,10 @@
+name: Bournemouth International Centre (BIC)
+url: https://www.bic.co.uk/whats-on
+city: bournemouth
+extract:
+- jsonld
+- adapter
+- llm
+source: llm
+today: 2026-11-18
+notes: BH Live listing (li.o-grid__item cards, first 6; no JSON-LD Event, LLM extracts). Times only in <time datetime> attributes, not visible text. 2026-11-18 fetch.

@@ -1,0 +1,10 @@
+name: University Museum of Zoology
+url: https://www.museum.zoo.cam.ac.uk/events
+city: cambridge
+extract:
+- jsonld
+- adapter
+- llm
+source: llm
+today: 2026-11-18
+notes: 'Page fetched 2026-11-18 via the cambridge crawl (http). LLM venue: llm_reply.json recorded with deepseek. Gold urls = per-event links on the page; listing URL when none.'

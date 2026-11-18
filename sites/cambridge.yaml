@@ -1,0 +1,344 @@
+# cambridge venues (/new-city)
+venues:
+- name: Cambridge Junction
+  url: https://www.junction.co.uk/whats-on/
+  category_hint: concert
+  extract:
+  - spektrix
+  - jsonld
+  - llm
+- name: ADC Theatre
+  url: https://www.adctheatre.com/whats-on/
+  category_hint: theatre
+  extract:
+  - spektrix
+  - jsonld
+  - llm
+  about: Also lists Corpus Playroom shows (shared Spektrix).
+- name: Cambridge Corn Exchange
+  url: https://www.cornex.co.uk/events
+  category_hint: concert
+- name: Cambridge Folk Festival
+  url: https://www.cambridgefolkfestival.co.uk/events
+  category_hint: festival
+- name: Arts Theatre Cambridge
+  url: https://www.artstheatre.co.uk/whats-on
+  category_hint: theatre
+  disabled: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: 'Cloudflare ''Just a moment'' challenge on whats-on; no feed found'
+    checked: 2026-11-18
+    tried: [feed, alt_url]
+- name: Fitzwilliam Museum Events
+  url: https://fitzmuseum.cam.ac.uk/events
+  category_hint: exhibition
+  disabled: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: 'Hub page only; events on tickets.museums.cam.ac.uk (Incapsula wall)'
+    checked: 2026-11-18
+    tried: [ticketing, alt_url]
+- name: Fitzwilliam Museum Exhibitions
+  url: https://fitzmuseum.cam.ac.uk/plan-your-visit/exhibitions
+  category_hint: exhibition
+  disabled: true
+  health:
+    issue: no_dates
+    verdict: open
+    symptom: disabled
+    note: 'Atom feed lacks dates; page 200 w/ UA, fetch exhibition detail pages for dates'
+    checked: 2026-11-18
+- name: Kettle's Yard
+  url: https://www.kettlesyard.co.uk/whats-on/
+  category_hint: gallery
+  disabled: true
+  health:
+    issue: conn_error
+    verdict: wontfix
+    symptom: disabled
+    note: 'TLS cert name mismatch persists; http:// gives 404; apex host also fails'
+    checked: 2026-11-18
+    tried: [alt_url]
+- name: Whipple Museum of the History of Science
+  url: https://www.whipplemuseum.cam.ac.uk/events
+  category_hint: exhibition
+- name: University Museum of Zoology
+  url: https://www.museum.zoo.cam.ac.uk/events
+  category_hint: exhibition
+- name: Sedgwick Museum of Earth Sciences
+  url: https://www.sedgwickmuseum.org/whats-on
+  category_hint: exhibition
+  disabled: true
+  health:
+    issue: conn_error
+    verdict: wontfix
+    symptom: disabled
+    note: 'Self-signed TLS cert persists on apex and www'
+    checked: 2026-11-18
+    tried: [alt_url]
+- name: Polar Museum
+  url: https://www.spri.cam.ac.uk/museum/events/
+  category_hint: exhibition
+- name: Museum of Cambridge
+  url: https://www.museumofcambridge.org.uk/events/
+  category_hint: exhibition
+- name: Cambridge Science Centre
+  url: https://www.cambridgesciencecentre.org/whats-on/
+  tags:
+  - family
+  category_hint: kids
+  fetch:
+    mode: browser
+- name: Centre for Computing History
+  url: https://www.computinghistory.org.uk/
+  tags:
+  - family
+  category_hint: exhibition
+- name: Cambridge University Botanic Garden
+  url: https://www.botanic.cam.ac.uk/whats-on/
+  tags:
+  - family
+  category_hint: other
+- name: Faculty of Music (West Road Concert Hall)
+  url: https://www.mus.cam.ac.uk/events
+  category_hint: concert
+- name: King's College Chapel Concerts
+  url: https://kingscollegechoir.com/events/concerts-at-kings/
+  category_hint: concert
+- name: St John's College Events and Services
+  url: https://www.joh.cam.ac.uk/about-us/events-and-services
+  category_hint: concert
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: St John's College Choir
+  url: https://www.sjcchoir.co.uk/events/
+  category_hint: concert
+  disabled: true
+  health:
+    issue: http_403
+    verdict: open
+    symptom: disabled
+    note: 'Plain GET now 200 with 7 dated events; WP Tribe API /wp-json/tribe/events/v1/events works'
+    checked: 2026-11-18
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: Corpus Christi College Events
+  url: https://www.corpus.cam.ac.uk/events
+  category_hint: lecture
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: Jesus College Events
+  url: https://www.jesus.cam.ac.uk/college/events
+  category_hint: concert
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: Pembroke College Events
+  url: https://www.pem.cam.ac.uk/college/events
+  category_hint: lecture
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: Sidney Sussex College Events
+  url: https://www.sid.cam.ac.uk/about-sidney/events
+  category_hint: lecture
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+  disabled: true
+  health:
+    issue: off_topic
+    verdict: wontfix
+    symptom: disabled
+    note: 'Only alumni/donor events; Public audience filter returns no results'
+    checked: 2026-11-18
+    tried: [alt_url]
+- name: Cambridge Festival (University)
+  url: https://www.festival.cam.ac.uk/events
+  category_hint: festival
+- name: University of Cambridge What's On
+  url: https://www.admin.cam.ac.uk/whatson/
+  category_hint: lecture
+- name: Cambridge Talks (talks.cam)
+  url: https://talks.cam.ac.uk/
+  category_hint: lecture
+- name: Cambridge Literary Festival
+  url: https://www.cambridgeliteraryfestival.com/whats-on/
+  category_hint: festival
+- name: Cambridge Jazz Festival
+  url: https://www.cambridgejazzfestival.com/all-events
+  category_hint: festival
+- name: Cambridge Philharmonic Society
+  url: https://cambridgephilharmonic.com/whats-on/
+  category_hint: concert
+- name: Cambridge Early Music
+  url: https://www.cambridgeearlymusic.org/whats-on/upcoming-concerts-and-events/
+  category_hint: concert
+- name: Cambridge Shakespeare Festival
+  url: https://cambridgeshakespeare.com/
+  category_hint: theatre
+- name: Ely Cathedral
+  url: https://www.elycathedral.org/events
+  category_hint: concert
+- name: Great St Mary's University Church
+  url: https://www.greatstmarys.org/whats-on
+  category_hint: concert
+- name: Centre for Music Performance (all college concerts)
+  url: https://www.cmp.cam.ac.uk/events/
+  category_hint: concert
+  about: University-wide concert aggregator (college chapels, series)
+- name: Cambridge Live Tickets (all Cambridge Live venues)
+  url: https://www.cambridgelivetickets.co.uk/events
+  category_hint: concert
+- name: Girton College Events
+  url: https://www.girton.cam.ac.uk/upcoming-events
+  category_hint: lecture
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: St Catharine's College Kellaway Concerts
+  url: https://www.caths.cam.ac.uk/about-us/music/kellaway-concerts
+  category_hint: concert
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: Christ's College Events
+  url: https://www.christs.cam.ac.uk/events
+  category_hint: lecture
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: Homerton College Events
+  url: https://www.homerton.cam.ac.uk/current-members/events
+  category_hint: lecture
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: Robinson College Events
+  url: https://www.robinson.cam.ac.uk/events
+  category_hint: lecture
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: Selwyn College Events
+  url: https://www.sel.cam.ac.uk/events
+  category_hint: lecture
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: Wolfson College What's On
+  url: https://www.wolfson.cam.ac.uk/college-life/whats-on
+  category_hint: lecture
+  hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
+    days, and members-only events.'
+- name: Wimpole Estate (National Trust)
+  url: https://www.nationaltrust.org.uk/visit/cambridgeshire/wimpole-estate/whats-on
+  tags:
+  - family
+  category_hint: other
+  disabled: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: 'whats-on 404s, parent page behind Radware challenge; no NT feed'
+    checked: 2026-11-18
+    tried: [alt_url, feed]
+- name: Anglesey Abbey (National Trust)
+  url: https://www.nationaltrust.org.uk/visit/cambridgeshire/anglesey-abbey-gardens-and-lordship-of-bottisham/whats-on
+  tags:
+  - family
+  category_hint: other
+  disabled: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: 'Radware ''verifying your browser'' challenge; no NT feed/API'
+    checked: 2026-11-18
+    tried: [alt_url, feed]
+- name: Visit Cambridge What's On
+  url: https://www.visitcambridge.org/whats-on/
+  category_hint: other
+  type: aggregator
+  must_determine_venue: true
+- name: Cambridge News What's On
+  url: https://www.cambridge-news.co.uk/whats-on/
+  category_hint: other
+  type: aggregator
+  must_determine_venue: true
+  disabled: true
+  health:
+    issue: off_topic
+    verdict: wontfix
+    symptom: disabled
+    note: 'Page is editorial/shopping news, not event listing; RSS is news only'
+    checked: 2026-11-18
+    tried: [feed, alt_url]
+- name: Cambridge Science Festival
+  url: https://cambridgesciencefestival.org/
+  tags:
+  - family
+  category_hint: festival
+  disabled: true
+  health:
+    issue: off_topic
+    verdict: wontfix
+    symptom: disabled
+    note: 'Site is MIT Science Festival (Cambridge MA, US), wrong Cambridge'
+    checked: 2026-11-18
+    tried: [alt_url]
+- name: Cambridge Open Studios
+  url: https://camopenstudios.org/
+  category_hint: gallery
+  disabled: true
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: 'Plain GET 200 with dated Events Calendar list; pipeline fetcher drops conn, try UA/HTTP1.1'
+    checked: 2026-11-18
+- name: Mumford Theatre (ARU)
+  url: https://www.anglia.ac.uk/ruskin/en/home/microsites/mumford_theatre.html
+  category_hint: theatre
+  disabled: true
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: 'anglia.ac.uk TLS fails but redirects to aru.ac.uk; find Mumford listing there'
+    checked: 2026-11-18
+- name: Storey's Field Centre
+  url: https://www.storeysfieldcentre.org.uk/
+  tags:
+  - family
+  category_hint: other
+  disabled: true
+  health:
+    issue: http_403
+    verdict: open
+    symptom: disabled
+    note: 'Plain GET now 200 with dated listing (day, month, time); re-enable'
+    checked: 2026-11-18
+- name: Stapleford Granary
+  url: http://staplefordgranary.org.uk/
+  category_hint: concert
+  disabled: true
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: 'Use https://www.staplefordgranary.org.uk/events: 200, dated list with Spektrix refs'
+    checked: 2026-11-18
+- name: Cambridge Summer Music Festival
+  url: https://cambridgesummermusic.com/
+  category_hint: festival
+- name: Cambridge University Library What's On
+  url: https://www.lib.cam.ac.uk/whats-on
+  category_hint: exhibition
+- name: Visit Ely What's On
+  url: https://www.visitely.org.uk/whats-on
+  category_hint: other
+  type: aggregator
+  must_determine_venue: true
+- name: Wildlife Trust BCN Events
+  url: https://www.wildlifebcn.org/events
+  tags:
+  - family
+  category_hint: other

@@ -1,0 +1,22 @@
+- title: Taster tour
+  date: '2026-12-09'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '17:15'
+  price: null
+  url: https://www.lib.cam.ac.uk/node/1545301
+  sessions_known: true
+  start_known: true
+  evidence: 9 Dec Taster tour 5:15pm to 6:00pm
+- title: Taster Tour
+  date: '2026-12-12'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '10:15'
+  price: null
+  url: https://www.lib.cam.ac.uk/node/1550841
+  sessions_known: true
+  start_known: true
+  evidence: 12 Dec Taster Tour 10:15-11:00

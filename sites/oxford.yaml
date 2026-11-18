@@ -1,0 +1,336 @@
+# oxford venues (/new-city)
+venues:
+- name: Ashmolean Museum
+  url: https://www.ashmolean.org/events
+  tags: [museums, family]
+  category_hint: exhibition
+- name: Pitt Rivers Museum
+  url: https://prm.ox.ac.uk/events
+  tags: [museums, family]
+  category_hint: other
+  fetch: {mode: browser}
+- name: Oxford University Museum of Natural History
+  url: https://oumnh.ox.ac.uk/events-at-the-museum-of-natural-history
+  tags: [museums, family]
+  category_hint: other
+- name: History of Science Museum
+  url: https://hsm.ox.ac.uk/whats-on
+  tags: [museums, family]
+  category_hint: other
+  fetch: {mode: browser}
+- name: Modern Art Oxford
+  url: https://modernartoxford.org.uk/whats-on/
+  tags: [museums, family]
+  category_hint: gallery
+- name: Story Museum
+  url: https://www.storymuseum.org.uk/whats-on
+  tags: [museums, family]
+  category_hint: kids
+  extract: [spektrix, jsonld, llm]
+- name: Museum of Oxford
+  url: https://museumofoxford.org/events/
+  tags: [museums]
+  category_hint: other
+- name: Oxford Playhouse
+  url: https://www.oxfordplayhouse.com/whats-on/
+  tags: [theatres, family]
+  category_hint: theatre
+  extract: [spektrix, jsonld, llm]
+- name: Old Fire Station
+  url: https://oldfirestation.org.uk/whats-on
+  tags: [theatres]
+  category_hint: theatre
+- name: North Wall Arts Centre
+  url: https://www.thenorthwall.com/whats-on
+  tags: [theatres, family]
+  category_hint: theatre
+- name: Pegasus Theatre
+  url: https://pegasustheatre.org.uk/shows/
+  tags: [theatres, family]
+  category_hint: theatre
+  fetch: {mode: browser}
+- name: Sheldonian Theatre
+  url: https://www.sheldonian.ox.ac.uk/whats-on
+  tags: [concerts]
+  category_hint: concert
+- name: Jacqueline du Pre Music Building
+  url: https://www.st-hildas.ox.ac.uk/jdp-music-building/events-schedule
+  tags: [concerts]
+  category_hint: concert
+- name: Holywell Music Room
+  url: https://www.music.ox.ac.uk/upcoming-events
+  tags: [concerts]
+  category_hint: concert
+  fetch: {mode: browser}
+- name: Oxford Union
+  url: https://www.oxford-union.org/events
+  tags: [talks]
+  category_hint: lecture
+  fetch: {mode: browser}
+- name: Bodleian Libraries Visit
+  url: https://visit.bodleian.ox.ac.uk/events-exhibitions
+  tags: [talks, museums]
+  category_hint: lecture
+  fetch: {mode: browser}
+- name: Botanic Garden
+  url: https://www.obga.ox.ac.uk/whats-on
+  tags: [family]
+  category_hint: other
+  fetch: {mode: browser}
+- name: Oxford Lieder Festival
+  url: https://oxfordsong.org/events
+  tags: [concerts]
+  category_hint: festival
+  extract: [spektrix, jsonld, llm]
+- name: Oxford Philharmonic
+  url: https://www.oxfordphil.com/
+  tags: [concerts]
+  category_hint: concert
+  extract: [spektrix, jsonld, llm]
+- name: Oxford Literary Festival
+  url: https://www.oxfordliteraryfestival.com/events
+  tags: [talks]
+  category_hint: festival
+  disabled: true
+  health:
+    issue: dead_site
+    verdict: wontfix
+    symptom: disabled
+    note: "Old domain is stale 2011 page; oxfordlitfest.com no DNS; no feed"
+    checked: 2026-11-18
+    tried: [alt_url, feed]
+- name: O2 Academy Oxford
+  url: https://www.o2academyoxford.co.uk/
+  tags: [concerts]
+  category_hint: concert
+- name: Oxford Castle and Prison
+  url: https://www.oxfordcastleandprison.co.uk/whats-on/
+  tags: [museums, family]
+  category_hint: other
+- name: Ultimate Picture Palace
+  url: https://www.uppcinema.com/
+  tags: [cinema]
+  category_hint: other
+- name: Phoenix Picturehouse
+  url: https://www.picturehouses.com/cinema/phoenix-picturehouse
+  tags: [cinema]
+  category_hint: other
+- name: Oxford Bach Choir
+  url: https://www.oxfordbachchoir.org/concerts-and-activities/
+  tags: [concerts]
+  category_hint: concert
+  fetch: {mode: browser}
+  disabled: true
+  health:
+    issue: no_dates
+    verdict: open
+    symptom: disabled
+    note: "No dates on list; RSS feed links /concerts/ pages that carry dates"
+    checked: 2026-11-18
+- name: Oxford Folk Festival
+  url: https://oxfordfolkfestival.com/
+  tags: [concerts]
+  category_hint: festival
+  disabled: true
+  health:
+    issue: off_topic
+    verdict: wontfix
+    symptom: disabled
+    note: "SEO blog spam domain, not the folk festival; feed/sitemap are blog posts"
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
+- name: Oxford Comedy Festival
+  url: https://oxfordcomedyfestival.co.uk/
+  category_hint: comedy
+  disabled: true
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: disabled
+    note: "Squarespace site; July 2027 festival, programme not yet published"
+    checked: 2026-11-18
+- name: Oxford City Council Events
+  url: https://www.oxford.gov.uk/events
+  tags: [family]
+  category_hint: other
+  disabled: true
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: disabled
+    note: "Plain GET now 200 but page says 'Sorry, no content available'; recheck later"
+    checked: 2026-11-18
+- name: Christ Church
+  url: https://www.chch.ox.ac.uk/events
+  tags: [concerts]
+  category_hint: concert
+- name: Magdalen College
+  url: https://www.magd.ox.ac.uk/events/
+  tags: [concerts, talks]
+  category_hint: other
+- name: New College
+  url: https://www.new.ox.ac.uk/events
+  tags: [concerts, talks]
+  category_hint: other
+- name: Worcester College
+  url: https://www.worc.ox.ac.uk/events
+  tags: [concerts, talks]
+  category_hint: other
+- name: Bate Collection
+  url: https://www.bate.ox.ac.uk/forthcoming-events
+  tags: [museums, concerts]
+  category_hint: concert
+  fetch: {mode: browser}
+- name: Oxford Brookes Events
+  url: https://www.oxfordbrookes.ac.uk/events
+  tags: [talks]
+  category_hint: lecture
+  disabled: true
+  health:
+    issue: other
+    verdict: open
+    symptom: disabled
+    note: "oxfordbrookes.ac.uk TLS broken; use brookes.ac.uk/about-brookes/events (dated list)"
+    checked: 2026-11-18
+- name: The Bullingdon
+  url: https://www.thebullingdon.co.uk/
+  tags: [concerts]
+  category_hint: concert
+  fetch: {mode: browser}
+- name: New Theatre Oxford
+  url: https://www.atgtickets.com/venues/new-theatre-oxford/
+  tags: [theatres]
+  category_hint: theatre
+  disabled: true
+  health:
+    issue: other
+    verdict: open
+    symptom: disabled
+    note: "Plain GET of .../new-theatre-oxford/whats-on/ gives 85 dated shows; re-enable with that URL"
+    checked: 2026-11-18
+- name: Blenheim Palace
+  url: https://www.blenheimpalace.com/whats-on/
+  tags: [family]
+  category_hint: other
+  disabled: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: "Cloudflare challenge on page, feed and sitemap; no alt found"
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
+- name: Curzon Oxford
+  url: https://www.curzon.com/venues/oxford/
+  tags: [cinema]
+  category_hint: other
+  disabled: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: "Cloudflare challenge on page and sitemap; no alt found"
+    checked: 2026-11-18
+    tried: [sitemap, alt_url, api]
+- name: Oxford Mail What's On
+  url: https://www.oxfordmail.co.uk/whats-on/
+  category_hint: other
+  disabled: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: "Azure WAF 403 on page and RSS; no alt found"
+    checked: 2026-11-18
+    tried: [feed, alt_url]
+- name: Oxford Town Hall
+  url: https://www.oxfordtownhall.co.uk/whats-on/
+  tags: [concerts]
+  category_hint: concert
+  disabled: true
+  health:
+    issue: other
+    verdict: open
+    symptom: disabled
+    note: "Use /whats-on/upcoming-events/ (dated list, plain GET) instead of /whats-on/"
+    checked: 2026-11-18
+- name: University Church of St Mary the Virgin
+  url: https://www.universitychurch.ox.ac.uk/events
+  tags: [concerts]
+  category_hint: concert
+- name: Oxford Martin School
+  url: https://www.oxfordmartin.ox.ac.uk/events
+  tags: [talks]
+  category_hint: lecture
+- name: Oxford Internet Institute
+  url: https://www.oii.ox.ac.uk/news-events/events/
+  tags: [talks]
+  category_hint: lecture
+- name: Tickets Oxford
+  url: https://www.ticketsoxford.com/whats-on
+  tags: [concerts]
+  category_hint: concert
+- name: Balliol College
+  url: https://www.balliol.ox.ac.uk/events
+  tags: [talks, concerts]
+  category_hint: other
+  hint: "Public events only. Skip alumni dinners/drinks/reunions, formal hall, careers forums, admissions and internal society meetings."
+- name: Merton College
+  url: https://www.merton.ox.ac.uk/events
+  tags: [talks, concerts]
+  category_hint: other
+  hint: "Public events only. Skip alumni dinners/drinks/reunions, formal hall, careers forums, admissions and internal society meetings."
+  fetch: {mode: browser}
+- name: Keble College
+  url: https://www.keble.ox.ac.uk/about/events/
+  tags: [talks, concerts]
+  category_hint: other
+  hint: "Public events only. Skip alumni dinners/drinks/reunions, formal hall, careers forums, admissions and internal society meetings."
+- name: The Queen's College
+  url: https://www.queens.ox.ac.uk/events/
+  tags: [talks, concerts]
+  category_hint: other
+  hint: "Public events only. Skip alumni dinners/drinks/reunions, formal hall, careers forums, admissions and internal society meetings."
+- name: Wadham College
+  url: https://www.wadham.ox.ac.uk/events
+  tags: [talks, concerts]
+  category_hint: other
+  hint: "Public events only. Skip alumni dinners/drinks/reunions, formal hall, careers forums, admissions and internal society meetings."
+- name: Oriel College
+  url: https://www.oriel.ox.ac.uk/events/
+  tags: [talks, concerts]
+  category_hint: other
+  hint: "Public events only. Skip alumni dinners/drinks/reunions, formal hall, careers forums, admissions and internal society meetings."
+- name: St Cross College
+  url: https://www.stx.ox.ac.uk/events
+  tags: [talks, concerts]
+  category_hint: other
+  hint: "Public events only. Skip alumni dinners/drinks/reunions, formal hall, careers forums, admissions and internal society meetings."
+  fetch: {mode: browser}
+- name: St Catherine's College
+  url: https://www.stcatz.ox.ac.uk/category/events/
+  tags: [talks, concerts]
+  category_hint: other
+  hint: "Public events only. Skip alumni dinners/drinks/reunions, formal hall, careers forums, admissions and internal society meetings."
+- name: St Anne's College
+  url: https://www.sant.ox.ac.uk/college-events/
+  tags: [talks, concerts]
+  category_hint: other
+  hint: "Public events only. Skip alumni dinners/drinks/reunions, formal hall, careers forums, admissions and internal society meetings."
+- name: All Souls College
+  url: https://www.asc.ox.ac.uk/events
+  tags: [talks, concerts]
+  category_hint: other
+  hint: "Public events only. Skip alumni dinners/drinks/reunions, formal hall, careers forums, admissions and internal society meetings."
+- name: The Jericho Tavern
+  url: https://www.thejerichooxford.co.uk/
+  tags: [concerts]
+  category_hint: concert
+  disabled: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: "Cloudflare block on page and /feed/; no alt found"
+    checked: 2026-11-18
+    tried: [feed, alt_url]

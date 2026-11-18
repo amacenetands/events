@@ -191,7 +191,7 @@
     "fp": 0,
     "p": 1.0,
     "r": 1.0,
-    "tn": 29,
+    "tn": 41,
     "tp": 2
    },
    "date": {
@@ -201,7 +201,7 @@
     "p": 1.0,
     "r": 1.0,
     "tn": 0,
-    "tp": 31
+    "tp": 43
    },
    "end_date": {
     "f1": 1.0,
@@ -209,8 +209,8 @@
     "fp": 0,
     "p": 1.0,
     "r": 1.0,
-    "tn": 20,
-    "tp": 11
+    "tn": 31,
+    "tp": 12
    },
    "kind": {
     "f1": 1.0,
@@ -219,7 +219,7 @@
     "p": 1.0,
     "r": 1.0,
     "tn": 0,
-    "tp": 31
+    "tp": 43
    },
    "price": {
     "f1": 1.0,
@@ -227,7 +227,7 @@
     "fp": 0,
     "p": 1.0,
     "r": 1.0,
-    "tn": 9,
+    "tn": 21,
     "tp": 22
    },
    "sessions_known": {
@@ -237,7 +237,7 @@
     "p": 1.0,
     "r": 1.0,
     "tn": 0,
-    "tp": 31
+    "tp": 43
    },
    "start_known": {
     "f1": 1.0,
@@ -246,7 +246,7 @@
     "p": 1.0,
     "r": 1.0,
     "tn": 0,
-    "tp": 31
+    "tp": 43
    },
    "time": {
     "f1": 1.0,
@@ -254,8 +254,8 @@
     "fp": 0,
     "p": 1.0,
     "r": 1.0,
-    "tn": 19,
-    "tp": 12
+    "tn": 23,
+    "tp": 20
    },
    "title": {
     "f1": 1.0,
@@ -264,7 +264,7 @@
     "p": 1.0,
     "r": 1.0,
     "tn": 0,
-    "tp": 31
+    "tp": 43
    },
    "url": {
     "f1": 1.0,
@@ -273,7 +273,7 @@
     "p": 1.0,
     "r": 1.0,
     "tn": 0,
-    "tp": 31
+    "tp": 43
    }
   },
   "llm": {
@@ -283,7 +283,7 @@
     "fp": 0,
     "p": 1.0,
     "r": 1.0,
-    "tn": 34,
+    "tn": 149,
     "tp": 1
    },
    "date": {
@@ -293,7 +293,7 @@
     "p": 1.0,
     "r": 1.0,
     "tn": 0,
-    "tp": 35
+    "tp": 150
    },
    "end_date": {
     "f1": 1.0,
@@ -301,8 +301,8 @@
     "fp": 0,
     "p": 1.0,
     "r": 1.0,
-    "tn": 25,
-    "tp": 10
+    "tn": 117,
+    "tp": 33
    },
    "kind": {
     "f1": 1.0,
@@ -311,16 +311,16 @@
     "p": 1.0,
     "r": 1.0,
     "tn": 0,
-    "tp": 35
+    "tp": 150
    },
    "price": {
-    "f1": 1.0,
-    "fn": 0,
+    "f1": 0.963,
+    "fn": 2,
     "fp": 0,
     "p": 1.0,
-    "r": 1.0,
-    "tn": 11,
-    "tp": 24
+    "r": 0.9286,
+    "tn": 122,
+    "tp": 26
    },
    "sessions_known": {
     "f1": 1.0,
@@ -329,7 +329,7 @@
     "p": 1.0,
     "r": 1.0,
     "tn": 0,
-    "tp": 35
+    "tp": 150
    },
    "start_known": {
     "f1": 1.0,
@@ -338,16 +338,16 @@
     "p": 1.0,
     "r": 1.0,
     "tn": 0,
-    "tp": 35
+    "tp": 150
    },
    "time": {
-    "f1": 1.0,
-    "fn": 0,
+    "f1": 0.9178,
+    "fn": 12,
     "fp": 0,
     "p": 1.0,
-    "r": 1.0,
-    "tn": 11,
-    "tp": 24
+    "r": 0.8481,
+    "tn": 71,
+    "tp": 67
    },
    "title": {
     "f1": 1.0,
@@ -356,16 +356,16 @@
     "p": 1.0,
     "r": 1.0,
     "tn": 0,
-    "tp": 35
+    "tp": 150
    },
    "url": {
-    "f1": 1.0,
-    "fn": 0,
-    "fp": 0,
-    "p": 1.0,
-    "r": 1.0,
+    "f1": 0.9467,
+    "fn": 8,
+    "fp": 8,
+    "p": 0.9467,
+    "r": 0.9467,
     "tn": 0,
-    "tp": 35
+    "tp": 142
    }
   },
   "spektrix": {
@@ -462,9 +462,9 @@
   }
  },
  "coverage": {
-  "expected": 113,
-  "extra": 0,
-  "found": 101,
+  "expected": 240,
+  "extra": 1,
+  "found": 228,
   "found_wrong_date": 0,
   "missed": 12
  },
@@ -526,6 +526,200 @@
   "barbican|NAZA|2026-10-16": {
    "found": true,
    "wrong": []
+  },
+  "bournemouth-bic|Bill Bailey: Vaudevillean|2026-11-21T15:00": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
+  },
+  "bournemouth-bic|Bob Dylan|2026-11-25T20:00": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
+  },
+  "bournemouth-bic|Paul Smith: HAPPY|2026-11-18T19:30": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
+  },
+  "bournemouth-bic|Squeeze: Tried, Tested and Trixies Tour|2026-12-04T18:30": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
+  },
+  "bournemouth-bic|The Archers: Live at 75|2026-11-19T19:30": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
+  },
+  "bournemouth-bic|The Australian Pink Floyd: The Happiest Days Of Our Lives|2026-11-26T19:30": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
+  },
+  "bournemouth-bnss|AGM and Assembly|2026-12-12T14:30": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-bnss|Museum Open to Public|2026-11-21T10:00": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-bnss|Museum Open to Public|2026-12-29T10:00": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-bnss|Museum Open to Public|2026-12-30T10:00": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-bnss|Mycology Field Trip|2026-11-18T10:30": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-bnss|Talk – Hidden Treasures in the BNSS Marine Invertebrate Collections|2026-11-21T14:30": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-bnss|Talk – Joy to the World!|2026-12-01T19:30": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-bnss|Talk – The New Forest: A Landscape Shaped by the Ancient Tradition of Commoning|2026-12-15T19:30": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-bnss|Talk – Urban Wildlife|2026-11-24T19:30": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-bnss|Talk – ‘Sink the Rich’: Why Are Orca Attacking Ships Off the Iberian Coast?|2026-12-08T19:30": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-council-family|Breakfast With Santa on Bournemouth Pier|2026-12-12": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-council-family|Cool Coast Ice Rink|2026-11-28": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-council-family|Festive Carols & Local Choirs at Bournemouth Square|2026-11-12": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-council-family|Glow Golf|2026-11-12": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-council-family|SKATE Bournemouth|2026-11-12": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-council-family|The Festive Trail Bournemouth|2026-11-12": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|12 Days of Christmas Trail|2026-11-28": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|Christmas Pudding Trail|2026-11-28": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|Dressed For Duty: Fashion, Function and the British Army, 1800 – 2026|2026-10-17": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|Family Christmas Crafts|2026-12-12T11:00": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|Family Christmas Crafts|2026-12-13T11:00": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|Family Christmas Crafts|2026-12-19T11:00": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|Family Christmas Crafts|2026-12-20T11:00": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|Lolly Willowes at 100|2026-12-06T15:00": {
+   "found": true,
+   "wrong": [
+    "price"
+   ]
+  },
+  "bournemouth-dorset-museum|Quiet Opening|2026-12-05T10:00": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|Self-guided Family Activities|2026-12-05": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|Store Tour|2026-11-25T14:00": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|Store Tour|2026-12-16T14:00": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|The Portland Dress|2026-04-01": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-dorset-museum|Winton Primary School: Building the Stone Age|2026-12-05": {
+   "found": true,
+   "wrong": []
+  },
+  "bournemouth-pavilion|Bournemouth Schools Music Association Annual Carol Festival|2026-11-24T19:00": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
+  },
+  "bournemouth-pavilion|Rob Lamberti Presents Perfectly George|2026-11-28T19:30": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
+  },
+  "bournemouth-pavilion|Royal Marines Christmas Spectacular|2026-11-26T19:30": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
+  },
+  "bournemouth-pavilion|Steve Steinman’s Anything For Love|2026-11-21T19:30": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
+  },
+  "bournemouth-pavilion|Tea Dances|2026-11-18T14:00": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
+  },
+  "bournemouth-pavilion|Western Association of Ballet Schools: Vortex - A Children's Production|2026-11-29T14:00": {
+   "found": true,
+   "wrong": [
+    "time"
+   ]
   },
   "cafe-oto|Dudú Kouaté & Ernst Reijseger – solos and duo|2026-11-13T19:30": {
    "found": false,
@@ -651,6 +845,115 @@
   "cafe-oto|Upset the Rhythm: Grouper – Two-Day Residency|2026-11-18": {
    "found": true,
    "wrong": []
+  },
+  "cam-girton|A night at the musicals|2026-11-24": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-girton|A programme of chamber music|2026-11-22": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-girton|Advent to Christmas Carol Service|2026-11-29": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-girton|Attention and action|2026-11-22": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-girton|Girton Jazz presents 'Kind Of Blue'|2026-11-18": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-girton|Girton Jazz presents Delfeayo Marsalis Quintet ft Eric Alexander|2026-11-23": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-girton|Girton Jazz presents Jay Phelps 'Messenger'|2027-05-07": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-girton|Girton Jazz presents Yolanda Charles 'Triometry'|2027-02-05": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-girton|Law for People and Planet: Environmental Justice in Action|2026-11-26": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-girton|London Christmas Concert|2026-12-02": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-museum-of-zoology|Animal Tails: Winter Sleep|2026-12-11": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-museum-of-zoology|From Darwin to Dodos - guided tour of the Museum|2026-12-11": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-museum-of-zoology|Pride in Nature LGBTQ+ tour|2026-11-29": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-museum-of-zoology|Pride in Nature LGBTQ+ tour|2026-12-13": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-museum-of-zoology|Winter Wildlife Family Day|2026-11-28": {
+   "found": true,
+   "wrong": []
+  },
+  "cam-polar-museum|Museum Shop Sunday|2026-11-29T12:00": {
+   "found": true,
+   "wrong": [
+    "url"
+   ]
+  },
+  "cam-polar-museum|Polar Museum Bridging Binaries LGBTQ+ Tour|2026-11-28T14:00": {
+   "found": true,
+   "wrong": [
+    "url"
+   ]
+  },
+  "cam-polar-museum|Tea & Talk with John Kelly|2026-11-25T14:00": {
+   "found": true,
+   "wrong": [
+    "price",
+    "url"
+   ]
+  },
+  "cam-polar-museum|Tea & Talk with Sarah Airriess|2026-11-29T12:30": {
+   "found": true,
+   "wrong": [
+    "url"
+   ]
+  },
+  "cam-selwyn|London Carol Service|2026-12-10T19:00": {
+   "found": true,
+   "wrong": [
+    "url"
+   ]
+  },
+  "cam-selwyn|Selwyn Carol Service|2026-12-09T18:00": {
+   "found": true,
+   "wrong": [
+    "url"
+   ]
+  },
+  "cam-university-library|Taster Tour|2026-12-12T10:15": {
+   "found": true,
+   "wrong": [
+    "url"
+   ]
+  },
+  "cam-university-library|Taster tour|2026-12-09T17:15": {
+   "found": true,
+   "wrong": [
+    "url"
+   ]
   },
   "camden-peoples-theatre|An Evening with Camden Youth Theatre|2026-12-01": {
    "found": true,
@@ -796,6 +1099,186 @@
    "found": true,
    "wrong": []
   },
+  "merton-college|A Ceremony of Carols 2026|2026-12-14": {
+   "found": true,
+   "wrong": []
+  },
+  "merton-college|Advent Carol Service I 2026|2026-11-28": {
+   "found": true,
+   "wrong": []
+  },
+  "merton-college|Advent Carol Service II 2026|2026-11-29": {
+   "found": true,
+   "wrong": []
+  },
+  "merton-college|Carols by Candlelight 2026|2026-12-12": {
+   "found": true,
+   "wrong": []
+  },
+  "merton-college|Christmas Carols I 2026|2026-12-03": {
+   "found": true,
+   "wrong": []
+  },
+  "merton-college|Christmas Carols II 2026|2026-12-17": {
+   "found": true,
+   "wrong": []
+  },
+  "merton-college|Gaudy for the Years 1984, 1985 & 1986|2027-03-20": {
+   "found": true,
+   "wrong": []
+  },
+  "merton-college|Merton Choir Christmas Concert|2026-12-14": {
+   "found": true,
+   "wrong": []
+  },
+  "merton-college|Organ Recital: David Hill|2026-11-26": {
+   "found": true,
+   "wrong": []
+  },
+  "merton-college|Organ Recital: Dominic Detre|2026-11-19": {
+   "found": true,
+   "wrong": []
+  },
+  "merton-college|Organ Recital: Hugh Rowlands|2026-12-03": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Free Entry Day – 23 December|2026-12-23T10:00": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Hands-on-History|2026-12-12": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Hands-on-History|2026-12-21": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Inside the Oxford Town Hall|2026-11-21T11:00": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Inside the Oxford Town Hall|2026-12-05T11:00": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Inside the Oxford Town Hall|2026-12-19T11:00": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Little Sounds of the City with Oli Steadman from Stornoway|2026-12-21T11:00": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Lunchtime Talk: ‘”A-begging we will go”: Popular music in 17th century Oxford|2026-12-09T13:00": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Oxford’s Sounds: Reimagined – A Soundscape Experience|2026-12-11T18:00": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Sounds of the City|2026-07-11": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Stories of Oxford tours: An Oxford Night Out|2026-11-28T13:00": {
+   "found": true,
+   "wrong": []
+  },
+  "museum-of-oxford|Winter Crafting|2026-12-29": {
+   "found": true,
+   "wrong": []
+  },
+  "north-wall|Alice in Winter Wonderland|2026-11-28": {
+   "found": true,
+   "wrong": []
+  },
+  "north-wall|Anthem for Dissatisfaction|2026-11-20": {
+   "found": true,
+   "wrong": []
+  },
+  "north-wall|Brian Bilston: How to Lay an Egg with a Horse Inside|2026-11-18": {
+   "found": true,
+   "wrong": []
+  },
+  "north-wall|Oxford Printmakers Co-operative: Prints Charming|2026-11-27": {
+   "found": true,
+   "wrong": []
+  },
+  "north-wall|Paul Foot: The Future|2026-11-19": {
+   "found": true,
+   "wrong": []
+  },
+  "north-wall|St Edward's School: In Progress 9|2026-11-12": {
+   "found": true,
+   "wrong": []
+  },
+  "north-wall|YouthLab: Intro to Directing (ages 12-17)|2026-12-21": {
+   "found": true,
+   "wrong": []
+  },
+  "north-wall|YouthLab: Lantern Making (ages 8-11)|2026-12-21": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|A Christmas Carol Continues|2026-12-09": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|A Christmas Carol in Context – Victorian Plays on Renters’ Rights|2026-11-20": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|Christmas Comes Early: The Drag Spuds Cabaret|2026-11-20": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|Deception: Every Secret Has a Story|2027-01-14": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|Deception: Every Secret Has a Story|2027-01-15": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|Every Ghost Story Ever|2027-01-16": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|Hickory Dickory Murder|2026-11-28": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|Oxford Platforms: The Other Half by Shola Asante|2026-11-19": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|Oxfordshire Climate Café|2027-01-23": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|TCI Improv Comedy Night|2026-11-18": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|TCI Improv Comedy Night|2026-12-04": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|The Pillowman|2027-01-20": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|The Signalman|2026-11-21": {
+   "found": true,
+   "wrong": []
+  },
+  "old-fire-station|The Signalman|2026-11-22": {
+   "found": true,
+   "wrong": []
+  },
   "orange-tree-theatre|Constanze at St Mary Magdalene Church|2026-11-27T19:30": {
    "found": true,
    "wrong": []
@@ -837,6 +1320,26 @@
    "wrong": []
   },
   "orange-tree-theatre|Cranford|2026-11-17T20:00": {
+   "found": true,
+   "wrong": []
+  },
+  "oxford-martin-school|'A new G2? How China-US relations on trade, tech and Taiwan will shape the future'|2026-11-26T17:00": {
+   "found": true,
+   "wrong": []
+  },
+  "oxford-martin-school|'The costs of hypocrisy in world politics' with Prof Matias Spektor|2026-12-03T17:00": {
+   "found": true,
+   "wrong": []
+  },
+  "oxford-martin-school|'The electrification imperative: the power of electrofficiency' with Prof Jan Rosenow|2026-11-19T17:00": {
+   "found": true,
+   "wrong": []
+  },
+  "oxford-martin-school|'We Are Not Machines: The Fight for the Future of Work' with Sarah O'Connor|2026-12-02T17:00": {
+   "found": true,
+   "wrong": []
+  },
+  "oxford-martin-school|'What Should My Children Do? How to Flourish in the Age of AI' with Dr Daniel Susskind|2026-11-24T17:00": {
    "found": true,
    "wrong": []
   },
@@ -969,6 +1472,54 @@
    "found": true,
    "wrong": []
   },
+  "sheldonian|Bach Mass in B minor|2026-12-05T19:30": {
+   "found": true,
+   "wrong": []
+  },
+  "sheldonian|Handel: Messiah|2026-12-04T19:00": {
+   "found": true,
+   "wrong": []
+  },
+  "sheldonian|Korngold's 'Lieder des Abschieds' and Mahler's 4th Symphony|2027-01-30T19:30": {
+   "found": true,
+   "wrong": []
+  },
+  "sheldonian|Melodies in Slow Motion|2026-11-27T20:00": {
+   "found": true,
+   "wrong": []
+  },
+  "sheldonian|Michael Lewis on Musk, Trump, DOGE, and the Deep State|2026-11-18T19:30": {
+   "found": true,
+   "wrong": []
+  },
+  "sheldonian|Mozart Symphony Orchestra - 'The Snowman' in Concert|2026-12-21T13:30": {
+   "found": true,
+   "wrong": []
+  },
+  "sheldonian|Mozart: Requiem; Hummel: Mass in B Flat|2026-11-29T19:00": {
+   "found": true,
+   "wrong": []
+  },
+  "sheldonian|Orchestra of St John's - Handel's Messiah|2026-12-20T19:00": {
+   "found": true,
+   "wrong": []
+  },
+  "sheldonian|Oxford Millennium Orchestra: Mahler Nine|2026-11-30T19:30": {
+   "found": true,
+   "wrong": []
+  },
+  "sheldonian|Oxford Philharmonic Orchestra - Christmas Oratorio|2026-12-08T19:00": {
+   "found": true,
+   "wrong": []
+  },
+  "sheldonian|Oxford Philharmonic Orchestra - Dvořák Nine|2026-12-02T19:30": {
+   "found": true,
+   "wrong": []
+  },
+  "sheldonian|Oxford Philharmonic Orchestra - Monteverdi Vespers of 1610|2026-11-21T19:30": {
+   "found": true,
+   "wrong": []
+  },
   "synthetic-library-schedule|Baby Rhyme Time|2026-09-03T10:00": {
    "found": true,
    "wrong": []
@@ -1054,7 +1605,9 @@
    "wrong": []
   }
  },
- "extras": [],
+ "extras": [
+  "cam-university-library|Black British Voices: Black British Collections|2026-12-09"
+ ],
  "fields": {
   "byday": {
    "f1": 1.0,
@@ -1062,7 +1615,7 @@
    "fp": 0,
    "p": 1.0,
    "r": 1.0,
-   "tn": 97,
+   "tn": 224,
    "tp": 4
   },
   "date": {
@@ -1072,7 +1625,7 @@
    "p": 1.0,
    "r": 1.0,
    "tn": 0,
-   "tp": 101
+   "tp": 228
   },
   "end_date": {
    "f1": 1.0,
@@ -1080,8 +1633,8 @@
    "fp": 0,
    "p": 1.0,
    "r": 1.0,
-   "tn": 73,
-   "tp": 28
+   "tn": 176,
+   "tp": 52
   },
   "kind": {
    "f1": 1.0,
@@ -1090,16 +1643,16 @@
    "p": 1.0,
    "r": 1.0,
    "tn": 0,
-   "tp": 101
+   "tp": 228
   },
   "price": {
-   "f1": 1.0,
-   "fn": 0,
+   "f1": 0.9855,
+   "fn": 2,
    "fp": 0,
    "p": 1.0,
-   "r": 1.0,
-   "tn": 35,
-   "tp": 66
+   "r": 0.9714,
+   "tn": 158,
+   "tp": 68
   },
   "sessions_known": {
    "f1": 1.0,
@@ -1108,7 +1661,7 @@
    "p": 1.0,
    "r": 1.0,
    "tn": 0,
-   "tp": 101
+   "tp": 228
   },
   "start_known": {
    "f1": 1.0,
@@ -1117,16 +1670,16 @@
    "p": 1.0,
    "r": 1.0,
    "tn": 0,
-   "tp": 101
+   "tp": 228
   },
   "time": {
-   "f1": 1.0,
-   "fn": 0,
+   "f1": 0.9492,
+   "fn": 12,
    "fp": 0,
    "p": 1.0,
-   "r": 1.0,
-   "tn": 40,
-   "tp": 61
+   "r": 0.9032,
+   "tn": 104,
+   "tp": 112
   },
   "title": {
    "f1": 1.0,
@@ -1135,16 +1688,16 @@
    "p": 1.0,
    "r": 1.0,
    "tn": 0,
-   "tp": 101
+   "tp": 228
   },
   "url": {
-   "f1": 1.0,
-   "fn": 0,
-   "fp": 0,
-   "p": 1.0,
-   "r": 1.0,
+   "f1": 0.9649,
+   "fn": 8,
+   "fp": 8,
+   "p": 0.9649,
+   "r": 0.9649,
    "tn": 0,
-   "tp": 101
+   "tp": 220
   }
  }
 }

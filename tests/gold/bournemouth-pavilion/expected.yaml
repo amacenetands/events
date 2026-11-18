@@ -1,0 +1,66 @@
+- title: Tea Dances
+  date: '2026-11-18'
+  end_date: '2026-12-16'
+  kind: run
+  byday: null
+  time: '14:00'
+  price: null
+  url: https://www.bournemouthpavilion.co.uk/events/tea-dances-2026
+  sessions_known: false
+  start_known: true
+  evidence: Tea Dances | datetime 2026-11-18T14:00 | Book now
+- title: Steve Steinman’s Anything For Love
+  date: '2026-11-21'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '19:30'
+  price: null
+  url: https://www.bournemouthpavilion.co.uk/events/anything-for-love-2026
+  sessions_known: true
+  start_known: true
+  evidence: Steve Steinman’s Anything For Love | datetime 2026-11-21T19:30 | Book now
+- title: Bournemouth Schools Music Association Annual Carol Festival
+  date: '2026-11-24'
+  end_date: '2026-11-25'
+  kind: run
+  byday: null
+  time: '19:00'
+  price: null
+  url: https://www.bournemouthpavilion.co.uk/events/bsma-carol-festival-2026
+  sessions_known: true
+  start_known: true
+  evidence: Bournemouth Schools Music Association Annual Carol Festival | datetime 2026-11-24T19:00 | Book now
+- title: Royal Marines Christmas Spectacular
+  date: '2026-11-26'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '19:30'
+  price: null
+  url: https://www.bournemouthpavilion.co.uk/events/royal-marines-2026
+  sessions_known: true
+  start_known: true
+  evidence: Royal Marines Christmas Spectacular | datetime 2026-11-26T19:30 | Book now
+- title: Rob Lamberti Presents Perfectly George
+  date: '2026-11-28'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '19:30'
+  price: null
+  url: https://www.bournemouthpavilion.co.uk/events/rob-lamberti-2026
+  sessions_known: true
+  start_known: true
+  evidence: Rob Lamberti Presents Perfectly George | datetime 2026-11-28T19:30 | Book now
+- title: 'Western Association of Ballet Schools: Vortex - A Children''s Production'
+  date: '2026-11-29'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '14:00'
+  price: null
+  url: https://www.bournemouthpavilion.co.uk/events/wabs-2026
+  sessions_known: true
+  start_known: true
+  evidence: 'Western Association of Ballet Schools: Vortex - A Children''s Production | datetime 2026-11-29T14:00 | Book now'

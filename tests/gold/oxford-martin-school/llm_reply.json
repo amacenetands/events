@@ -1,0 +1,43 @@
+{
+ "text_hash": "1fffc72609aad2b8",
+ "records": [
+  {
+   "title": "'The electrification imperative: the power of electrofficiency' with Prof Jan Rosenow",
+   "date_text": "19th November 2026",
+   "time_text": "5:00pm",
+   "url": "/events/electrification-imperative",
+   "desc": "Electrification is not simply about replacing fossil fuels with clean electricity. Electric technologies can deliver the same services using far less energy, creating a powerful but often overlooked benefit: electrofficiency"
+  },
+  {
+   "title": "'What Should My Children Do? How to Flourish in the Age of AI' with Dr Daniel Susskind",
+   "date_text": "24th November 2026",
+   "time_text": "5:00pm",
+   "url": "/events/what-should-my-children-do",
+   "desc": "What should the next generation learn—and what should they stop worrying about—in a world transformed by artificial intelligence? AI is rewriting the rules in the classroom, the job market and the workplace",
+   "category_text": "Book talk"
+  },
+  {
+   "title": "'A new G2? How China-US relations on trade, tech and Taiwan will shape the future'",
+   "date_text": "26th November 2026",
+   "time_text": "5:00pm",
+   "url": "/events/china-us",
+   "desc": "This event explores one of the greatest challenges for the next decade: the complex relationship between the US and China. They are simultaneously fierce competitors but also closely entwined with each other.",
+   "category_text": "Panel Discussion"
+  },
+  {
+   "title": "'We Are Not Machines: The Fight for the Future of Work' with Sarah O'Connor",
+   "date_text": "2nd December 2026",
+   "time_text": "5:00pm",
+   "url": "/events/we-are-not-machines",
+   "desc": "A tsunami of change, we are told, is sweeping the economy as robots and AI threaten to take over tasks done by humans. But while we worry that we're robotising our work, what if the real risk is that we're robotising ourselves",
+   "category_text": "Book talk"
+  },
+  {
+   "title": "'The costs of hypocrisy in world politics' with Prof Matias Spektor",
+   "date_text": "3rd December 2026",
+   "time_text": "5:00pm",
+   "url": "/events/hypocrisy",
+   "desc": "Great powers preach principles they don't always practice. Does it cost them? This talk takes up one of the oldest questions in world politics and argues that it does."
+  }
+ ]
+}

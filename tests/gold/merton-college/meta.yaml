@@ -1,0 +1,11 @@
+name: Merton College
+url: https://www.merton.ox.ac.uk/events
+city: oxford
+extract:
+- jsonld
+- adapter
+- llm
+source: llm
+today: 2026-11-18
+notes: Page captured 2026-11-18 from the live listing (cache/memory.db); gold read from the page text,
+  which is the source of truth.

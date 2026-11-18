@@ -1,0 +1,10 @@
+name: Bournemouth Pavilion
+url: https://www.bournemouthpavilion.co.uk/whats-on
+city: bournemouth
+extract:
+- jsonld
+- adapter
+- llm
+source: llm
+today: 2026-11-18
+notes: BH Live Pavilion listing, same CMS as BIC (first 6 cards). Times only in <time datetime>.

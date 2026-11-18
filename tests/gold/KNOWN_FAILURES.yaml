@@ -77,3 +77,141 @@
   got:
     missing: null
   reason: 'LLM recall: the recorded reply was made when the reducer filtered with the wall clock (2026-11-15), so the 9-14 Nov cards never reached the model; not re-recorded (eval --llm live / --record-llm use LLM_BACKEND=deepseek from .env, a paid API; no local backend running)'
+- venue: cam-polar-museum
+  title: Tea & Talk with John Kelly
+  date: 2026-11-25T14:00
+  got:
+    price: null
+  reason: price "Reserve your free place" not turned into Free by the LLM
+- venue: cam-polar-museum
+  title: Tea & Talk with John Kelly
+  date: 2026-11-25T14:00
+  got:
+    url: https://www.spri.cam.ac.uk/museum/exhibitions/polarpanoramas
+  reason: LLM picks the wrong link from a table row (author/exhibition link instead of the Eventbrite booking link, or none)
+- venue: cam-polar-museum
+  title: Polar Museum Bridging Binaries LGBTQ+ Tour
+  date: 2026-11-28T14:00
+  got:
+    url: https://www.spri.cam.ac.uk/people/airriess
+  reason: LLM picks the wrong link from a table row (author/exhibition link instead of the Eventbrite booking link, or none)
+- venue: cam-polar-museum
+  title: Museum Shop Sunday
+  date: 2026-11-29T12:00
+  got:
+    url: https://www.eventbrite.co.uk/e/2004656641980?aff=oddtdtcreator
+  reason: LLM picks the wrong link from a table row (author/exhibition link instead of the Eventbrite booking link, or none)
+- venue: cam-polar-museum
+  title: Tea & Talk with Sarah Airriess
+  date: 2026-11-29T12:30
+  got:
+    url: https://www.spri.cam.ac.uk/people/airriess
+  reason: LLM picks the wrong link from a table row (author/exhibition link instead of the Eventbrite booking link, or none)
+- venue: cam-selwyn
+  title: Selwyn Carol Service
+  date: 2026-12-09T18:00
+  got:
+    url: https://www.sel.cam.ac.uk/events
+  reason: LLM emits the listing URL; per-event /events/<slug> links not carried (relative card links)
+- venue: cam-selwyn
+  title: London Carol Service
+  date: 2026-12-10T19:00
+  got:
+    url: https://www.sel.cam.ac.uk/events
+  reason: LLM emits the listing URL; per-event /events/<slug> links not carried (relative card links)
+- venue: cam-university-library
+  title: Taster tour
+  date: 2026-12-09T17:15
+  got:
+    url: https://www.lib.cam.ac.uk/whats-on
+  reason: LLM emits the listing URL; event links are /node/<id> inside a sidebar block
+- venue: cam-university-library
+  title: Taster Tour
+  date: 2026-12-12T10:15
+  got:
+    url: https://www.lib.cam.ac.uk/whats-on
+  reason: LLM emits the listing URL; event links are /node/<id> inside a sidebar block
+- venue: cam-university-library
+  title: 'Black British Voices: Black British Collections'
+  date: '2026-12-09'
+  got:
+    extra: '2026-12-09'
+  reason: sidebar link list contains an undated exhibition page (Black British Voices); LLM invents the date of the first event
+- venue: bournemouth-bic
+  title: 'Paul Smith: HAPPY'
+  date: 2026-11-18T19:30
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-bic
+  title: 'The Archers: Live at 75'
+  date: 2026-11-19T19:30
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-bic
+  title: 'Bill Bailey: Vaudevillean'
+  date: 2026-11-21T15:00
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-bic
+  title: Bob Dylan
+  date: 2026-11-25T20:00
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-bic
+  title: 'The Australian Pink Floyd: The Happiest Days Of Our Lives'
+  date: 2026-11-26T19:30
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-bic
+  title: 'Squeeze: Tried, Tested and Trixies Tour'
+  date: 2026-12-04T18:30
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-pavilion
+  title: Tea Dances
+  date: 2026-11-18T14:00
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-pavilion
+  title: Steve Steinman’s Anything For Love
+  date: 2026-11-21T19:30
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-pavilion
+  title: Bournemouth Schools Music Association Annual Carol Festival
+  date: 2026-11-24T19:00
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-pavilion
+  title: Royal Marines Christmas Spectacular
+  date: 2026-11-26T19:30
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-pavilion
+  title: Rob Lamberti Presents Perfectly George
+  date: 2026-11-28T19:30
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-pavilion
+  title: 'Western Association of Ballet Schools: Vortex - A Children''s Production'
+  date: 2026-11-29T14:00
+  got:
+    time: null
+  reason: 'time only in <time datetime> attribute (visible text has the date only); LLM does not read it'
+- venue: bournemouth-dorset-museum
+  title: Lolly Willowes at 100
+  date: 2026-12-06T15:00
+  got:
+    price: null
+  reason: 'price only in the description prose ("In this FREE daytime talk"); LLM leaves price null'

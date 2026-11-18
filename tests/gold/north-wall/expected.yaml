@@ -1,0 +1,88 @@
+- title: Alice in Winter Wonderland
+  date: '2026-11-28'
+  end_date: '2027-01-03'
+  kind: run
+  byday: null
+  time: null
+  price: null
+  url: https://www.thenorthwall.com/whats-on/alice-in-winter-wonderland/
+  sessions_known: false
+  start_known: true
+  evidence: Alice in Winter Wonderland | 28 November 2026 - 3 January 2027 | Find out more
+- title: 'St Edward''s School: In Progress 9'
+  date: '2026-11-12'
+  end_date: '2026-11-24'
+  kind: run
+  byday: null
+  time: null
+  price: null
+  url: https://www.thenorthwall.com/whats-on/st-edwards-school-in-progress/
+  sessions_known: false
+  start_known: true
+  evidence: 'St Edward’s School: In Progress 9 | 12 - 24 November 2026 | Find out more'
+- title: 'Brian Bilston: How to Lay an Egg with a Horse Inside'
+  date: '2026-11-18'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: null
+  price: null
+  url: https://www.thenorthwall.com/whats-on/brian-bilston/
+  sessions_known: true
+  start_known: true
+  evidence: 'Brian Bilston: How to Lay an Egg with a Horse Inside | 18 November 2026 | Find out more'
+- title: 'Paul Foot: The Future'
+  date: '2026-11-19'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: null
+  price: null
+  url: https://www.thenorthwall.com/whats-on/paul-foot-the-future/
+  sessions_known: true
+  start_known: true
+  evidence: 'Paul Foot: The Future | 19 November 2026 | Find out more'
+- title: Anthem for Dissatisfaction
+  date: '2026-11-20'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: null
+  price: null
+  url: https://www.thenorthwall.com/whats-on/anthem-for-dissatisfaction/
+  sessions_known: true
+  start_known: true
+  evidence: Anthem for Dissatisfaction | 20 November 2026 | Find out more
+- title: 'Oxford Printmakers Co-operative: Prints Charming'
+  date: '2026-11-27'
+  end_date: '2027-01-03'
+  kind: run
+  byday: null
+  time: null
+  price: null
+  url: https://www.thenorthwall.com/whats-on/oxford-printmakers-co-operative/
+  sessions_known: false
+  start_known: true
+  evidence: 'Oxford Printmakers Co-operative: Prints Charming | 27 November 2026 - 3 January 2027 | Find out more'
+- title: 'YouthLab: Lantern Making (ages 8-11)'
+  date: '2026-12-21'
+  end_date: '2026-12-22'
+  kind: run
+  byday: null
+  time: null
+  price: null
+  url: https://www.thenorthwall.com/whats-on/youthlab-lantern-making-ages-8-11/
+  sessions_known: true
+  start_known: true
+  evidence: 'YouthLab: Lantern Making (ages 8-11) | 21 - 22 December 2026 | Find out more'
+- title: 'YouthLab: Intro to Directing (ages 12-17)'
+  date: '2026-12-21'
+  end_date: '2026-12-22'
+  kind: run
+  byday: null
+  time: null
+  price: null
+  url: https://www.thenorthwall.com/whats-on/youthlab-intro-to-directing/
+  sessions_known: true
+  start_known: true
+  evidence: 'YouthLab: Intro to Directing (ages 12-17) | 21 - 22 December 2026 | Find out more'

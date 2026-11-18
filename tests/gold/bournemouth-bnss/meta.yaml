@@ -1,0 +1,10 @@
+name: Bournemouth Natural Science Society
+url: https://bnss.org.uk/events/upcoming-events/
+city: bournemouth
+extract:
+- jsonld
+- adapter
+- llm
+source: llm
+today: 2026-11-18
+notes: Bournemouth Natural Science Society upcoming-events page; plain list, per-event URL absent (listing URL).

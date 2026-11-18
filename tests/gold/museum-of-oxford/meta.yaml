@@ -1,0 +1,11 @@
+name: Museum of Oxford
+url: https://museumofoxford.org/events/
+city: oxford
+extract:
+- jsonld
+- adapter
+- llm
+source: jsonld
+today: 2026-11-18
+notes: Page captured 2026-11-18 from the live listing (cache/memory.db); gold read from the page text,
+  which is the source of truth.

@@ -35,3 +35,33 @@ moscow:
 #   # optional: require_tags (tags that route --tag to this city), parked_tags (only with an explicit --tag)
 #   api_sources: []                  # skiddle needs geo (UK-centric); songkick needs songkick_metro
 #   geo: [<lat>, <lon>]              # centre: seed_venues.py and radius APIs
+cambridge:
+  label: "Cambridge Events"
+  display_name: Cambridge
+  tz: Europe/London
+  lang: en
+  currency: "£"
+  pricey: 60
+  sites: sites/cambridge.yaml
+  api_sources: [skiddle]
+  geo: [52.2053, 0.1218]
+oxford:
+  label: "Oxford Events"
+  display_name: Oxford
+  tz: Europe/London
+  lang: en
+  currency: "£"
+  pricey: 60
+  sites: sites/oxford.yaml
+  api_sources: [skiddle]
+  geo: [51.7520, -1.2577]
+bournemouth:
+  label: "Bournemouth Events"
+  display_name: Bournemouth
+  tz: Europe/London
+  lang: en
+  currency: "£"
+  pricey: 60
+  sites: sites/bournemouth.yaml
+  api_sources: [skiddle]
+  geo: [50.7192, -1.8808]

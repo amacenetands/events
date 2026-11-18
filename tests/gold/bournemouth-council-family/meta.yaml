@@ -1,0 +1,10 @@
+name: Bournemouth Family Events
+url: https://www.bournemouth.co.uk/whats-on/events/family-events
+city: bournemouth
+extract:
+- jsonld
+- adapter
+- llm
+source: llm
+today: 2026-11-18
+notes: bournemouth.co.uk family events, All-events tab (first 6 cards); start/end dates only, no times.

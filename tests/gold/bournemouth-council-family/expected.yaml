@@ -1,0 +1,66 @@
+- title: Cool Coast Ice Rink
+  date: '2026-11-28'
+  end_date: '2027-02-21'
+  kind: run
+  byday: null
+  time: null
+  price: null
+  url: https://www.bournemouth.co.uk/event/cool-coast-ice-rink
+  sessions_known: false
+  start_known: true
+  evidence: 'Cool Coast Ice Rink | Start: 28 Nov 2026 | End 21 Feb 2027'
+- title: Breakfast With Santa on Bournemouth Pier
+  date: '2026-12-12'
+  end_date: '2026-12-20'
+  kind: run
+  byday: null
+  time: null
+  price: null
+  url: https://www.bournemouth.co.uk/event/breakfast-with-santa-on-bournemouth-pier
+  sessions_known: false
+  start_known: true
+  evidence: 'Breakfast With Santa on Bournemouth Pier | Start: 12 Dec 2026 | End 20 Dec 2026'
+- title: The Festive Trail Bournemouth
+  date: '2026-11-12'
+  end_date: '2027-01-03'
+  kind: run
+  byday: null
+  time: null
+  price: null
+  url: https://www.bournemouth.co.uk/event/the-festive-trail-bournemouth
+  sessions_known: false
+  start_known: true
+  evidence: 'The Festive Trail Bournemouth | Start: 12 Nov 2026 | End 03 Jan 2027'
+- title: SKATE Bournemouth
+  date: '2026-11-12'
+  end_date: '2027-01-03'
+  kind: run
+  byday: null
+  time: null
+  price: null
+  url: https://www.bournemouth.co.uk/event/skate-bournemouth
+  sessions_known: false
+  start_known: true
+  evidence: 'SKATE Bournemouth | Start: 12 Nov 2026 | End 03 Jan 2027'
+- title: Glow Golf
+  date: '2026-11-12'
+  end_date: '2026-12-24'
+  kind: run
+  byday: null
+  time: null
+  price: null
+  url: https://www.bournemouth.co.uk/event/snow-glow-mini-golf
+  sessions_known: false
+  start_known: true
+  evidence: 'Glow Golf | Start: 12 Nov 2026 | End 24 Dec 2026'
+- title: Festive Carols & Local Choirs at Bournemouth Square
+  date: '2026-11-12'
+  end_date: '2026-12-20'
+  kind: run
+  byday: null
+  time: null
+  price: null
+  url: https://www.bournemouth.co.uk/event/festive-carols-local-choirs-at-bournemouth-square
+  sessions_known: false
+  start_known: true
+  evidence: 'Festive Carols & Local Choirs at Bournemouth Square | Start: 12 Nov 2026 | End 20 Dec 2026'

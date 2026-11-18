@@ -1,0 +1,22 @@
+- title: Selwyn Carol Service
+  date: '2026-12-09'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '18:00'
+  price: null
+  url: https://www.sel.cam.ac.uk/events/selwyn-carol-service
+  sessions_known: true
+  start_known: true
+  evidence: Selwyn Carol Service Wednesday, 9 December 2026 - 18:00
+- title: London Carol Service
+  date: '2026-12-10'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '19:00'
+  price: null
+  url: https://www.sel.cam.ac.uk/events/london-carol-service
+  sessions_known: true
+  start_known: true
+  evidence: London Carol Service Thursday, 10 December 2026 - 19:00

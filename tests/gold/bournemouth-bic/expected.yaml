@@ -1,0 +1,66 @@
+- title: 'Paul Smith: HAPPY'
+  date: '2026-11-18'
+  end_date: '2026-11-28'
+  kind: run
+  byday: null
+  time: '19:30'
+  price: null
+  url: https://www.bic.co.uk/events/paul-smith-2026
+  sessions_known: false
+  start_known: true
+  evidence: 'Paul Smith: HAPPY | Wed 18 – Sat 28 Nov 2026 (startDate 2026-11-18T19:30, endDate 2026-11-28T19:30)'
+- title: 'The Archers: Live at 75'
+  date: '2026-11-19'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '19:30'
+  price: null
+  url: https://www.bic.co.uk/events/the-archers-2026
+  sessions_known: true
+  start_known: true
+  evidence: 'The Archers: Live at 75 | Thu 19 Nov 2026 | datetime 2026-11-19T19:30'
+- title: 'Bill Bailey: Vaudevillean'
+  date: '2026-11-21'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '15:00'
+  price: null
+  url: https://www.bic.co.uk/events/bill-bailey-2026
+  sessions_known: true
+  start_known: true
+  evidence: 'Bill Bailey: Vaudevillean | Sat 21 Nov 2026 | datetime 2026-11-21T15:00'
+- title: Bob Dylan
+  date: '2026-11-25'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '20:00'
+  price: null
+  url: https://www.bic.co.uk/events/bob-dylan-2026
+  sessions_known: true
+  start_known: true
+  evidence: Bob Dylan | Wed 25 Nov 2026 | datetime 2026-11-25T20:00
+- title: 'The Australian Pink Floyd: The Happiest Days Of Our Lives'
+  date: '2026-11-26'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '19:30'
+  price: null
+  url: https://www.bic.co.uk/events/australian-pink-floyd-2026
+  sessions_known: true
+  start_known: true
+  evidence: 'The Australian Pink Floyd: The Happiest Days Of Our Lives | Thu 26 Nov 2026 | datetime 2026-11-26T19:30'
+- title: 'Squeeze: Tried, Tested and Trixies Tour'
+  date: '2026-12-04'
+  end_date: null
+  kind: one_off
+  byday: null
+  time: '18:30'
+  price: null
+  url: https://www.bic.co.uk/events/squeeze-2026
+  sessions_known: true
+  start_known: true
+  evidence: 'Squeeze: Tried, Tested and Trixies Tour | Fri 4 Dec 2026 | datetime 2026-12-04T18:30'
