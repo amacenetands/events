@@ -89,3 +89,9 @@ def test_prune_count_reported(db):
     events_db.save_crawl("london", [ev("c", TODAY, source="S9")], {}, stats=st)
     assert st["pruned"] == 1 and sorted(by_title()) == ["b", "c"]
     assert events_db.prune_past("london", TODAY + timedelta(days=10)) == 2
+
+
+def test_disabled_venue_rows_not_loaded(db, monkeypatch):
+    monkeypatch.setattr(events_db, "_switched_off_venues", lambda: {"Off"})
+    events_db.save_crawl("london", [ev("live"), ev("frozen", source="Off", url="https://x.test/b")], {})
+    assert set(by_title()) == {"live"}

@@ -432,10 +432,11 @@ def cmd_query(argv):
     p.add_argument("--include-private", action="store_true", help="keep school/members/trade/private-hire events")
     p.add_argument("--include-online", action="store_true", help="keep webinar/livestream-only events")
     p.add_argument("--rank", action=argparse.BooleanOptionalAction, default=None)
-    p.add_argument("--llm-rank", action="store_true", help="LLM rerank of top candidates (implies --rank)")
+    p.add_argument("--llm-rank", action=argparse.BooleanOptionalAction, default=True,
+                   help="LLM rerank of top candidates (default on, implies --rank); --no-llm-rank = heuristic only")
     p.add_argument("--rank-backend", choices=["deepseek", "anthropic", "claude", "ollama"],
                    help="LLM for --llm-rank (implies it): anthropic = Claude API (ANTHROPIC_API_KEY), "
-                        "claude = Claude CLI; default $RANK_BACKEND or deepseek")
+                        "claude = Claude CLI; default $RANK_BACKEND or claude ($RANK_MODEL, default Opus)")
     p.add_argument("--top", type=int, default=rankmod.TOP_N, help="number of top picks")
     p.add_argument("--send", action="store_true", help="email the digest (default: print only)")
     p.add_argument("--dry-run", action="store_true", help="explicit no-send (default)")
@@ -452,7 +453,7 @@ def cmd_query(argv):
         a.venue_tag = ",".join(filter(None, [a.venue_tag, a.tag]))
     f = build_filter(a)
     asyncio.run(run_query(
-        f, preset=a.preset, send=a.send and not a.dry_run, mask=a.mask, do_rank=a.rank, llm_rank=a.llm_rank or bool(a.rank_backend), rank_backend=a.rank_backend, top_n=a.top, russian=a.russian,
+        f, preset=a.preset, send=a.send and not a.dry_run, mask=a.mask, do_rank=a.rank, llm_rank=a.llm_rank and a.rank is not False, rank_backend=a.rank_backend, top_n=a.top, russian=a.russian,
         max_age_days=a.max_age_days, auto_crawl=a.auto_crawl,
         crawl_kwargs=dict(parse_only=a.parse_only), quiet=a.quiet,
     ))

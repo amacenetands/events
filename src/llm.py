@@ -16,7 +16,7 @@ _ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 def current_model_label(backend: str | None = None) -> str:
     """Return short label ('haiku', 'qwen', or 'deepseek') for the active LLM backend."""
     if backend is None:
-        backend = os.environ.get("LLM_BACKEND") or os.environ.get("EXTRACTION_BACKEND", "ollama")
+        backend = os.environ.get("LLM_BACKEND") or os.environ.get("EXTRACTION_BACKEND", "deepseek")
     backend = backend.lower()
     if backend == "claude":
         return "haiku"
@@ -41,7 +41,7 @@ async def run_llm(
     retries: int = 5,
 ) -> str:
     if backend is None:
-        backend = os.environ.get("LLM_BACKEND") or os.environ.get("EXTRACTION_BACKEND", "ollama")
+        backend = os.environ.get("LLM_BACKEND") or os.environ.get("EXTRACTION_BACKEND", "deepseek")
     backend = backend.lower()
     last_exc: Exception | None = None
     for attempt in range(max(1, retries)):

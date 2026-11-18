@@ -176,13 +176,25 @@ def source_counts(city: str) -> dict[str, int]:
         "SELECT source, COUNT(*) FROM events WHERE city=? GROUP BY source", (city,))}
 
 
+def _switched_off_venues() -> set[str]:
+    """Names of venues marked `disabled` or `skip` in any sites file."""
+    try:
+        from . import config
+        return {v.name for v in config.all_venues() if getattr(v, "disabled", False) or getattr(v, "skip", False)}
+    except Exception:
+        return set()
+
+
 def load_events(city: str) -> Loaded:
     init_db()
     rows = _conn.execute(
         "SELECT fingerprint, source, event_json, tags, first_seen, crawl_id FROM events WHERE city=?", (city,)
     ).fetchall()
+    off = _switched_off_venues()
     events, tags, first, bad, cids = [], {}, {}, 0, []
     for r in rows:
+        if r["source"] in off:   # disabled/skip venue: its last rows are frozen, never refreshed
+            continue
         try:
             e = Event(**json.loads(r["event_json"]))
         except Exception:

@@ -307,17 +307,22 @@ def parse_llm(text: str, pool: list[Event]) -> list[tuple[Event, str]]:
     return out
 
 
+RANK_MODEL = os.environ.get("RANK_MODEL", "claude-opus-5-5")
+
+
 async def llm_rerank(ordered: list[Event], profile: dict, n: int = TOP_N,
                      pool_size: int = LLM_POOL, backend: str | None = None, f=None,
                      today: date | None = None) -> list[tuple[Event, str]]:
     """Raises on backend error / unparseable reply (caller falls back).
-    backend: deepseek | anthropic (Claude API) | claude (CLI) | ollama; default $RANK_BACKEND or deepseek."""
+    backend: claude (CLI) | anthropic (Claude API) | deepseek | ollama; default $RANK_BACKEND or claude.
+    Claude backends use $RANK_MODEL (default Opus)."""
     ones = [e for e in ordered if not is_ongoing(e)][: pool_size // 2]   # one-offs / dated instances guaranteed seats
     have = {id(e) for e in ones}
     pool = sorted(ones + [e for e in ordered if id(e) not in have][: pool_size - len(ones)],
                   key=lambda e: ordered.index(e))
-    backend = backend or os.environ.get("RANK_BACKEND", "deepseek")
-    raw = await run_llm(build_prompt(pool, profile, n, f, today), backend=backend,
+    backend = backend or os.environ.get("RANK_BACKEND", "claude")
+    model = RANK_MODEL if backend in ("claude", "anthropic", "claude-api") else None
+    raw = await run_llm(build_prompt(pool, profile, n, f, today), backend=backend, model=model,
                         max_output_tokens=400, timeout=240 if backend == "claude" else 90, retries=2)  # CLI startup is slow
     res = parse_llm(raw, pool)
     if not res:

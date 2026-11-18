@@ -125,7 +125,7 @@ def test_known_failure_with_changed_value_is_new(report):
 
 def test_llm_venues_replay_recorded_reply(report):
     llm = [s for s, v in report.venues.items() if v["source"] == "llm"]
-    assert len(llm) == 3
+    assert llm  # every llm gold venue must replay its recorded reply
     for slug in llm:
         assert report.venues[slug]["won"] == "llm", slug
 

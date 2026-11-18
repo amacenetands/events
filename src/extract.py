@@ -28,7 +28,7 @@ def _default_batch_size() -> int:
             return max(1, int(env))
         except ValueError:
             pass
-    backend = (os.environ.get("LLM_BACKEND") or os.environ.get("EXTRACTION_BACKEND", "ollama")).lower()
+    backend = (os.environ.get("LLM_BACKEND") or os.environ.get("EXTRACTION_BACKEND", "deepseek")).lower()
     # 2 for Claude CLI: keeps dilution low (Café Oto extracts fine at ≤2) while
     # halving the call count vs 1 — batch=1 tripled requests and the CLI
     # rate-limited 56 sites to death. Ollama: 1 — local qwen has no per-request
@@ -63,7 +63,7 @@ def _default_concurrency() -> int:
             return max(1, int(env_val))
         except ValueError:
             pass
-    backend = (os.environ.get("LLM_BACKEND") or os.environ.get("EXTRACTION_BACKEND", "ollama")).lower()
+    backend = (os.environ.get("LLM_BACKEND") or os.environ.get("EXTRACTION_BACKEND", "deepseek")).lower()
     if backend == "deepseek":
         return 5
     return 1
