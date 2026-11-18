@@ -252,3 +252,66 @@ def test_patchright_smoke_local_page(tmp_path):
     fr = asyncio.run(go())
     assert fr.status is FetchStatus.OK, fr.note
     assert "Event 39" in fr.body and ">AD<" not in fr.body
+
+
+# ── header fallback: Chrome-looking first, generic UA on retry ───────────────
+
+def _ua_handler(good_ua, bad):
+    seen = []
+
+    def h(r):
+        ua = r.headers["user-agent"]
+        seen.append(ua)
+        return html(GOOD) if ua == good_ua else bad(r)
+    return h, seen
+
+
+def test_disconnect_retries_with_minimal_headers():
+    def bad(r):
+        raise httpx.RemoteProtocolError("Server disconnected without sending a response.")
+    h, seen = _ua_handler("Mozilla/5.0", bad)
+    fr = run(h)
+    assert fr.status is FetchStatus.OK
+    assert "Chrome" in seen[0] and seen[1] == "Mozilla/5.0"
+
+
+def test_502_retries_with_minimal_headers():
+    h, seen = _ua_handler("Mozilla/5.0", lambda r: httpx.Response(502))
+    assert run(h).status is FetchStatus.OK and len(seen) == 2
+
+
+def test_plain_apache_403_retries_with_minimal_headers():
+    bad = lambda r: html("<html><title>403 Forbidden</title><h1>Forbidden</h1></html>", 403,
+                         server="Apache/2.4")
+    h, seen = _ua_handler("Mozilla/5.0", bad)
+    assert run(h).status is FetchStatus.OK and len(seen) == 2
+
+
+def test_challenge_403_not_retried():
+    n = []
+
+    def h(r):
+        n.append(1)
+        return html(WALL, 403, **{"cf-mitigated": "challenge"})
+    fr = run(h)
+    assert fr.status is FetchStatus.BLOCKED and len(n) == 1
+
+
+def test_wall_vendor_403_not_retried():
+    n = []
+
+    def h(r):
+        n.append(1)
+        return html("<html>Forbidden</html>", 403, server="cloudflare")
+    assert run(h).status is FetchStatus.ERROR and len(n) == 1
+
+
+def test_validators_kept_on_retry_with_minimal_headers():
+    seen = []
+
+    def h(r):
+        seen.append(dict(r.headers))
+        return httpx.Response(502) if len(seen) == 1 else html(GOOD)
+    run(h, etag='"v1"')
+    assert seen[1]["user-agent"] == "Mozilla/5.0" and seen[1]["if-none-match"] == '"v1"'
+    assert seen[1]["accept-language"] == seen[0]["accept-language"]
