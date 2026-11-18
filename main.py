@@ -208,17 +208,22 @@ def _api_fed(city: str) -> set[str]:
         return set()
 
 
-def _stale_venues(events, max_age_days: float, api_fed: set[str] | None = None) -> list[tuple[str, float]]:
+def _stale_venues(events, max_age_days: float, api_fed: set[str] | None = None,
+                  city: str | None = None) -> list[tuple[str, float]]:
     """(venue, age_days) for venues whose rows are in `events` but whose page was last
     fetched > max_age_days ago (oldest first). Per-source, so sites that failed this crawl
     and sites with no current rows never trigger a global stale warning. Venues in `api_fed`
-    (rows from an API source) and `fetch: {mode: api}` venues are never stale."""
+    (rows from an API source), `fetch: {mode: api}` venues and venues with a known, not-yet-due
+    `health` verdict (wontfix / seasonal) are never stale."""
     try:
-        from src import dedup
+        from src import dedup, health
         year = date.today().year
         skip = api_fed or set()
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo(_config.get_city(city).tz)).date()
+        known = lambda v: v.health and v.health.verdict in ("wontfix", "seasonal") and not health.is_due(v.health, today)
         urls = {v.name: v.resolved_url(year) for v in _config.all_venues()
-                if v.fetch.mode != "api" and v.name not in skip}
+                if v.fetch.mode != "api" and v.name not in skip and not known(v)}
         out = []
         for src in sorted({e.source for e in events if e.source in urls}):
             at = dedup.get_html_fetched_at(urls[src])
@@ -285,7 +290,7 @@ async def run_query(
               f"Run: venv/bin/python main.py crawl --city {f.city}")
     else:
         print(f"Crawl: {f.city}, {_age_str(age)} old, {loaded.n_events} events")
-    stale = _stale_venues(loaded.events, max_age_days, _api_fed(f.city))
+    stale = _stale_venues(loaded.events, max_age_days, _api_fed(f.city), f.city)
     if stale:
         names = ", ".join(f"{n} ({_age_str(a)})" for n, a in stale[:5])
         more = f", +{len(stale) - 5} more" if len(stale) > 5 else ""

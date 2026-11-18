@@ -8,7 +8,7 @@
 - `notes:` is split into `about:` (human context, never sent to the LLM) and `hint:` (what
   the extractor needs: dates/times/prices/format/what to skip) by the rules below. Pieces
   that match both rule sets, or neither cleanly, are printed for manual review.
-- `# DISABLED: <reason>` comments become `disabled_reason`; any other comment is flagged.
+- `# DISABLED: <reason>` comments become a minimal `health:` block; any other comment is flagged.
 
     python scripts/migrate_sites.py [--src sites.yaml] [--dry-run] [--force]
 
@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +53,7 @@ _INLINE_COMMENT = re.compile(r"""^[^'"#]*\s#\s""")
 
 KEY_ORDER = ("name", "url", "city", "tags", "weight", "type", "map", "category_hint", "must_determine_venue",
              "fetch", "extract", "merge", "follow", "adapter", "enrich", "fix", "hook", "cache_version",
-             "hint", "about", "skip", "disabled", "disabled_reason")
+             "hint", "about", "skip", "disabled", "health")
 
 
 def _pieces(notes: str) -> list[list[str]]:
@@ -138,8 +139,9 @@ def native_entry(v: VenueConfig, city: CityConfig, reason: str | None) -> tuple[
         d["about"] = about
     if d.get("map") and d["map"] == derived_map(v.name, city.display_name):
         del d["map"]
-    if reason and v.disabled and not v.disabled_reason:
-        d["disabled_reason"] = reason
+    if reason and v.disabled and not v.health:
+        d["health"] = {"issue": "other", "verdict": "open", "symptom": "disabled",
+                       "note": reason[:100], "checked": date.today().isoformat()}
     order = {k: i for i, k in enumerate(KEY_ORDER)}
     return dict(sorted(d.items(), key=lambda kv: order.get(kv[0], len(order)))), flags
 

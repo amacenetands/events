@@ -38,7 +38,7 @@ def classify(resp: httpx.Response, url: str) -> FetchResult:
     base = dict(
         url=str(resp.url) or url, content_type=ct,
         etag=resp.headers.get("etag"), last_modified=resp.headers.get("last-modified"),
-        fetched_at=datetime.now(timezone.utc),
+        fetched_at=datetime.now(timezone.utc), http_code=resp.status_code,
     )
     code = resp.status_code
     if code == 304:

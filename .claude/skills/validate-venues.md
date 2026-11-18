@@ -36,6 +36,6 @@ venv/bin/python scripts/validate_venues.py --fix-skip                    # also 
 
 For each dead venue:
 1. Open the venue's home page and find the new listing URL; update `sites/<city>.yaml`
-2. Defunct / squatted domain: `disabled: true` + `disabled_reason:`
+2. Defunct / squatted domain: `disabled: true` + `health:` block (issue, verdict, symptom: disabled, note, checked)
 3. Bot wall: look for a feed, ICS, ticketing platform or aggregator; never a bypass
 4. Re-run to confirm, then `venv/bin/python main.py crawl --city <city> --test-site "<name>"`

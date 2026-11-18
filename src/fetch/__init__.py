@@ -173,11 +173,12 @@ async def fetch_venue(cfg, *, client: httpx.AsyncClient | None, force: bool = Fa
 
     if fr.status is FetchStatus.OK:
         store.save_scrape(url, cfg.name, fr.body, status=fr.status.value, etag=fr.etag,
-                          last_modified=fr.last_modified, final_url=fr.url, note=fr.note)
+                          last_modified=fr.last_modified, final_url=fr.url, note=fr.note, http_code=fr.http_code)
         return fr
     if fr.status is FetchStatus.NOT_MODIFIED and good:
         store.record_scrape_status(url, cfg.name, fr.status.value, fr.note, revalidated=True,
-                                   etag=fr.etag, last_modified=fr.last_modified, final_url=fr.url)
+                                   etag=fr.etag, last_modified=fr.last_modified, final_url=fr.url,
+                                   http_code=fr.http_code)
         fr.body = good
         fr.url = fr.url or row.get("final_url") or url
         fr.etag = fr.etag or row.get("etag")
@@ -185,7 +186,8 @@ async def fetch_venue(cfg, *, client: httpx.AsyncClient | None, force: bool = Fa
         return fr
     if fr.status is FetchStatus.NOT_MODIFIED:      # 304 with nothing stored: treat as error
         fr.status, fr.note = FetchStatus.ERROR, f"{fr.note} but no cached body"
-    store.record_scrape_status(url, cfg.name, fr.status.value, fr.note, final_url=fr.url or None)
+    store.record_scrape_status(url, cfg.name, fr.status.value, fr.note, final_url=fr.url or None,
+                               http_code=fr.http_code)
     if good:
         age = _age_hours(row["fetched_at"])
         if age > FALLBACK_MAX_TTLS * ttl:

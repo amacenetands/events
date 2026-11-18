@@ -13,9 +13,13 @@ Usage:
   python scripts/validate_venues.py --city moscow --adapter-check "Venue" \
       --adapter '{kind: cards, card: li.event, title: h3, date: .when}'   # offline, on the stored page
   python scripts/validate_venues.py --fix-skip               # also check skip:true / disabled venues
+  python scripts/validate_venues.py --triage [--city X|all]  # offline: last crawl vs `health:` -> NEW / FIXED? / RECHECK / INVALID / KNOWN
+  python scripts/validate_venues.py --triage --probe-disabled  # + plain GET of disabled venues due recheck (no bypass)
+  python scripts/validate_venues.py --triage --agent         # YAML worklist (NEW + RECHECK) for an agent
 
 Browser-mode venues are fetched over plain HTTP too: a 200 there only proves the host is up.
-Exit 1 when any checked venue is dead (or, with --status, never fetched / blocked / 0 events).
+Exit 1 when any checked venue is dead (or, with --status, never fetched / blocked / 0 events,
+or, with --triage, any NEW / FIXED? venue).
 """
 from __future__ import annotations
 
@@ -268,7 +272,7 @@ async def run_url(url: str, city: str | None) -> int:
 
 # ── offline status (last crawl) ──────────────────────────────────────────────
 
-def status_rows(city: str) -> list[dict]:
+def status_rows(city: str, venues=None) -> list[dict]:
     """One row per active venue of `city`: last fetch status/age + events in the table."""
     from src import events_db
     from src.fetch.report import fetch_status_report
@@ -277,7 +281,7 @@ def status_rows(city: str) -> list[dict]:
         counts[e.source] = counts.get(e.source, 0) + 1
     now = datetime.now(timezone.utc)
     out = []
-    for r in fetch_status_report(city):
+    for r in fetch_status_report(city if venues is None else venues):
         age = None
         if r.get("fetched_at"):
             d = datetime.fromisoformat(r["fetched_at"])
@@ -290,7 +294,9 @@ def status_rows(city: str) -> list[dict]:
                   else "zero_events" if not counts.get(r["name"])
                   else "ok")
         out.append({"name": r["name"], "bucket": bucket, "status": st, "age_days": age,
-                    "events": counts.get(r["name"], 0), "note": r.get("note")})
+                    "events": counts.get(r["name"], 0), "note": r.get("note"), "url": r.get("url"),
+                    "http_code": r.get("http_code"), "fail_streak": r.get("fail_streak") or 0,
+                    "html_len": r.get("html_len") or 0})
     return out
 
 
@@ -313,6 +319,181 @@ def run_status(city: str) -> int:
     return 0 if len(by.get("ok", [])) == len(rows) else 1
 
 
+# ── triage: last crawl vs `health:` ──────────────────────────────────────────
+
+TRIAGE_SECTIONS = ("NEW", "FIXED?", "RECHECK", "INVALID")
+
+
+async def probe_disabled(items: dict[tuple[str, str], tuple[str, str]]) -> dict[tuple[str, str], dict]:
+    """Plain GET (city-language crawler headers, no bypass, no retries, no LLM) per
+    {(city, name): (url, lang)}. ok = a page's worth of text, not a wall.
+    Returns {(city, name): {ok, status, http_code, note, text_len}}."""
+    from src.fetch.http import classify
+    from src.fetch.types import FetchStatus, visible_text
+    from src.health import THIN_TEXT
+    sem = asyncio.Semaphore(CONCURRENCY)
+    async with httpx.AsyncClient(follow_redirects=True) as client:
+        async def one(url, lang):
+            async with sem:
+                try:
+                    fr = classify(await client.get(url, headers=_headers(lang), timeout=TIMEOUT), url)
+                except Exception as e:      # noqa: BLE001
+                    from src.fetch.types import FetchResult
+                    fr = FetchResult(FetchStatus.ERROR, url=url, note=f"{type(e).__name__}: {e}"[:300])
+            n = len(visible_text(fr.body))
+            return {"ok": fr.status is FetchStatus.OK and n >= THIN_TEXT, "status": fr.status.value,
+                    "http_code": fr.http_code, "note": fr.note, "text_len": n}
+        res = await asyncio.gather(*(one(u, lang) for u, lang in items.values()))
+    return dict(zip(items, res))
+
+
+def triage_rows(city: str, probes: dict | None = None, probe_only: bool = False) -> dict:
+    """Classify every problem venue of `city` against its `health:` block. A bad entry becomes an
+    INVALID message; the rest of the city is still triaged.
+    -> {rows: [{section, city, name, url, symptom, prov, health, streak, html, disabled}], known, unfetched, invalid: [msg], today}.
+    probes: {(city, name): probe result} for disabled venues (None = not probed).
+    probe_only: just the disabled venues that need probing, {(city, name): (url, lang)}."""
+    from zoneinfo import ZoneInfo
+    from src import store
+    from src.config import get_city, venues_lenient
+    from src.fetch.types import visible_text
+    from src.health import FAILED, is_due, provisional_issue, triage_section
+    c = get_city(city)
+    today = datetime.now(ZoneInfo(c.tz)).date()
+    out = {"rows": [], "known": 0, "unfetched": 0, "invalid": [], "today": today}
+    cfgs, bad = venues_lenient(c.sites_path)
+    out["invalid"] += [f"{n}: {m}" for n, m in bad]
+    good = []
+    for v in cfgs:
+        off = v.disabled or v.skip
+        if v.health and (v.health.symptom == "disabled") != off:
+            out["invalid"].append(f"{v.name}: health.symptom must be "
+                                  f"{'disabled for a disabled/skip venue' if off else 'an active symptom, not disabled'}"
+                                  f" (got {v.health.symptom!r})")
+        elif v.city is None or v.city.lower() == c.name:
+            good.append(v)
+    off = [v for v in good if v.disabled or v.skip]
+    active = [v for v in good if v not in off and not set(c.parked_tags) & set(v.tags)]
+    by_name = {v.name: v for v in good}
+    if probe_only:
+        return {(c.name, v.name): (v.resolved_url(today.year), c.lang) for v in off
+                if v.health is None or is_due(v.health, today)}
+
+    def add(v, symptom, section, prov, streak=0, html=""):
+        if section == "KNOWN":
+            out["known"] += 1
+        elif section:
+            out["rows"].append({"section": section, "city": c.name, "name": v.name,
+                                "url": v.resolved_url(today.year), "symptom": symptom, "prov": prov,
+                                "health": v.health, "streak": streak, "html": html,
+                                "disabled": symptom == "disabled"})
+
+    for r in status_rows(c.name, active):
+        v = by_name.get(r["name"])
+        if v is None:
+            continue
+        if r["bucket"] == "no_fetch_row":
+            out["unfetched"] += 1
+            continue
+        symptom = "empty" if r["bucket"] == "error" and r["status"] == "empty" else r["bucket"]
+        sec = triage_section(symptom, v.health, today)
+        html, prov = "", "-"
+        if sec in ("NEW", "RECHECK"):
+            if r["status"] not in FAILED:       # a failed fetch leaves the previous good body in the store
+                html = (store.get_scrape(v.resolved_url(today.year)) or {}).get("html") or ""
+            rows = 0
+            if v.adapter and html:
+                try:
+                    from src.query import Filter, city_today
+                    rows = adapter_check(html, v.adapter, city_today(Filter(city=c.name)), c.lang)["records"]
+                except Exception:   # noqa: BLE001
+                    rows = 0
+            prov = provisional_issue(status=r["status"], http_code=r["http_code"], note=r["note"] or "",
+                                     html=html, text_len=len(visible_text(html)) if html else None,
+                                     has_adapter=bool(v.adapter), adapter_rows=rows, n_events=r["events"])
+        add(v, symptom, sec, prov, r["fail_streak"], html)
+    for v in off:
+        p = (probes or {}).get((c.name, v.name))
+        sec = triage_section("disabled", v.health, today, probe_ok=p["ok"] if p else None)
+        prov = "-"
+        if p and not p["ok"]:
+            prov = provisional_issue(status=p["status"], http_code=p["http_code"], note=p["note"],
+                                     text_len=p["text_len"], n_events=0)
+        add(v, "disabled", sec, prov)
+    return out
+
+
+def _hint(r: dict) -> str:
+    if r["section"] != "FIXED?":
+        return ""
+    return "re-enable; remove health block" if r["disabled"] else "remove health block"
+
+
+def _health_cols(h) -> tuple[str, str]:
+    if h is None:
+        return "-", "-"
+    return f"{h.issue}/{h.verdict}", f"{h.checked}"
+
+
+def run_triage(city: str | None, probe: bool, agent: bool) -> int:
+    from src.config import city_names, get_city
+    cities = [city] if city else city_names()
+    probes: dict = {}
+    if probe:
+        todo = {}
+        for cn in cities:
+            todo.update(triage_rows(cn, probe_only=True))
+        probes = asyncio.run(probe_disabled(todo)) if todo else {}
+    res = {cn: triage_rows(cn, probes) for cn in cities}
+    allrows = [r for cn in cities for r in res[cn]["rows"]]
+    rows = allrows
+    invalid = [(cn, m) for cn in cities for m in res[cn]["invalid"]]
+    if agent:
+        import yaml
+        items = []
+        for r in allrows:
+            if r["section"] == "INVALID":
+                continue
+            h = r["health"]
+            prev = {**h.model_dump(mode="json", exclude_none=True)} if h else None
+            path = None
+            if r["html"]:
+                d = Path(__file__).resolve().parent.parent / "cache" / "triage" / r["city"]
+                d.mkdir(parents=True, exist_ok=True)
+                path = str(d / (re.sub(r"[^A-Za-z0-9]+", "-", r["name"]).strip("-").lower() + ".html"))
+                Path(path).write_text(r["html"], encoding="utf-8")
+            it = {"section": r["section"], "city": r["city"], "name": r["name"], "url": r["url"],
+                  "symptom": r["symptom"], "prov_issue": r["prov"], "prev_health": prev, "cached_html_path": path}
+            if r["section"] == "FIXED?":
+                it["action"] = _hint(r)
+            items.append(it)
+        items += [{"section": "INVALID", "city": cn, "error": m} for cn, m in invalid]
+        print(yaml.safe_dump(items, allow_unicode=True, sort_keys=False, width=200), end="")
+    else:
+        print("section\tcity\tname\tsymptom\tprov_issue\thealth\tchecked\tage/streak\thint")
+        for sec in TRIAGE_SECTIONS:
+            rs = [r for r in rows if r["section"] == sec]
+            inv = invalid if sec == "INVALID" else []
+            if not rs and not inv:
+                continue
+            print(f"## {sec} ({len(rs) + len(inv)})")
+            for cn, m in inv:
+                print(f"INVALID\t{cn}\t-\t-\t-\t-\t-\t-\t{m}")
+            for r in rs:
+                h, chk = _health_cols(r["health"])
+                age = f"{(res[r['city']]['today'] - r['health'].checked).days}d" if r["health"] else "-"
+                print(f"{sec}\t{r['city']}\t{r['name']}\t{r['symptom']}\t{r['prov']}\t{h}\t{chk}"
+                      f"\t{age}/s{r['streak']}\t{_hint(r)}")
+        print("## KNOWN: " + (" ".join(f"{cn}={res[cn]['known']}" for cn in cities if res[cn]["known"]) or "-"))
+        unf = " ".join(f"{cn}={res[cn]['unfetched']}" for cn in cities if res[cn]["unfetched"])
+        if unf:
+            print(f"## UNFETCHED (never crawled, not triaged): {unf}")
+        print("## counts " + " ".join(
+            f"{sec}={sum(r['section'] == sec for r in rows) + (len(invalid) if sec == 'INVALID' else 0)}"
+            for sec in TRIAGE_SECTIONS))
+    return 1 if invalid or any(r["section"] in ("NEW", "FIXED?") for r in rows) else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--city", help="cities.yaml name (default: every city; --status/--url: london)")
@@ -322,16 +503,25 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--probe", action="store_true", help="fingerprint each page and suggest fetch/extract")
     p.add_argument("--url", help="probe one URL (not yet in sites/<city>.yaml)")
     p.add_argument("--status", action="store_true", help="offline: last fetch status + events per venue")
+    p.add_argument("--triage", action="store_true",
+                   help="offline: last crawl vs health: blocks -> NEW / FIXED? / RECHECK / INVALID / KNOWN")
+    p.add_argument("--probe-disabled", action="store_true",
+                   help="with --triage: plain GET of disabled/skip venues due recheck")
+    p.add_argument("--agent", action="store_true", help="with --triage: YAML worklist (NEW + RECHECK)")
     p.add_argument("--json", action="store_true", help="machine-readable results")
     p.add_argument("--adapter-check", metavar="NAME", help="offline: run an adapter on NAME's stored page")
     p.add_argument("--adapter", help="YAML mapping for --adapter-check (default: the venue's own adapter:)")
     p.add_argument("--min-records", type=int, default=3)
     a = p.parse_args(argv)
-    if a.city:
+    if a.city and a.city.lower() == "all":
+        a.city = None
+    elif a.city:
         from src.config import city_names
         if a.city.lower() not in city_names():
             p.error(f"unknown city {a.city!r}; known: {', '.join(city_names())}")
         a.city = a.city.lower()
+    if a.triage:
+        return run_triage(a.city, a.probe_disabled, a.agent)
     if a.status:
         return run_status(a.city or "london")
     if a.adapter_check:

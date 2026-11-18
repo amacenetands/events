@@ -138,7 +138,8 @@ def classify_rendered(html: str, code: int | None, final_url: str, note: str = "
     """Status for a rendered page: walls first (any status), then HTTP errors, then EMPTY."""
     pre = f"browser HTTP {code}" if code is not None else "browser"
     note = f"{pre}; {note}" if note else pre
-    base = dict(url=final_url, content_type="text/html", fetched_at=datetime.now(timezone.utc))
+    base = dict(url=final_url, content_type="text/html", fetched_at=datetime.now(timezone.utc),
+                http_code=code)
     if is_blocked_page(html):
         return FetchResult(FetchStatus.BLOCKED, note=f"{note}; bot wall", **base)
     if code is not None and code >= 400:

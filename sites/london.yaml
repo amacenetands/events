@@ -10,6 +10,13 @@ venues:
   must_determine_venue: true
   about: Official London events aggregator — curated family picks, craft workshops, festivals
   skip: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Cloudflare challenge on page, feed and sitemap; no feed/API found
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Primary Times London
   url: https://www.primarytimes.co.uk/south_london/listings/
   tags:
@@ -40,6 +47,13 @@ venues:
   hint: Only extract entries with an explicit calendar date or date range; skip evergreen attractions and places with no dates.
   skip: true
   about: 'Tested 2026-11-17: weekend-roundup page, /events/ and /things-to-do/events-festivals/ are evergreen WordPress place/attraction guides with no dates (reducer: thin page, 0 events); no event feed (feed/ empty). Nothing to extract.'
+  health:
+    issue: off_topic
+    verdict: wontfix
+    symptom: disabled
+    note: Evergreen guides with no event dates; no event feed
+    checked: 2026-11-18
+    tried: [feed, alt_url]
 - name: Time Out London Kids Christmas
   url: https://www.timeout.com/london/kids/activities/best-london-christmas-activities-for-children
   tags:
@@ -50,6 +64,13 @@ venues:
   hint: Each numbered entry is one event. Title = the event or show name, not the editorial headline. Venue = the named venue/site (not just the neighbourhood). Every dated entry yields exactly ONE row. Entries like 'From 19 Nov to 3 Jan' or 'Nov 21-Jan 3' are a single run with date = start..end ISO range, never two rows (never a separate row for the end date). Skip entries with no dates.
   about: Time Out editorial list (Article JSON-LD only, no event data). No dedicated kids events listing exists on timeout.com/london/kids.
   skip: true
+  health:
+    issue: off_topic
+    verdict: wontfix
+    symptom: disabled
+    note: Editorial list, no event data; no kids events listing or rss
+    checked: 2026-11-18
+    tried: [feed, alt_url]
 - name: Londonist Kids
   url: https://londonist.com/london/kids
   tags:
@@ -59,6 +80,13 @@ venues:
   must_determine_venue: true
   skip: true
   about: HTML is behind a Cloudflare challenge (403) - not bypassed. https://londonist.com/feed is fetchable RSS but is a general news/article feed (no event dates or venues, no kids category feed) and no rss source kind exists, so not crawled.
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Cloudflare on pages; /feed is generic news RSS without event dates
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Southbank Centre
   url: https://www.southbankcentre.co.uk/whats-on
   tags:
@@ -83,7 +111,13 @@ venues:
   hint: Flag family/kids events.
   about: Covers Royal Festival Hall, Queen Elizabeth Hall, Purcell Room.
   disabled: true
-  disabled_reason: Cloudflare JS challenge blocks automated clients
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Cloudflare challenge on page, feed, sitemap; no alt found
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Barbican
   adapter: {kind: spektrix, client: barbicancentre, domain: spektrix.barbican.org.uk}   # v3: Spektrix API replaces llm (was spektrix.detected_unlisted)
   url: https://www.barbican.org.uk/whats-on
@@ -120,6 +154,12 @@ venues:
   fetch:
     mode: api                # page is behind a Cloudflare challenge; the public Spektrix API is not
   about: King's Cross N1 — classical, jazz, world, folk, family concerts. Has lunchtime series.
+  health:
+    issue: other
+    verdict: watch
+    symptom: empty
+    note: "Page behind Cloudflare; Spektrix API adapter works (77 events); crawl just >7d old"
+    checked: 2026-11-18
 - name: Cadogan Hall
   adapter: {kind: spektrix, client: cadoganhall, domain: tickets.cadoganhall.com}   # v3: Spektrix API replaces llm (was spektrix.detected_unlisted)
   url: https://www.cadoganhall.com/whats-on/
@@ -202,6 +242,12 @@ venues:
     - '#overlay'
     - .hero-project
   about: Church venue for indie, folk, rock concerts
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: zero_events
+    note: "Event list injected client-side (integrate.js); find XHR/JSON or ticketing feed"
+    checked: 2026-11-18
 - name: Café Oto
   url: https://www.cafeoto.co.uk/events/
   type: concert-hall
@@ -324,6 +370,12 @@ venues:
     - '#gallery'
     - .spektrix-header-widgets-container
   about: Contemporary art, film, performance — watch for opening events and family days
+  health:
+    issue: other
+    verdict: watch
+    symptom: empty
+    note: "Spektrix adapter works (206 events); crawl just >7d old"
+    checked: 2026-11-18
 - name: Royal Academy
   url: https://www.royalacademy.org.uk/events
   tags:
@@ -346,7 +398,12 @@ venues:
     desc: .event-card__category, .event-card__label
   hint: Flag family workshops, kids events and RA Schools events
   disabled: true
-  disabled_reason: Cloudflare JS challenge blocks automated clients
+  health:
+    issue: other
+    verdict: watch
+    symptom: disabled
+    note: Pipeline plain GET now 200 with dated listing (redirects to /exhibitions-and-events)
+    checked: 2026-11-18
 - name: Serpentine Galleries
   url: https://www.serpentinegalleries.org/whats-on/
   tags:
@@ -450,6 +507,13 @@ venues:
   type: festival
   about: Domain appears defunct — skip until new URL confirmed
   skip: true
+  health:
+    issue: dead_site
+    verdict: wontfix
+    symptom: disabled
+    note: gdf.co.uk is a domain-for-sale page; www cert mismatch; /events 404
+    checked: 2026-11-18
+    tried: [alt_url]
 - name: Royal Parks Events
   url: https://www.royalparks.org.uk/whats-on
   tags:
@@ -478,6 +542,12 @@ venues:
     - '#SCROLL_TO_BOTTOM'
   about: 'Pottery, painting, animation, mosaic workshops for kids — specific dated sessions (Wix: events render
     client-side)'
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: "Marketing page; dated timetable at book.artplay.co.uk/timetable (200, dated sessions)"
+    checked: 2026-11-18
 - name: London for Toddlers
   url: https://www.toddlerldn.com/events
   tags:
@@ -538,6 +608,12 @@ venues:
     - .eds-structure__drawer
   hint: Flag opening events, family Sunday sessions, evening lates.
   about: britishmuseum.org uses Cloudflare JS challenge, blocks all scrapers.
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: "/whats-on now 404; listing moved to /exhibitions-events (plain GET CF-challenged, use browser)"
+    checked: 2026-11-18
 - name: Wallace Collection
   url: https://www.wallacecollection.org/whats-on/events/
   tags:
@@ -762,7 +838,12 @@ venues:
   hint: Flag family/kids.
   about: Has lates events, special exhibitions, kids events — distinguish all three.
   disabled: true
-  disabled_reason: Cloudflare JS challenge blocks automated clients
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: disabled
+    note: Plain GET ok but event grid shows 'Loading...'; find AEM JSON endpoint
+    checked: 2026-11-18
 - name: Science Museum
   url: https://my.sciencemuseum.org.uk/events?view=calendar
   tags:
@@ -779,7 +860,13 @@ venues:
   hint: Flag family/kids events.
   about: Ticketing calendar subdomain (main site Imperva-blocked).
   disabled: true
-  disabled_reason: Imperva/Incapsula anti-bot block
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Incapsula block page on my.sciencemuseum.org.uk incl. feed/sitemap
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: V&A
   url: https://www.vam.ac.uk/whatson
   tags:
@@ -941,6 +1028,13 @@ venues:
     - '#dmPopup'
     - '#dmPopupMask'
   about: City of London — chamber music and organ recitals, lunchtime series
+  health:
+    issue: off_topic
+    verdict: wontfix
+    symptom: zero_events
+    note: "Venue-hire page only; no public concert listing; RSS feed is empty test blog"
+    checked: 2026-11-18
+    tried: [feed, alt_url]
 - name: St Mary-le-Bow
   url: https://www.stmarylebow.org.uk/concerts-and-lunchtime-recitals/
   tags:
@@ -958,6 +1052,12 @@ venues:
     - .mobile_menu_bar
     - .mobile_nav
   about: Cheapside — regular lunchtime recitals and classical concerts
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: "URL is perform/apply page; dated listing at /parish-events (recitals, talks, ICS links)"
+    checked: 2026-11-18
 - name: Southwark Cathedral
   url: https://cathedral.southwark.anglican.org/worship-and-music/music/concerts-music-and-organ-recitals/
   tags:
@@ -995,6 +1095,12 @@ venues:
     - .overlay-dark
     - .overlay-light
   about: City of London — organ recitals, choral services, special concerts
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: empty
+    note: "Calendar is fullcalendar JS; use /whats-on/<slug> pages or find calendar JSON feed"
+    checked: 2026-11-18
 - name: Westminster Abbey
   url: https://www.westminster-abbey.org/worship-music/music/concerts-and-events
   tags:
@@ -1029,6 +1135,12 @@ venues:
     - .footer-text
     - .header-text
   about: Tower of London — lunchtime concerts and special events
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: empty
+    note: "Calendar is iframe embed ahbtt.myiknowchurch.co.uk/embed/calendar; find its XHR/JSON"
+    checked: 2026-11-18
 - name: St Botolph without Aldgate
   url: https://www.stbotolphs.org.uk/church-life/lunchtime-recitals
   tags:
@@ -1037,6 +1149,12 @@ venues:
   category_hint: concert
   about: City of London — server unreachable, skip until URL confirmed
   skip: true
+  health:
+    issue: no_dates
+    verdict: open
+    symptom: disabled
+    note: Pipeline GET 200 (curl 403); page says weekly Wed 12.30 recitals, no dates; needs series
+    checked: 2026-11-18
 - name: Temple Church
   url: https://www.templechurch.com/music/lunchtime-organ-recitals
   tags:
@@ -1080,6 +1198,12 @@ venues:
     - '#module-modal-content'
     - '#person-modal'
   about: Barbican — free public student concerts and recitals throughout the week
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: blocked
+    note: "Bot-wall flag likely false positive (ally.ac script); plain GET 200 is nav only, events JS-loaded"
+    checked: 2026-11-18
 - name: Trinity Laban
   url: https://www.trinitylaban.ac.uk/whats-on-performance/
   tags:
@@ -1164,7 +1288,13 @@ venues:
     - .cf-error-footer
   about: Leicester Square — lunchtime talks, gallery events, occasional concerts
   disabled: true
-  disabled_reason: Cloudflare JS challenge blocks automated clients
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Cloudflare challenge on page, feed, sitemap; no alt found
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Handel & Hendrix in London
   url: https://handelhendrix.org/whats-on
   tags:
@@ -1228,6 +1358,12 @@ venues:
   hint: Always flag family events is_family=true.
   about: Greenford, Ealing — working farm + nature reserve, Apple Day (Oct), guided wildlife walks, forest school,
     Gruffalo Trail.
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: zero_events
+    note: "Ealing council page says 'no events for this period'; ealing.gov.uk/rss/events exists"
+    checked: 2026-11-18
 - name: Questors Theatre Ealing
   adapter: {kind: spektrix, client: questors, domain: tickets.questors.org.uk}   # v3: Spektrix API replaces llm (was spektrix.detected_unlisted)
   url: https://www.questors.org.uk/whatson.aspx
@@ -1277,7 +1413,12 @@ venues:
   hint: Always is_kids=true, is_family=true.
   about: Haven Green Baptist Church, Ealing Broadway — classical concerts for babies and toddlers, quarterly dates.
   disabled: true
-  disabled_reason: server resets connection / times out for this client (net::ERR_CONNECTION_RESET)
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: httpx dropped (RemoteProtocolError); plain curl gets 200 + dated listing; need curl-style fetch
+    checked: 2026-11-18
 - name: Ealing Arts and Leisure
   url: https://www.ealingarts.org.uk/music-events
   tags:
@@ -1308,6 +1449,12 @@ venues:
     - '#colophon'
     - '#fb-root'
   about: Historic music venue, birthplace of British blues — regular live gigs, blues and jazz focus
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: zero_events
+    note: "Tribe events list '0 events found, no upcoming'; only past festivals"
+    checked: 2026-11-18
 - name: Ealing Culture
   url: https://ealingculture.org/whats-on/
   tags:
@@ -1321,7 +1468,12 @@ venues:
     - footer
   about: Ealing Borough arts aggregator — community events, family programming, local arts organisations
   disabled: true
-  disabled_reason: server resets connection / times out for this client (net::ERR_CONNECTION_RESET)
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: httpx gets 502/drops; curl 200 with dated cards (19-Nov-2026); need curl-style fetch
+    checked: 2026-11-18
 - name: Hanwell Hootie
   url: https://visitsouthall.co.uk/Events/Events.php
   tags:
@@ -1352,6 +1504,13 @@ venues:
   about: Chiswick (near Turnham Green) — 95-seat studio above Tabard pub, new writing, musicals, comedy previews,
     regular year-round programme
   skip: true
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Vercel Security Checkpoint (429) on page, feed, sitemap
+    checked: 2026-11-18
+    tried: [feed, sitemap]
 - name: Hogarth's House
   url: https://hogarthshouse.org/events-exhibitions/
   tags:
@@ -1386,6 +1545,12 @@ venues:
     - .greytext
   about: Chiswick/Acton Green — annual two-week arts festival (Jun), Green Days family fête weekend, children's
     events, theatre, music, talks
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: zero_events
+    note: "June festival; events list has no current dated entries"
+    checked: 2026-11-18
 - name: St Nicholas Church Chiswick
   url: https://stnicholaschiswick.org/events/
   tags:
@@ -1403,7 +1568,12 @@ venues:
     - .l-footer
   about: Chiswick Mall — monthly Sunday afternoon concerts featuring young talent, free/low-cost. Under 18s free.
   disabled: true
-  disabled_reason: unreachable from crawler (navigation timeouts / network io suspended)
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: httpx dropped (RemoteProtocolError); plain curl gets 200 + dated listing; need curl-style fetch
+    checked: 2026-11-18
 - name: Chiswick Calendar
   url: https://chiswickcalendar.co.uk/whats-on-in-chiswick/
   tags:
@@ -1414,7 +1584,12 @@ venues:
   about: Local Chiswick events aggregator — children's events, music, theatre, community. Scrape for family/kids
     listings.
   disabled: true
-  disabled_reason: server resets connection / times out for this client (net::ERR_CONNECTION_RESET)
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: disabled
+    note: httpx dropped; curl page is by-date hub only; fetch /this-month style subpages
+    checked: 2026-11-18
 - name: Chiswick Festival
   url: https://chiswickfestival.com/
   tags:
@@ -1430,6 +1605,13 @@ venues:
     - .site-footer
     - .scroll-up
   about: Annual summer outdoor festival, Chiswick — live music (jazz, indie, pop), family stages, community focus
+  health:
+    issue: off_topic
+    verdict: wontfix
+    symptom: zero_events
+    note: "Site is now an SEO casino/guide blog, not festival listings; no events or feed"
+    checked: 2026-11-18
+    tried: [alt_url, feed]
 - name: St Paul's Church Grove Park
   url: https://www.bachtobaby.com/chiswick-music-concerts-for-baby-and-family
   tags:
@@ -1468,7 +1650,13 @@ venues:
     - .footer
   about: Seasonal events, family activities — often worth picking even if not strictly one-off
   disabled: true
-  disabled_reason: 403 blocks automated clients
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Cloudflare challenge on page, feed, sitemap; no alt found
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Tower Hamlets Arts
   url: https://www.towerhamletsarts.org.uk/?guide=Events
   tags:
@@ -1777,7 +1965,13 @@ venues:
   about: ltmuseum.co.uk uses Cloudflare, blocks all scrapers. Covent Garden — weekly under-5 sessions, half-term
     programmes, Depot open days.
   disabled: true
-  disabled_reason: 403 blocks automated clients
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: 403 anti-bot (captcha) on page, feed, sitemap
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Sir John Soane's Museum
   url: https://www.soane.org/whats-on
   tags:
@@ -1864,6 +2058,12 @@ venues:
   type: museum
   category_hint: exhibition
   about: Greenwich — unique fan collection; family craft workshops, hands-on learning for kids.
+  health:
+    issue: llm_zero
+    verdict: open
+    symptom: zero_events
+    note: "Homepage lists exhibition (6 Oct-9 Jan) and 11-18 Dec event; extraction returned 0"
+    checked: 2026-11-18
 - name: Bank of England Museum
   url: https://www.bankofengland.co.uk/museum/whats-on
   tags:
@@ -1881,6 +2081,12 @@ venues:
     - .global-footer
     - .page-section-survey
   about: City of London — free entry, interactive exhibits, occasional family days and school holiday events.
+  health:
+    issue: no_dates
+    verdict: open
+    symptom: zero_events
+    note: "Listing cards undated; detail pages /museum/whats-on/2026/<slug> carry dates"
+    checked: 2026-11-18
 - name: Museum of Brands
   url: https://www.museumofbrands.com/whats-on/
   tags:
@@ -1903,6 +2109,12 @@ venues:
     - '#mfn-popup-template-1715'
     - '#body_overlay'
   about: Notting Hill — nostalgic packaging/advertising collection; creative family workshops.
+  health:
+    issue: no_dates
+    verdict: open
+    symptom: zero_events
+    note: "Cards show post dates only, not event dates; exhibitions undated; check detail pages"
+    checked: 2026-11-18
 - name: Museum of the Home
   url: https://www.museumofthehome.org.uk/whats-on/
   tags:
@@ -1958,6 +2170,12 @@ venues:
     - .skip-main
     - noscript
   about: Westminster SW1 — underground WWII bunker, family guides, school holiday programmes, hands-on exploration.
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: "whats-on is overview; events at iwm.org.uk/events (plain GET 403) need browser mode"
+    checked: 2026-11-18
 - name: UCL Events
   url: https://www.ucl.ac.uk/events
   tags:
@@ -1975,7 +2193,13 @@ venues:
   about: University College London — public talks, seminars, exhibitions, performances across all disciplines. Free,
     open to public.
   disabled: true
-  disabled_reason: 403 blocks automated clients
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Cloudflare challenge on page, feed, sitemap; no alt found
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Goldsmiths Events
   url: https://www.gold.ac.uk/events/
   tags:
@@ -2040,6 +2264,12 @@ venues:
   fetch:
     mode: browser
   about: South Kensington SW7 — public lectures, Great Exhibition Road Festival events, science talks, exhibitions.
+  health:
+    issue: http_403
+    verdict: open
+    symptom: error
+    note: "Browser mode got 403; plain GET returns 200 with dated listing; switch fetch mode to http"
+    checked: 2026-11-18
 - name: SOAS Events
   url: https://www.soas.ac.uk/about/whats-on
   tags:
@@ -2058,6 +2288,12 @@ venues:
   fetch:
     mode: browser
   about: Mile End E1 — public lectures, open days, community events, science outreach across Tower Hamlets campus.
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: "/events/ is landing; /events/upcoming-events/ (200) has dated listing"
+    checked: 2026-11-18
 - name: Little Angel Theatre
   adapter: {kind: spektrix, client: littleangeltheatre, domain: tickets.littleangeltheatre.com}   # v3: Spektrix API replaces llm (was spektrix.detected_unlisted)
   url: https://www.littleangeltheatre.com/whats-on/
@@ -2116,6 +2352,12 @@ venues:
     - .Footer
   about: Tower Hamlets E1 — urban working farm with animals, outdoor education, school holiday programmes. Free,
     Tues–Sun.
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: "url /visit-us/ lacks events; /whats-on (200) has dated entries"
+    checked: 2026-11-18
 - name: Mudchute Park and Farm
   url: https://mudchute.org/whats-on/
   tags:
@@ -2130,6 +2372,12 @@ venues:
     - footer#footer-sections
   about: Tower Hamlets (Isle of Dogs) E14 — 30-acre working farm, pony rides, tractor sessions, seasonal events.
     Free entry.
+  health:
+    issue: no_dates
+    verdict: open
+    symptom: zero_events
+    note: "/whats-on says see News & Events; /news (200) has 1 dated item; sparse, recheck"
+    checked: 2026-11-18
 - name: Oxford House
   url: https://www.oxfordhouse.org.uk/whats-on/
   tags:
@@ -2183,7 +2431,12 @@ venues:
   about: Kensington & Chelsea SW3 — 350-year-old botanic garden, free under-5s, family trails, seasonal garden events,
     quieter alternative to Kew.
   disabled: true
-  disabled_reason: server resets connection / times out for this client (net::ERR_CONNECTION_RESET)
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: httpx dropped (RemoteProtocolError); plain curl gets 200 + dated listing; need curl-style fetch
+    checked: 2026-11-18
 - name: Vauxhall City Farm
   url: https://vauxhallcityfarm.org/events-list-style/
   tags:
@@ -2200,6 +2453,12 @@ venues:
     - '#photoswipe-fullscreen-dialog'
   about: Lambeth SE11 — sheep shearing, wool spinning, seed-sowing workshops, seasonal events (Easter, Halloween,
     Christmas). Free.
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: "events-list-style page empty; /latest-events/ (200) lists dated events"
+    checked: 2026-11-18
 - name: St Michael and All Angels Bedford Park
   url: https://smaaa.org.uk/services/events/
   tags:
@@ -2218,7 +2477,13 @@ venues:
     those with dementia). is_family=true, is_kids=true.'
   about: Bedford Park W4 — community concerts incl.
   disabled: true
-  disabled_reason: 403 blocks automated clients
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Security verification page (401); feed and sitemap same
+    checked: 2026-11-18
+    tried: [feed, sitemap]
 - name: 21 Soho
   url: https://www.21-soho.com/whats-on
   tags:
@@ -2264,7 +2529,12 @@ venues:
     mode: browser
   about: 'Greenwich club — voted UK #1 comedy club by The Guardian [test: no]'
   disabled: true
-  disabled_reason: server resets connection / times out for this client (net::ERR_CONNECTION_RESET)
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: httpx dropped (RemoteProtocolError); plain curl gets 200 + dated listing; need curl-style fetch
+    checked: 2026-11-18
 - name: The Boat Show Comedy Club
   url: https://www.boatshowcomedy.co.uk
   tags:
@@ -2274,7 +2544,12 @@ venues:
     mode: browser
   about: 'Floating club on Tattershall Castle paddle steamer, Westminster [test: no]'
   disabled: true
-  disabled_reason: unreachable from crawler (navigation timeouts / network io suspended)
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: httpx dropped; curl 200 with dated shows (Fri 20 Nov...); need curl-style fetch
+    checked: 2026-11-18
 - name: Ronnie Scott's
   url: https://www.ronniescotts.co.uk/find-a-show
   tags:
@@ -2284,7 +2559,13 @@ venues:
     mode: browser
   about: 'Iconic Soho jazz club since 1959 — 2 shows nightly [test: no]'
   disabled: true
-  disabled_reason: Cloudflare JS challenge blocks automated clients
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Cloudflare challenge on page, feed, sitemap; no alt found
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Vortex Jazz Club
   url: https://www.vortexjazz.co.uk/venue/vortex-jazz-club/1000/
   tags:
@@ -2349,12 +2630,24 @@ venues:
   - evening
   category_hint: concert
   about: 'Islington pub with upstairs venue — indie, rock, folk [test: no]'
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: empty
+    note: "Homepage JS-only; https://thelexington.co.uk/events.php (200) has 97 dated entries"
+    checked: 2026-11-18
 - name: Shacklewell Arms
   url: http://www.shacklewellarms.com
   tags:
   - evening
   category_hint: concert
   about: 'Dalston pub venue — indie/underground bands [test: maybe]'
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: zero_events
+    note: "/events embeds Dice list widget (venue filter); use dice.fm venue page or widget API"
+    checked: 2026-11-18
 - name: Windmill Brixton
   url: https://www.windmillbrixton.co.uk
   tags:
@@ -2373,6 +2666,12 @@ venues:
   - evening
   category_hint: concert
   about: 'Shepherd''s Bush — indie/folk/soul ~350 cap [test: maybe]'
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: "whats-on is FAQ; listings in bushhall.seetickets.com iframe (403 plain); try Dice venue page"
+    checked: 2026-11-18
 - name: Electric Ballroom
   url: https://electricballroom.co.uk/category/whats-on/
   tags:
@@ -2386,7 +2685,12 @@ venues:
   category_hint: concert
   about: 'Oxford St icon — punk/indie/jazz since 1942 [test: no]'
   disabled: true
-  disabled_reason: server refuses TLS/connect from this client (ConnectError)
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: httpx dropped (RemoteProtocolError); plain curl gets 200 + dated listing; need curl-style fetch
+    checked: 2026-11-18
 - name: Paper Dress Vintage
   url: https://paperdressvintage.co.uk
   tags:
@@ -2395,6 +2699,12 @@ venues:
   fetch:
     mode: browser
   about: 'Hackney bar/boutique — live music 5 nights/week [test: no]'
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: "Events via Dice; dice.fm/venue/paper-dress-vintage-ja37 (200) has 32 dated entries"
+    checked: 2026-11-18
 - name: Phoenix Arts Club
   url: https://www.phoenixartsclub.com/whats-on
   tags:
@@ -2415,6 +2725,13 @@ venues:
   fetch:
     mode: browser
   about: 'East End queer cabaret/drag/burlesque — eclectic, inclusive [test: no]'
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: error
+    note: "bgwmc.com/whats-on 404; domain now redirects to workersplaytime.net (401 Security Verification)"
+    checked: 2026-11-18
+    tried: [alt_url, feed, sitemap]
 - name: Underbelly Boulevard
   url: https://underbellyboulevard.com/tickets
   tags:
@@ -2441,6 +2758,12 @@ venues:
   - theatres
   category_hint: theatre
   about: '60-seat black box above pub, Kentish Town — new writing focus [test: no]'
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: zero_events
+    note: "Listing via LineUpNow calendar-loader.js plugin; find its JSON endpoint"
+    checked: 2026-11-18
 - name: Upstairs at the Gatehouse
   url: https://upstairsatthegatehouse.ticketsolve.com/shows
   tags:
@@ -2449,12 +2772,24 @@ venues:
   fetch:
     mode: browser
   about: '122-seat Victorian music hall Highgate — musicals & new writing [test: no]'
+  health:
+    issue: bot_wall
+    verdict: open
+    symptom: blocked
+    note: "Ticketsolve behind Queue-it/403; venue homepage upstairsatthegatehouse.com lists dated shows"
+    checked: 2026-11-18
 - name: Hen and Chickens Theatre
   url: https://unrestrictedview.co.uk/events
   tags:
   - theatres
   category_hint: theatre
   about: '54-seat above pub Highbury Corner — Pub Theatre of the Year 2024 [test: yes]'
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: empty
+    note: "React/Lovable SPA with Supabase backend; query public REST endpoint from bundle"
+    checked: 2026-11-18
 - name: Rosemary Branch Theatre
   url: https://www.rosemarybranchtheatre.co.uk/theatre
   tags:
@@ -2467,6 +2802,12 @@ venues:
   - theatres
   category_hint: theatre
   about: '60-seat above pub Angel — world premiere of The Play That Goes Wrong [test: no]'
+  health:
+    issue: no_dates
+    verdict: open
+    symptom: zero_events
+    note: "Page lists show titles only; detail pages (/<slug>/) hold dates; /events/?ical=1 empty"
+    checked: 2026-11-18
 - name: The Hope Theatre
   url: https://www.thehopetheatre.com/what-s-on
   tags:
@@ -2499,6 +2840,12 @@ venues:
   fetch:
     mode: browser
   about: '40-60 seat above pub Clapham — also runs Lambeth Fringe [test: no]'
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: blocked
+    note: "Plain GET 200 (no wall); listing via LineUpNow calendar-loader plugin; find JSON"
+    checked: 2026-11-18
 - name: Theatro Technis
   url: https://www.theatrotechnis.com/whatson
   tags:
@@ -2519,7 +2866,13 @@ venues:
   category_hint: theatre
   about: '150-seat Hoxton/Islington — versatile studio & main house [test: no]'
   disabled: true
-  disabled_reason: 403 blocks automated clients
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Security verification page (401); feed and sitemap same
+    checked: 2026-11-18
+    tried: [feed, sitemap]
 - name: Bridewell Theatre
   url: https://sbf.org.uk/whats-on/category/theatre
   tags:
@@ -2601,6 +2954,12 @@ venues:
   fetch:
     mode: browser
   about: 'Camden High Street dedicated comedy club — 7 nights a week [test: yes]'
+  health:
+    issue: js_rendered
+    verdict: watch
+    symptom: empty
+    note: "Plain GET 285 chars; browser render yields 16 dated events; last run flagged empty"
+    checked: 2026-11-18
 - name: Adelphi Theatre
   url: https://lwtheatres.co.uk/theatres/adelphi/whats-on/
   tags:
@@ -2609,6 +2968,13 @@ venues:
   fetch:
     mode: browser
   about: 'LW West End theatre — Back to the Future, Comedy About Spies [test: yes]'
+  health:
+    issue: http_403
+    verdict: wontfix
+    symptom: error
+    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Cambridge Theatre
   url: https://lwtheatres.co.uk/theatres/cambridge/whats-on/
   tags:
@@ -2617,6 +2983,13 @@ venues:
   fetch:
     mode: browser
   about: 'LW West End theatre — home of Matilda The Musical [test: yes]'
+  health:
+    issue: http_403
+    verdict: wontfix
+    symptom: error
+    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Gillian Lynne Theatre
   url: https://lwtheatres.co.uk/theatres/gillian-lynne/whats-on/
   tags:
@@ -2625,6 +2998,13 @@ venues:
   fetch:
     mode: browser
   about: 'LW West End theatre Covent Garden [test: yes]'
+  health:
+    issue: http_403
+    verdict: wontfix
+    symptom: error
+    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: His Majesty's Theatre
   url: https://lwtheatres.co.uk/theatres/his-majestys/whats-on/
   tags:
@@ -2633,6 +3013,13 @@ venues:
   fetch:
     mode: browser
   about: 'LW West End theatre Haymarket — Phantom of the Opera [test: yes]'
+  health:
+    issue: http_403
+    verdict: wontfix
+    symptom: error
+    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: London Palladium
   url: https://lwtheatres.co.uk/theatres/london-palladium/whats-on/
   tags:
@@ -2641,6 +3028,13 @@ venues:
   fetch:
     mode: browser
   about: 'LW iconic 2,286-seat West End venue — concerts, musicals, variety [test: yes]'
+  health:
+    issue: http_403
+    verdict: wontfix
+    symptom: error
+    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Theatre Royal Drury Lane
   url: https://lwtheatres.co.uk/theatres/theatre-royal-drury-lane/whats-on/
   tags:
@@ -2649,6 +3043,13 @@ venues:
   fetch:
     mode: browser
   about: 'LW historic West End theatre [test: yes]'
+  health:
+    issue: http_403
+    verdict: wontfix
+    symptom: error
+    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Gielgud Theatre
   url: https://www.delfontmackintosh.co.uk/theatres/gielgud-theatre
   tags:
@@ -2895,7 +3296,13 @@ venues:
   category_hint: theatre
   about: 'Independent 550-seat West End — home of The Mousetrap since 1974 [test: yes]'
   disabled: true
-  disabled_reason: 403 blocks automated clients
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Cloudflare challenge on themousetrap.com page, feed, sitemap
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Shaftesbury Theatre
   url: https://www.shaftesburytheatre.com/
   tags:
@@ -2917,6 +3324,13 @@ venues:
   fetch:
     mode: browser
   about: 'Three auditoria (Olivier/Lyttelton/Dorfman) South Bank — major producing house [test: yes]'
+  health:
+    issue: http_403
+    verdict: wontfix
+    symptom: error
+    note: "CloudFront WAF 403 on plain+browser; sitemap also 403; earlier cache had events"
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Old Vic
   url: https://www.oldvictheatre.com/
   tags:
@@ -2926,6 +3340,12 @@ venues:
   - follow_links
   follow: {}
   about: 'Major independent not-for-profit — The Cut, Waterloo [test: yes]'
+  health:
+    issue: no_dates
+    verdict: open
+    symptom: zero_events
+    note: "Homepage/booking page list productions without dates; find per-show pages with dates"
+    checked: 2026-11-18
 - name: Young Vic
   url: https://www.youngvic.org/whats-on/
   tags:
@@ -2935,7 +3355,13 @@ venues:
     mode: browser
   about: 'Major subsidised theatre — The Cut, Waterloo [test: yes]'
   disabled: true
-  disabled_reason: Cloudflare JS challenge blocks automated clients
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Cloudflare challenge on page, feed, sitemap; no alt found
+    checked: 2026-11-18
+    tried: [feed, sitemap, alt_url]
 - name: Royal Court Theatre
   adapter: {kind: spektrix, client: royalcourt, domain: tickets.royalcourttheatre.com, window_days: 365}   # v3: Spektrix API replaces llm (was spektrix.detected_unlisted)
   url: https://royalcourttheatre.com/whats-on/
@@ -2990,6 +3416,12 @@ venues:
   - theatres
   category_hint: theatre
   about: 'International theatre company — Notting Hill/Camden [test: yes]'
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: zero_events
+    note: "Spektrix adapter returns 0; /whats-on redirects to /our-work with no current production"
+    checked: 2026-11-18
 - name: Jermyn Street Theatre
   url: https://www.jermynstreettheatre.co.uk/now-next/
   tags:
@@ -3023,7 +3455,12 @@ venues:
   category_hint: theatre
   about: 'Major fringe theatre — 2 venues (Borough + Elephant) [test: yes]'
   disabled: true
-  disabled_reason: server refuses TLS/connect from this client (ConnectError)
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: httpx dropped (RemoteProtocolError); plain curl gets 200 + dated listing; need curl-style fetch
+    checked: 2026-11-18
 - name: Soho Theatre
   adapter: {kind: spektrix, client: sohotheatre, domain: tickets.sohotheatre.com}   # v3: Spektrix API replaces llm (was spektrix.detected_unlisted)
   url: https://sohotheatre.com/whats-on/
@@ -3038,7 +3475,12 @@ venues:
   category_hint: theatre
   about: '63-seat new writing fringe theatre — Battersea, above Latchmere pub [test: yes]'
   disabled: true
-  disabled_reason: server refuses TLS/connect from this client (ConnectError)
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: httpx dropped (RemoteProtocolError); plain curl gets 200 + dated listing; need curl-style fetch
+    checked: 2026-11-18
 - name: Charing Cross Theatre
   url: https://www.charingcrosstheatre.co.uk/
   tags:
@@ -3048,6 +3490,12 @@ venues:
   - follow_links
   follow: {}
   about: '265-seat off-West End — under Charing Cross arches [test: yes]'
+  health:
+    issue: no_dates
+    verdict: open
+    symptom: zero_events
+    note: "Homepage shows Cinderella undated; dates on charingcrosstheatre.tixtrack.com series page"
+    checked: 2026-11-18
 - name: The Other Palace
   url: https://theotherpalace.co.uk/shows/
   adapter: {kind: spektrix, client: theotherpalace, domain: tickets.theotherpalace.co.uk}   # step 9: 0 events from the page, Spektrix API has them
@@ -3107,7 +3555,13 @@ venues:
   category_hint: theatre
   about: 'Multi-award-winning 50-seat pub theatre — Earl''s Court [test: yes]'
   disabled: true
-  disabled_reason: 429 rate-limit/block
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: Vercel Security Checkpoint (429) on page, feed, sitemap
+    checked: 2026-11-18
+    tried: [feed, sitemap]
 - name: The Yard Theatre
   url: https://theyardtheatre.co.uk/
   tags:
@@ -3181,7 +3635,12 @@ venues:
   category_hint: theatre
   about: '50-seat theatre above Brockley Jack pub — programming through Nov 2026 [test: yes]'
   disabled: true
-  disabled_reason: server refuses TLS/connect from this client (ConnectError)
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: httpx dropped (RemoteProtocolError); plain curl gets 200 + dated listing; need curl-style fetch
+    checked: 2026-11-18
 - name: The White Bear Theatre
   url: http://www.whitebeartheatre.co.uk/
   tags:
@@ -3218,12 +3677,24 @@ venues:
   - theatres
   category_hint: theatre
   about: 'Historic Balham pub with dedicated Club Room theatre/performance space [test: yes]'
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: Home page only; thebedford.com/events/?ical=1 has 30 VEVENTs (Tribe); use ical/tribe source
+    checked: 2026-11-18
 - name: OSO Arts Centre
   url: https://osoarts.org.uk/
   tags:
   - theatres
   category_hint: theatre
   about: 'Intimate theatre in former sorting office — Barnes [test: yes]'
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: zero_events
+    note: Wix home; osoarts.ticketsolve.com/shows.xml lists shows+dates; use as source
+    checked: 2026-11-18
 - name: Putney Arts Theatre
   url: https://putneyartstheatre.org.uk/
   tags:
@@ -3248,6 +3719,12 @@ venues:
   - theatres
   category_hint: theatre
   about: 'Multi-arts venue — Brentford, theatre/dance/film/comedy [test: yes]'
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: zero_events
+    note: Listing JS-loaded; watermans.ticketsolve.com/shows.xml has dated shows; use as source
+    checked: 2026-11-18
 - name: Arts Depot
   adapter: {kind: spektrix, client: artsdepot, domain: tickets.artsdepot.co.uk}   # v3: Spektrix API replaces llm (was spektrix.detected_unlisted)
   url: https://www.artsdepot.co.uk/whats-on/
@@ -3313,6 +3790,13 @@ venues:
   - theatres
   category_hint: theatre
   about: 'Immersive/fringe venue under Waterloo — theatre, club nights [test: yes]'
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: empty
+    note: Wix page, only ticket links; booking.clubnvrlnd.com has security check
+    checked: 2026-11-18
+    tried: [alt_url, ticketing]
 - name: Half Moon Theatre
   url: https://www.halfmoon.org.uk/whats-on/
   tags:
@@ -3408,6 +3892,12 @@ venues:
   fix:
     keep_title_re: Q&A|\bintro|\bwith\b|\+|:|festival|presents|sing-?along|quiz|marathon|preview|\blive\b|workshop|\btalk|baby|carers|kids|family|discussion|conversation|premiere|season|retrospective|club
   about: Finchley independent cinema (charity); server-rendered Admit-One .dll, ~20 films with showtimes, no JSON-LD
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: zero_events
+    note: Url is empty sub-page; /PhoenixCinemaLondon.dll/WhatsOn embeds Title JSON; js_array adapter
+    checked: 2026-11-18
 - name: Polish Social and Cultural Association (POSK)
   url: https://www.posk.org/en/events/
   tags:
@@ -3437,6 +3927,12 @@ venues:
   category_hint: other
   about: 'Tested 2026-11-17: listing cards are ''Title: | Read more'' with no dates (reducer: 0 records); dates only on detail pages (no machine-readable dates). Not extracted.'
   skip: true
+  health:
+    issue: no_dates
+    verdict: open
+    symptom: disabled
+    note: Listing has no dates; detail pages carry Event JSON-LD; use detail fetch
+    checked: 2026-11-18
 - name: Austrian Cultural Forum London
   url: https://www.acflondon.org/events/
   tags:
@@ -3507,6 +4003,12 @@ venues:
   extract:
   - adapter
   hint: Each event carries its own date line ('Tuesday | 17, Nov 2026 | 6:30 PM'); use that date, never the 'This Month' heading.
+  health:
+    issue: adapter_broken
+    verdict: open
+    symptom: disabled
+    note: Date 'Tuesday | 17, Nov 2026' parsed as whole month; time[datetime] present; fix parser
+    checked: 2026-11-18
 - name: Bhavan (Bharatiya Vidya Bhavan) London
   url: https://www.bhavan.net/events
   tags:
@@ -3621,6 +4123,12 @@ venues:
   category_hint: lecture
   about: 'Tested 2026-11-17: site drops the connection (RemoteProtocolError / empty reply) for the pipeline''s HTTP client; not bypassed. schema.org Event JSON-LD (jsonld source) would work if reachable.'
   skip: true
+  health:
+    issue: conn_error
+    verdict: open
+    symptom: disabled
+    note: httpx drops (RemoteProtocolError); curl 200 w/ JSON-LD+ical hints; need curl-style fetch
+    checked: 2026-11-18
 - name: Twentieth Century Society
   url: https://www.c20society.org.uk/events
   tags:
@@ -3758,6 +4266,12 @@ venues:
   category_hint: concert
   about: 'Tested 2026-11-17: folkengland.org/whats-on returns a mis-served/JS-only page (reducer: thin, 0 events; Spektrix detected but unlisted). Revisit with a Spektrix client id.'
   skip: true
+  health:
+    issue: other
+    verdict: open
+    symptom: disabled
+    note: Spektrix present (client-name efdss); add spektrix adapter client efdss
+    checked: 2026-11-18
 - name: Daunt Books Events
   url: https://dauntbooks.co.uk/events/
   tags:
@@ -3806,6 +4320,12 @@ venues:
   category_hint: kids
   about: 'Tested 2026-11-17: one page per show, 0 current dated events extracted (1 past).'
   skip: true
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: disabled
+    note: Per-show pages, none dated now; site says new productions every 2-3 months
+    checked: 2026-11-18
 - name: Hoxton Hall
   url: https://hoxtonhall.co.uk/
   tags:
@@ -3826,6 +4346,12 @@ venues:
   category_hint: other
   about: 'Tested 2026-11-17: home page only; 0 events extracted (thin page, no whats-on listing; Spektrix detected but unlisted).'
   skip: true
+  health:
+    issue: other
+    verdict: open
+    symptom: disabled
+    note: Spektrix client berniegrantartscentre; add spektrix adapter
+    checked: 2026-11-18
 - name: Artsadmin / Toynbee Studios
   url: https://www.artsadmin.co.uk/whats-on/
   tags:
@@ -3919,3 +4445,10 @@ venues:
   about: 'Tested 2026-11-17: WP REST event posts are venue/offer promos (rooftop bars, DJ nights, food offers) with no event dates (acf empty); reducer: thin, 0 events. Not usable.'
   skip: true
   hint: Only music - concerts, recitals, carol services and choral events in City of London churches and halls. Skip food and drink offers, tours, exhibitions and shopping promotions.
+  health:
+    issue: off_topic
+    verdict: wontfix
+    symptom: disabled
+    note: WP event posts are venue promos with no dates; /feed has no items
+    checked: 2026-11-18
+    tried: [api, feed, alt_url]

@@ -36,6 +36,13 @@ venues:
   about: Modern hall near Kremlin, Varvarka St. RU. Jazz sub-filter /events/?genre=jazz.
 - name: Дом союзов (Колонный зал)
   url: https://domsojuzov.ru/afisha/
+  health:
+    issue: other
+    verdict: open
+    symptom: error
+    note: 'afisha URL 404 (site up); find the current afisha page'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: concert-hall
@@ -52,6 +59,13 @@ venues:
   about: Academy concert hall, Arbat. RU. Recitals + public concerts.
 - name: «Московские виртуозы»
   url: https://mvco.ru/en/afisha/
+  health:
+    issue: llm_zero
+    verdict: open
+    symptom: zero_events
+    note: 'Dated listing readable (18 November, 19:00; year-less, touring); LLM gave 0'
+    checked: 2026-11-18
+    tried: []
   tags:
   - moscow
   type: concert-hall
@@ -86,6 +100,13 @@ venues:
   about: Jazz club, Maroseyka, Kitay-gorod. EN/RU. Empty static fetch — verify js. 120+ concerts/mo.
 - name: Джазовый клуб Союза композиторов
   url: https://ucclub.ru/schedule/
+  health:
+    issue: llm_zero
+    verdict: open
+    symptom: zero_events
+    note: "Readable dated listing ('17 ноября, ВТ, 20:30', price); LLM gave 0"
+    checked: 2026-11-18
+    tried: []
   tags:
   - moscow
   type: concert-hall
@@ -94,6 +115,13 @@ venues:
   about: Jazz club, Bryusov Lane near Tverskaya. RU. Schedule w/ dates+prices.
 - name: JAM Club
   url: https://jamclub.moscow/english
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: '/english is landing; concerts on /page1929425.html (Tilda, also rss.xml)'
+    checked: 2026-11-18
+    tried: [alt_url, feed]
   tags:
   - moscow
   type: concert-hall
@@ -114,6 +142,13 @@ venues:
   about: National art museum, Lavrushinsky + Krymsky Val branches share this listing. RU/EN. Nuxt SPA shell confirmed.
 - name: ГМИИ имени А.С. Пушкина
   url: https://pushkinmuseum.art/museum/activity/exhibition/index.php?lang=en
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: 'Exhibitions page has no dated list; try /events/index.php?lang=en'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: museum
@@ -124,6 +159,13 @@ venues:
   about: Largest European-art museum, Volkhonka. EN. Events page is JS shell — verify js.
 - name: Государственный исторический музей
   url: https://en.shm.ru/shows/
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: 'en.shm.ru/shows is hub; shm.ru/shows/?date_filter=future has dated exhibitions'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: museum
@@ -143,6 +185,13 @@ venues:
   about: Natural history/evolution, Vavilova St. RU (?eng= for EN). Titles+dates in HTML. http not https.
 - name: Мемориальный музей космонавтики
   url: https://kosmo-museum.ru/events?locale=en
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: zero_events
+    note: 'Event list empty in HTML; loaded by /assets/events-*.js; find JSON endpoint'
+    checked: 2026-11-18
+    tried: [alt_url, xhr]
   tags:
   - moscow
   type: museum
@@ -189,6 +238,13 @@ venues:
   about: Literary/memorial 'Bad Apartment 50', Bolshaya Sadovaya. RU. The /en/ listing 404s; the RU listing is JS-rendered.
 - name: Музей Маяковского
   url: https://muzeimayakovskogo.ru/events/exhibitions/
+  health:
+    issue: conn_error
+    verdict: watch
+    symptom: error
+    note: 'ConnectError only on 09-13; cached page has dated exhibitions; recrawl'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: museum
@@ -229,6 +285,13 @@ venues:
   about: Catherine II palace estate, South Moscow. RU. Titles+dates in HTML.
 - name: Музей-заповедник «Коломенское» (МГОМЗ)
   url: https://www.mgomz.ru/en/visit/exhibitions
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: 'URL redirects to /ru/ home; use /ru/exhibitions/listing/kolomenskoe/temporary'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: museum
@@ -311,6 +374,13 @@ venues:
   about: Creative cluster on former crystal factory, Dmitrovskaya. RU. Afisha w/ dated events.
 - name: Галерея pop/off/art
   url: https://www.popoffart.com/en/exhibitions/
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: zero_events
+    note: 'All listed shows ended by 10-31; page works; recheck for new shows'
+    checked: 2026-11-18
+    tried: []
   tags:
   - moscow
   type: gallery
@@ -319,6 +389,13 @@ venues:
   about: Contemporary gallery at Winzavod. EN/RU. Dated solo shows.
 - name: Галерея XL
   url: https://xl.gallery/en/category/exhibitions-en/
+  health:
+    issue: dead_site
+    verdict: wontfix
+    symptom: disabled
+    note: 'Site unreachable (SSL/conn error), confirmed dead; no alt found'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: gallery
@@ -329,6 +406,13 @@ venues:
   skip: true
 - name: Галерея Triumph
   url: https://www.triumph.gallery/exhibitions/
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: zero_events
+    note: 'Tilda page, list not in HTML; try /exhibitions/personal|groups subpages or Tilda feed'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: gallery
@@ -345,6 +429,13 @@ venues:
   about: Media/digital/VR art centre, Pushkarev Lane (Trubnaya). RU. Dated immersive shows.
 - name: Галерея «Электрозавод»
   url: https://elektrozavod.org/
+  health:
+    issue: conn_error
+    verdict: wontfix
+    symptom: error
+    note: 'ERR_CONNECTION_RESET via browser fallback; page empty; no alt found'
+    checked: 2026-11-18
+    tried: [alt_url, browser]
   tags:
   - moscow
   type: venue
@@ -419,6 +510,13 @@ venues:
   about: Ginzburg 1928 constructivist block, Novinskiy Blvd; Garage-run. EN/RU. Next.js — verify js.
 - name: Фестиваль «Открытый город»
   url: https://opencityfest.ru/
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: zero_events
+    note: 'Site shows 2025 edition only; no 2026 program yet'
+    checked: 2026-11-18
+    tried: []
   tags:
   - moscow
   type: venue
@@ -453,8 +551,14 @@ venues:
   about: HSE urbanism school. EN/RU. News/events server-rendered w/ dates; active 2025–26.
 - name: ГУП НИиПИ Генплана Москвы — Конференции
   url: https://conf.genplanmos.ru/
+  health:
+    issue: conn_error
+    verdict: wontfix
+    symptom: disabled
+    note: 'TCP timeout, likely geo-block; no alt found'
+    checked: 2026-11-18
+    tried: [alt_url]
   disabled: true
-  disabled_reason: TCP timeout from the crawl host (DNS resolves; likely geo-blocked); never fetched, 0 events
   tags:
   - moscow
   type: venue
@@ -509,6 +613,13 @@ venues:
   about: Lectures on Russian/Soviet art, Lavrushinsky. RU. Nuxt SPA shell confirmed.
 - name: Курилка Гутенберга
   url: https://kurilka-gutenberga-events.timepad.ru/events/
+  health:
+    issue: conn_error
+    verdict: watch
+    symptom: error
+    note: 'ConnectError only on 09-13; Timepad HTML cached with events; recrawl'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: venue
@@ -533,6 +644,13 @@ venues:
   about: Largest public library; lectures on history/literature/music. RU. Afisha w/ dates+rooms.
 - name: Библиотека №19 им. Достоевского
   url: https://biblioteka-im-f-m-dostoev.timepad.ru/events/
+  health:
+    issue: conn_error
+    verdict: watch
+    symptom: error
+    note: 'ConnectError only on 09-13; Timepad HTML cached with events; recrawl'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: library
@@ -552,6 +670,13 @@ venues:
     blocks — event listing not in static HTML.
 - name: Московский планетарий
   url: https://www.planetarium-moscow.ru/afisha/
+  health:
+    issue: hub_page
+    verdict: open
+    symptom: zero_events
+    note: '/afisha has no dates; per-hall pages /afisha/<hall> hold schedule'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: venue
@@ -560,6 +685,13 @@ venues:
   about: Astronomy lectures + sky shows, Sadovaya-Kudrinskaya. RU. Afisha w/ program titles.
 - name: Beat Film Festival
   url: https://beatfilmfestival.ru/schedule
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: zero_events
+    note: "Schedule only covers Nov 14-16 (ended), 'events not found'; recheck next autumn"
+    checked: 2026-11-18
+    tried: []
   tags:
   - moscow
   type: cinema
@@ -568,6 +700,13 @@ venues:
   about: Documentary/music/culture film fest, runs June. RU/EN. Schedule HTML w/ titles+dates+times.
 - name: Московский международный кинофестиваль (ММКФ)
   url: https://moscowfilmfestival.ru/miff48/schedule/
+  health:
+    issue: conn_error
+    verdict: seasonal
+    symptom: error
+    note: 'TLS cert expired on 09-13; June festival, miff48 URL is stale'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: cinema
@@ -584,6 +723,13 @@ venues:
   about: Architecture fest at Gostiny Dvor, runs November. RU/EN. Multi-track schedule; mixes archived+live.
 - name: Книжный фестиваль «Красная площадь»
   url: https://events.bookfestival.ru/2026/
+  health:
+    issue: conn_error
+    verdict: seasonal
+    symptom: error
+    note: 'ConnectError on /2026/ subdomain; June festival; recheck for 2027 URL'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: venue
@@ -592,6 +738,13 @@ venues:
   about: Book fest on Red Square, runs early June. RU. 800+ events w/ DD.MM.YYYY timestamps. Year in URL.
 - name: Фестиваль «Интермузей»
   url: https://intermuseum.culture.ru/public_program
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: empty
+    note: 'culture.ru SPA, 366 visible chars; look for culture.ru JSON XHR'
+    checked: 2026-11-18
+    tried: [alt_url]
   tags:
   - moscow
   type: museum
@@ -608,6 +761,13 @@ venues:
   about: Large jazz fest, runs June. RU. Schedule HTML w/ performers+venues. Free outdoor concerts.
 - name: Чеховский международный театральный фестиваль
   url: https://chekhovfest.ru/event/
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: zero_events
+    note: "Page says 'Программа 2027', no events published yet"
+    checked: 2026-11-18
+    tried: []
   tags:
   - moscow
   type: theatre
@@ -616,6 +776,13 @@ venues:
   about: Biennial theatre fest (odd years; next 2027). RU/EN. /event listing hub.
 - name: Фестиваль «Круг света»
   url: https://lightfest.ru/
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: zero_events
+    note: 'Static homepage, autumn festival ended; no program page'
+    checked: 2026-11-18
+    tried: []
   tags:
   - moscow
   type: venue
@@ -624,6 +791,13 @@ venues:
   about: Light/projection fest at landmarks, runs late Sep–Oct. RU. No program subpage off-season — verify js.
 - name: Ночь музеев в Москве
   url: https://museumnight.culture.ru/
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: 'culture.ru anti-bot timeout; yearly one-night event; no feed found'
+    checked: 2026-11-18
+    tried: [alt_url, browser]
   tags:
   - moscow
   type: museum
@@ -636,6 +810,13 @@ venues:
   skip: true
 - name: Ночь искусств в Москве
   url: https://artnight.culture.ru/
+  health:
+    issue: bot_wall
+    verdict: wontfix
+    symptom: disabled
+    note: 'culture.ru anti-bot timeout; yearly one-night event; no feed found'
+    checked: 2026-11-18
+    tried: [alt_url, browser]
   tags:
   - moscow
   type: venue
@@ -648,6 +829,14 @@ venues:
   skip: true
 - name: Московский еврейский кинофестиваль
   url: https://mjff.ru/
+  health:
+    issue: off_season
+    verdict: seasonal
+    symptom: zero_events
+    note: 'Festival 13-20 Dec 2026; schedule not published yet'
+    checked: 2026-11-18
+    tried: []
+    recheck: 2026-12-01
   tags:
   - moscow
   type: cinema
@@ -658,6 +847,13 @@ venues:
   about: Film fest, runs November. RU PWA shell — js_required true.
 - name: Культурный центр ЗИЛ
   url: https://zilcc.ru/afisha
+  health:
+    issue: no_dates
+    verdict: open
+    symptom: zero_events
+    note: 'Afisha cards link to intickets.ru event pages; dates only there'
+    checked: 2026-11-18
+    tried: [alt_url, ticketing]
   tags:
   - moscow
   type: venue
@@ -700,9 +896,14 @@ venues:
   about: Lenkom Theatre, Malaya Dmitrovka 6, Pushkinskaya/Chekhovskaya. RU server-rendered afisha with full cast.
 - name: МХАТ им. М. Горького
   url: https://art-theatre.ru/afisha/
+  health:
+    issue: other
+    verdict: open
+    symptom: disabled
+    note: 'art-theatre.ru/afisha now 404; Jun cache had real afisha; find current site'
+    checked: 2026-11-18
+    tried: [alt_url]
   disabled: true
-  disabled_reason: art-theatre.ru now serves an unrelated casino site (afisha 404); find the theatre's current
-    official site before re-enabling
   tags:
   - moscow-theatre
   type: theatre

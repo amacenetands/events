@@ -88,7 +88,7 @@ def test_migrate(tmp_layout, capsys):
     a, b = lon
     assert "map" not in a and b["map"] == "https://maps.google.com/?q=Somewhere+Else"     # derivable map dropped
     assert a["fetch"] == {"mode": "browser"} and a["tags"] == ["evening"] and "notes" not in a
-    assert b["disabled_reason"] == "403 blocks automated clients"
+    assert b["health"]["note"] == "403 blocks automated clients" and b["health"]["symptom"] == "disabled"
     assert (b["about"], b["hint"]) == ("Pantomime and family shows.", "Flag family events.")
     mos = yaml.safe_load((tmp_layout / "sites/moscow.yaml").read_text())["venues"]
     assert mos[1]["about"].endswith("(Cloudflare)")                          # inline comment kept in about

@@ -14,6 +14,8 @@ CLI:  python -m src.config --check [--city london]
 from __future__ import annotations
 
 import copy
+import warnings
+from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal, Optional
@@ -21,7 +23,7 @@ from typing import Any, Literal, Optional
 import yaml
 import re
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 ROOT = Path(__file__).resolve().parent.parent
 CITIES_YAML = ROOT / "cities.yaml"
@@ -213,6 +215,42 @@ class FixCfg(_Strict):
         return None if v is None else {_check_regex(k): _check_days(d) for k, d in v.items()}
 
 
+# ── venue health (why a venue yields 0 events; see src/health.py) ─────────────
+
+ISSUES = ("bot_wall", "http_403", "conn_error", "dead_site", "js_rendered", "hub_page", "no_dates",
+          "llm_zero", "adapter_broken", "off_topic", "off_season", "other")
+VERDICTS = ("wontfix", "open", "seasonal", "watch")
+TRIED = ("feed", "api", "xhr", "alt_url", "browser", "sitemap", "ticketing", "adapter")
+WONTFIX_ISSUES = ("bot_wall", "http_403", "conn_error", "dead_site", "off_topic")
+SYMPTOMS = ("blocked", "error", "empty", "zero_events", "disabled")
+
+
+class Health(_Strict):
+    """Assessment of a problem venue: what is wrong, whether it is fixable, when to look again."""
+    issue: Literal[ISSUES]
+    verdict: Literal[VERDICTS]
+    symptom: Literal[SYMPTOMS]
+    note: str = Field(min_length=1, max_length=100)
+    checked: date
+    tried: list[str] = []
+    recheck: Optional[date] = None              # default: health.due_date()
+
+    @model_validator(mode="after")
+    def _rules(self) -> "Health":
+        if self.verdict == "wontfix":
+            if not self.tried:
+                raise ValueError("verdict wontfix requires non-empty `tried`")
+            if self.issue not in WONTFIX_ISSUES:
+                raise ValueError(f"wontfix only for issue in {list(WONTFIX_ISSUES)}, got {self.issue!r}")
+        if self.recheck is not None and self.recheck <= self.checked:
+            raise ValueError("recheck must be after checked")
+        if self.checked > date.today() + timedelta(days=1):
+            raise ValueError(f"checked {self.checked} is in the future")
+        if (extra := [t for t in self.tried if t not in TRIED]):
+            warnings.warn(f"health.tried: non-standard value(s) {extra}; expected {list(TRIED)}")
+        return self
+
+
 class VenueConfig(_Strict):
     """One venue entry, validated."""
     name: str
@@ -235,7 +273,7 @@ class VenueConfig(_Strict):
     enrich: Optional[EnrichCfg] = None
     fix: FixCfg = Field(default_factory=FixCfg)
     disabled: bool = False
-    disabled_reason: Optional[str] = None
+    health: Optional[Health] = None
     skip: bool = False
     category_hint: CategoryHint = "other"
     must_determine_venue: bool = False
@@ -259,7 +297,7 @@ class VenueConfig(_Strict):
         """Inverse of from_legacy: the plain dict today's crawler consumes.
         Optional keys are emitted only when set, so `.get(k, default)` behaves as before.
         `hint` (LLM-facing) and `about` (human) are passed as is; `notes` is never emitted.
-        Not emitted (no legacy consumer): city, hook, enrich, fix, disabled_reason."""
+        Not emitted (no legacy consumer): city, hook, enrich, fix, health."""
         d: dict[str, Any] = {"name": self.name, "url": self.url, "category_hint": self.category_hint}
         mode = self.fetch.mode
         d["js_required"] = mode in ("browser", "browser_stealth")
@@ -311,12 +349,15 @@ LEGACY_KEYS = frozenset({
 })
 # v3-native keys accepted as-is (so a partly migrated file still loads).
 NATIVE_KEYS = frozenset({"city", "tags", "about", "hint", "hook", "fetch", "extract", "merge", "follow",
-                         "enrich", "fix", "disabled_reason"})
+                         "enrich", "fix", "health"})
 
 
 def from_legacy(d: dict[str, Any]) -> VenueConfig:
     """Map a venue entry (v3-native or pre-v3 legacy keys) to VenueConfig. Unknown key → ValueError."""
     name = d.get("name", "<unnamed>")
+    if "disabled_reason" in d:
+        raise ValueError(f"venue {name!r}: `disabled_reason` was removed; use a `health:` block "
+                         "(issue, verdict, symptom, note, checked)")
     unknown = set(d) - LEGACY_KEYS - NATIVE_KEYS
     if unknown:
         raise ValueError(f"venue {name!r}: unknown key(s) {sorted(unknown)}")
@@ -381,6 +422,19 @@ def _load_file(path: str) -> tuple[VenueConfig, ...]:
 def venues_from_file(path: str | Path) -> list[VenueConfig]:
     """Every entry of one sites file, unfiltered (copies)."""
     return [v.model_copy(deep=True) for v in _load_file(str(path))]
+
+
+def venues_lenient(path: str | Path) -> tuple[list[VenueConfig], list[tuple[str, str]]]:
+    """Like venues_from_file, but a bad entry becomes (name, first error line) instead of
+    failing the whole file (triage INVALID rows)."""
+    ok, bad = [], []
+    for d in _read_entries(Path(path)):
+        try:
+            ok.append(from_legacy(d))
+        except Exception as e:      # noqa: BLE001 — ValueError / pydantic ValidationError
+            msg = " ".join(str(e).split())
+            bad.append((str(d.get("name", "<unnamed>")), msg[:200]))
+    return ok, bad
 
 
 def clear_cache() -> None:

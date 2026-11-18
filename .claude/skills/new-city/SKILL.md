@@ -19,8 +19,21 @@ Rules for the whole run:
 - Network: single-venue fetches only (`--test-site`), max 8 concurrent checks. Run the full crawl once, at step 6.
 - Bot walls (Cloudflare, Qrator, DDoS-Guard, captcha): never try a bypass. Look for a feed,
   an ICS export, a ticketing platform (Spektrix/Ticketsolve), or an aggregator page instead;
-  otherwise `disabled: true` + `disabled_reason:`.
+  otherwise `disabled: true` + a `health:` block (below).
 - Keep a running list of what needs a human (step 7). Do not guess where a person must check.
+
+Disabled / zero-event venues get a `health:` block (never `disabled_reason`), so later runs of
+`scripts/validate_venues.py --triage --city <city>` report only changes:
+```yaml
+  health:
+    issue: bot_wall       # bot_wall http_403 conn_error dead_site js_rendered hub_page no_dates llm_zero adapter_broken off_topic off_season other
+    verdict: wontfix      # wontfix (needs `tried:`; only bot_wall/http_403/conn_error/dead_site/off_topic) | open | seasonal | watch
+    symptom: disabled     # `disabled` for every disabled/skip venue; for an active one: blocked|error|empty|zero_events as `--status` shows it
+    note: Cloudflare JS challenge; no feed/API found      # <=100 chars
+    checked: 2026-11-18   # today (city tz)
+    tried: [feed, api, xhr, alt_url, browser]             # feed api xhr alt_url browser sitemap ticketing adapter
+```
+`--triage --agent` prints a provisional `prov_issue` per venue as a starting guess; confirm it.
 
 ## 1. City entry
 
@@ -99,7 +112,7 @@ For each shortlisted venue:
    venv/bin/python scripts/validate_venues.py --city <city>
    ```
    Accept: config check exit 0; no `DEAD` venue left (fix the URL, or `disabled: true` +
-   `disabled_reason:`). `WARN` 403/bot wall → find a feed/platform/aggregator or disable it.
+   a `health:` block). `WARN` 403/bot wall → find a feed/platform/aggregator or disable it with a `health:` block.
    `bad TLS cert` → note it for the human list; the crawler does not skip cert checks.
 
 ## 4. Per venue: extraction check

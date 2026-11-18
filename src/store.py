@@ -112,7 +112,10 @@ except Exception as _mig_exc:
 # error only updates status/status_at/note. A URL with no good scrape yet gets a
 # placeholder row (html='', fetched_at=SCRAPE_EPOCH) so its status is still reported.
 SCRAPE_STATUS_COLS = ("status", "status_at", "etag", "last_modified", "final_url", "note")
+# Health observations: when the current failure run began, how many fetches failed in a row, last HTTP code.
+SCRAPE_OBS_COLS = {"first_failed_at": "TEXT", "fail_streak": "INTEGER", "http_code": "INTEGER"}
 SCRAPE_EPOCH = "1970-01-01T00:00:00+00:00"
+FAIL_STATUSES = ("blocked", "error", "empty")
 
 
 def _migrate_scrapes(conn: sqlite3.Connection | None = None) -> None:
@@ -122,6 +125,9 @@ def _migrate_scrapes(conn: sqlite3.Connection | None = None) -> None:
         for c in SCRAPE_STATUS_COLS:
             if c not in cols:
                 conn.execute(f"ALTER TABLE scrapes ADD COLUMN {c} TEXT")
+        for c, t in SCRAPE_OBS_COLS.items():
+            if c not in cols:
+                conn.execute(f"ALTER TABLE scrapes ADD COLUMN {c} {t}")
 
 
 try:
@@ -154,40 +160,53 @@ def _with_migration(fn):
 @_with_migration
 def save_scrape(url: str, site_name: str, html: str, *, status: str = "ok",
                 etag: str | None = None, last_modified: str | None = None,
-                final_url: str | None = None, note: str = "") -> None:
-    """Store a good body (+validators, status). Only call for a good fetch."""
+                final_url: str | None = None, note: str = "", http_code: int | None = None) -> None:
+    """Store a good body (+validators, status). Only call for a good fetch (resets the fail streak)."""
     now = _now()
     content_hash = hashlib.sha256(html.encode()).hexdigest()[:16]
     with _conn:
         _conn.execute(
             """INSERT OR REPLACE INTO scrapes(url_key, url, site_name, html, content_hash, fetched_at,
-                   status, status_at, etag, last_modified, final_url, note)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   status, status_at, etag, last_modified, final_url, note,
+                   first_failed_at, fail_streak, http_code)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,NULL,0,?)""",
             (_url_key(url), url, site_name, html, content_hash, now,
-             status, now, etag, last_modified, final_url, note),
+             status, now, etag, last_modified, final_url, note, http_code),
         )
 
 
 @_with_migration
 def record_scrape_status(url: str, site_name: str, status: str, note: str = "", *,
                          revalidated: bool = False, etag: str | None = None,
-                         last_modified: str | None = None, final_url: str | None = None) -> None:
+                         last_modified: str | None = None, final_url: str | None = None,
+                         http_code: int | None = None) -> None:
     """Record a fetch outcome without touching the stored body. `revalidated` (a 304)
-    also refreshes fetched_at and the validators the server sent."""
+    also refreshes fetched_at and the validators the server sent. blocked/error/empty
+    extend the fail streak (first_failed_at = start of the run); anything else resets it."""
     now = _now()
     key = _url_key(url)
+    failed = status in FAIL_STATUSES
     with _conn:
         if _conn.execute("SELECT 1 FROM scrapes WHERE url_key=?", (key,)).fetchone() is None:
             _conn.execute(
                 """INSERT INTO scrapes(url_key, url, site_name, html, content_hash, fetched_at,
-                       status, status_at, final_url, note) VALUES(?,?,?,?,?,?,?,?,?,?)""",
-                (key, url, site_name, "", "", SCRAPE_EPOCH, status, now, final_url, note),
+                       status, status_at, final_url, note, first_failed_at, fail_streak, http_code)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (key, url, site_name, "", "", SCRAPE_EPOCH, status, now, final_url, note,
+                 now if failed else None, int(failed), http_code),
             )
             return
         _conn.execute(
             """UPDATE scrapes SET status=?, status_at=?, note=?, site_name=?,
                    final_url=COALESCE(?, final_url) WHERE url_key=?""",
             (status, now, note, site_name, final_url, key),
+        )
+        _conn.execute(
+            """UPDATE scrapes SET http_code=?,
+                   fail_streak=CASE WHEN ? THEN COALESCE(fail_streak, 0) + 1 ELSE 0 END,
+                   first_failed_at=CASE WHEN ? THEN COALESCE(first_failed_at, ?) ELSE NULL END
+               WHERE url_key=?""",
+            (http_code, failed, failed, now, key),
         )
         if revalidated:
             _conn.execute(
@@ -206,7 +225,7 @@ def scrape_status_rows(site_names: list[str]) -> list[dict]:
     q = ",".join("?" * len(names))
     rows = _conn.execute(
         f"""SELECT site_name, url, status, status_at, note, fetched_at, etag, last_modified,
-                   final_url, length(html) AS html_len
+                   final_url, first_failed_at, fail_streak, http_code, length(html) AS html_len
             FROM scrapes WHERE site_name IN ({q})
             ORDER BY COALESCE(status_at, fetched_at) DESC""", names,
     ).fetchall()

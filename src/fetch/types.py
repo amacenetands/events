@@ -28,6 +28,7 @@ class FetchResult:
     etag: str | None = None
     last_modified: str | None = None
     note: str = ""
+    http_code: int | None = None
 
     @property
     def ok(self) -> bool:
