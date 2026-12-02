@@ -119,7 +119,7 @@ venues:
     checked: 2026-11-18
     tried: [feed, sitemap, alt_url]
 - name: Barbican
-  adapter: {kind: spektrix, client: barbicancentre, domain: spektrix.barbican.org.uk}   # v3: Spektrix API replaces llm (was spektrix.detected_unlisted)
+  adapter: {kind: spektrix, client: barbicancentre, domain: spektrix.barbican.org.uk, search_url: 'https://www.barbican.org.uk/search?search={query}'}   # v3: Spektrix API replaces llm (was spektrix.detected_unlisted)
   url: https://www.barbican.org.uk/whats-on
   tags:
   - family

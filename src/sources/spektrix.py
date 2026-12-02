@@ -31,14 +31,14 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any, Iterable
-from urllib.parse import urljoin, urldefrag, urlsplit
+from urllib.parse import quote_plus, urljoin, urldefrag, urlsplit
 
 import httpx
 
 from ..config import VenueConfig
 from ..fetch.headers import HEADERS
 from ..fetch.types import FetchResult
-from ..models import RawEvent, clean_text, norm_category
+from ..models import RawEvent, category_from_text, clean_text
 from ..normalize.urls import anchor_lines, match_title_url
 from .base import SourceCtx, base_url, register_source
 
@@ -394,7 +394,9 @@ _AGE_TXT = (
     re.compile(r"(?<![£\d.])\b(\d{1,2}\s*\+)\s*(?:years?|yrs?)\b", re.I),
     re.compile(r"(?<![£\d.])\b(\d{1,2}\s*\+)(?=\s*(?:only|$|[.,;)]))", re.I),
 )
-_CAT_ATTR = ("category", "genre", "artform", "eventtype", "type")
+# Attribute keys holding a genre, most telling first; matched as substrings of the
+# lowercased key so client spellings count too ('PrimaryArtForm', 'EventGenre', 'EventType').
+_CAT_ATTR = ("artform", "category", "genre", "eventtype", "type")
 
 
 def _age_in(text: str) -> str | None:
@@ -409,12 +411,13 @@ def classify_event(ev: dict[str, Any]) -> tuple[str, str, str]:
     """(category_text, audience_text, age_text) from the event's attributes, name and
     description. Generic: no per-venue knowledge; blank when nothing is stated."""
     attrs = _attr_values(ev)
-    by_key = {k.lower(): v for k, v in attrs}
     cat = ""
     for key in _CAT_ATTR:
-        v = by_key.get(key, "")
-        if v and norm_category(v) != "other":
-            cat = v
+        for k, v in attrs:
+            if key in k.lower() and (c := category_from_text(v)) != "other":
+                cat = c
+                break
+        if cat:
             break
     aud: list[str] = []
 
@@ -795,6 +798,15 @@ def _fill_urls(raws: list[RawEvent], html: str, base: str) -> list[RawEvent]:
     return out
 
 
+def _search_urls(raws: list[RawEvent], tpl: Any) -> list[RawEvent]:
+    """Still no URL: the venue's `adapter.search_url` ('https://x/search?q={query}', query =
+    URL-encoded title), which lands one click from the event instead of on the listing."""
+    if not isinstance(tpl, str) or "{query}" not in tpl:
+        return raws
+    return [r if r.url else r.model_copy(update={"url": tpl.replace("{query}", quote_plus(r.title))})
+            for r in raws]
+
+
 def client_for_venue(cfg: VenueConfig, html: str | None) -> SpektrixClient | None:
     """`adapter: {kind: spektrix, client: X[, domain: D]}` wins; else fingerprint the page."""
     a = cfg.adapter or {}
@@ -832,7 +844,8 @@ class SpektrixSource:
                                      stats=st, **{"now": datetime.combine(ctx.today, datetime.min.time()),
                                                   **self.fetch_kw})
             self._report(cfg, st, ctx)
-            return _fill_urls(out, body, base_url(cfg, fr, ctx)) if body else out
+            out = _fill_urls(out, body, base_url(cfg, fr, ctx)) if body else out
+            return _search_urls(out, (cfg.adapter or {}).get("search_url"))
         except Exception as e:                               # noqa: BLE001 — never break a crawl
             ctx.stats["spektrix.crashed"] = ctx.stats.get("spektrix.crashed", 0) + 1
             ctx.errors.append(f"{cfg.name}: spektrix {type(e).__name__}: {e}"[:300])

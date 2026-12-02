@@ -40,9 +40,18 @@ def norm_title(t: str) -> str:
     return _norm_title(t or "")
 
 
+# Box-office notices listed as events: "CLOSED FOR PRIVATE FUNCTION FROM 5PM", "Venue closed",
+# "Gallery closed today", "Private hire". Not "Closed Circuit" / "Closer".
+_CLOSED = re.compile(
+    r"^\W*(?:(?:the\s+)?(?:venue|building|gallery|museum|bar|theatre|church|hall|caf[eé])\s+)?closed"
+    r"(?:\s+(?:for|to|today|tonight|from|until|till|on|all|due)\b|\s*[-–—:!(]|\s*$)"
+    r"|^\W*private\s+(?:hire|function|event|party|booking)s?\W*$", re.I)
+
+
 def is_noise(e: Event) -> bool:
     n = norm_title(e.title)
-    return not n or n in _GENERIC or bool(_NON_EVENT.search((e.title or "").strip()))
+    t = (e.title or "").strip()
+    return not n or n in _GENERIC or bool(_NON_EVENT.search(t) or _CLOSED.search(t))
 
 
 def _span_end(e: Event) -> date | None:
@@ -117,11 +126,51 @@ def _span(e: Event) -> tuple[date, date]:
     return e.date, e.end_date or e.date
 
 
+# Words that say what kind of event it is, not who/what it is: two rows sharing only these
+# ("Lunchtime Concert" at two churches at 13:00) are different events.
+_SLOT_FILLER = frozenset(
+    "a an the and of at in on with by for from to presents present live concert concerts recital recitals "
+    "lunchtime lunch evening morning afternoon matinee family families music musical series season "
+    "performance performances show event events tour talk screening film festival special night day "
+    "st saint church hall london".split())
+
+
+def _title_words(t: str) -> frozenset[str]:
+    return frozenset(norm_title((t or "").replace("&", " and ")).split())
+
+
+def _merge_same_slot(events: list[Event], drop: set[int], repl: dict[int, Event], listing: set[str]) -> None:
+    """Same one-off under different titles from two sources ('Noa Wildschut & Elisabeth Brauss'
+    from Barbican's box office, 'Dutch Masters: Noa Wildschut and Elisabeth Brauss' from LSO St
+    Luke's): same date and start time, and one title's distinctive words (>= 2) all appear in
+    the other's. Best source wins (as in step 1), fields merged."""
+    slots: dict[tuple, list[Event]] = defaultdict(list)
+    for e in events:
+        if e.kind == "one_off" and e.time and not e.date_undetermined and id(e) not in drop:
+            slots[(e.date, e.time)].append(e)
+    for rows in slots.values():
+        if len({e.source for e in rows}) < 2:
+            continue
+        words = {id(e): _title_words(e.title) - _SLOT_FILLER for e in rows}
+        for i, a in enumerate(rows):
+            for b in rows[i + 1:]:
+                if a.source == b.source or id(a) in drop or id(b) in drop:
+                    continue
+                wa, wb = words[id(a)], words[id(b)]
+                small, big = (wa, wb) if len(wa) <= len(wb) else (wb, wa)
+                if len(small) < 2 or not small <= big:
+                    continue
+                best, lost = (a, b) if _url_rank(a, listing) >= _url_rank(b, listing) else (b, a)
+                drop.add(id(lost))
+                repl[id(best)] = _merge_into(repl.get(id(best), best), [lost])
+
+
 def dedupe_cross_source(events: list[Event]) -> list[Event]:
     """Same event listed by several sources -> one row, the venue's own source preferred
     (richer time/price/url), missing fields merged in from the dropped rows.
     1. one-offs with the same (title, date): same time -> best source wins; an untimed row loses
-       to a timed row of another source.
+       to a timed row of another source; then the same slot under differently worded titles
+       (`_merge_same_slot`).
     2. an aggregator run/series row whose dates are covered by the venue's own rows of the same
        title (or the reverse: its one-off falls inside the venue's own run) is dropped."""
     listing = _listing_urls(events)
@@ -154,6 +203,7 @@ def dedupe_cross_source(events: list[Event]) -> list[Event]:
                 drop.add(id(e))
                 o = max(others, key=lambda o: _url_rank(o, listing))
                 repl[id(o)] = _merge_into(repl.get(id(o), o), [e])
+    _merge_same_slot(events, drop, repl, listing)
     live = [e for e in events if id(e) not in drop]
     own: dict[str, list[Event]] = defaultdict(list)
     for e in live:

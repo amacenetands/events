@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from urllib.parse import parse_qsl, urljoin, urlsplit, urlunsplit
 
-__all__ = ["pick_event_url", "is_map_url", "is_listing_url", "url_host", "anchor_lines", "match_title_url"]
+__all__ = ["pick_event_url", "is_map_url", "is_calendar_url", "is_non_event_url", "is_listing_url", "url_host", "anchor_lines", "match_title_url"]
 
 _ARROW = re.compile(r"->\s*(\S+)")
 _MD_LINK = re.compile(r"\]\((\S+?)\)")
@@ -52,9 +52,34 @@ def _absolute(href: str, listing_url: str) -> str | None:
         return None
     u = urljoin(listing_url, href)
     s = urlsplit(u)
-    if s.scheme not in ("http", "https") or not s.netloc or is_map_url(u):
+    if s.scheme not in ("http", "https") or not s.netloc or is_non_event_url(u):
         return None
     return urlunsplit((s.scheme, s.netloc, s.path, s.query, ""))
+
+
+_CAL_HOSTS = re.compile(r"(?:^|\.)(?:calendar\.google\.com|addevent\.com|addtocalendar\.com|add-to-calendar-pro\.com)$")
+
+
+def is_calendar_url(u: str) -> bool:
+    """'Add to calendar' link (Google/Outlook/Yahoo template, .ics download), never an event page."""
+    try:
+        s = urlsplit(u or "")
+    except ValueError:
+        return False
+    host = s.netloc.lower().removeprefix("www.")
+    path, query = s.path.lower(), s.query.lower()
+    if _CAL_HOSTS.search(host) or path.endswith(".ics") or "ical=1" in query or "outlook-ical=1" in query:
+        return True
+    if host.startswith(("outlook.live.", "outlook.office")) and "/calendar" in path:
+        return True
+    if host == "google.com" and path.startswith("/calendar"):
+        return True
+    return host.endswith("yahoo.com") and "calendar" in host + path and "v=60" in query
+
+
+def is_non_event_url(u: str) -> bool:
+    """Map/directions or add-to-calendar link."""
+    return is_map_url(u) or is_calendar_url(u)
 
 
 def is_map_url(u: str) -> bool:

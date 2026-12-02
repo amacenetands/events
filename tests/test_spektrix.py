@@ -12,6 +12,7 @@ import pytest
 
 from src.config import VenueConfig, get_city
 from src.fetch.types import FetchResult, FetchStatus
+from src.models import RawEvent
 from src.sources import spektrix as S
 from src.sources.base import SOURCES, Source, SourceCtx
 from src.sources.platforms import detect_platform
@@ -539,8 +540,33 @@ def test_classify_age_and_category():
     assert S.classify_event(_ev(description="Strong language. 16+"))[2] == ""
     assert S.classify_event(_ev(description="Strictly 18+ only"))[2] == "18+"
     assert S.classify_event(_ev(description="Tickets from £5+ per head, no age restriction"))[2] == ""
-    assert S.classify_event(_ev(attribute_Category="Films", attribute_Genre="Theatre"))[0] == "Theatre"
+    assert S.classify_event(_ev(attribute_Category="Misc", attribute_Genre="Theatre"))[0] == "theatre"
+    assert S.classify_event(_ev(attribute_Category="Films", attribute_Genre="Theatre"))[0] == "film"
     assert S.classify_event(_ev(attribute_EventType="Show"))[0] == ""
+
+
+def test_classify_category_barbican_attributes():
+    """Barbican's keys are PrimaryArtForm / EventGenre / EventType; art form wins over type."""
+    film = _ev("Minotaur (15)", attribute_PrimaryArtForm="Cinema", attribute_EventType="Screening - Film",
+               attribute_EventGenre="Drama")
+    assert S.classify_event(film)[0] == "film"
+    assert S.classify_event(_ev(attribute_EventType="Talk + Screening"))[0] == "film"
+    classical = _ev("LSO", attribute_PrimaryArtForm="Classical Music", attribute_EventType="Orchestral")
+    assert S.classify_event(classical)[0] == "concert"
+    univers = _ev("Univers", attribute_PrimaryArtForm="Theatre", attribute_EventType="Immersive",
+                  attribute_EventGenre="Performances for Children", attribute_TargetAge="Children and Family")
+    cat, aud, _ = S.classify_event(univers)
+    assert cat == "theatre" and "family" in aud and "kids" in aud
+    assert S.classify_event(_ev(attribute_PrimaryArtForm="Other", attribute_EventGenre="Visual Arts"))[0] == "exhibition"
+
+
+def test_search_url_fallback_only_for_missing_urls():
+    raws = [RawEvent(title="Univers", url=""), RawEvent(title="Kept", url="https://x/e/kept")]
+    out = S._search_urls(raws, "https://www.barbican.org.uk/search?search={query}")
+    assert out[0].url == "https://www.barbican.org.uk/search?search=Univers"
+    assert out[1].url == "https://x/e/kept"
+    assert S._search_urls(raws, None) == raws
+    assert S._search_urls([RawEvent(title="A & B: C", url="")], "https://s/?q={query}")[0].url == "https://s/?q=A+%26+B%3A+C"
 
 
 def test_classify_description_needs_explicit_audience_phrase():

@@ -29,7 +29,7 @@ from datetime import timedelta
 from ..config import VenueConfig
 from ..models import Event
 from ..normalize import series_kind, weekday_of
-from ..normalize.urls import is_map_url
+from ..normalize.urls import is_map_url, is_non_event_url
 
 __all__ = ["apply_fixes", "apply_fixes_stored"]
 
@@ -131,15 +131,16 @@ def _one(e: Event, cfg: VenueConfig, listing: str, ctx) -> Event | None:
 
 
 def unmap_urls(cfg: VenueConfig, events: list[Event], ctx) -> list[Event]:
-    """Generic, every venue: a map/directions link is never an event URL; falls back to the listing URL."""
-    if not any(is_map_url(e.url) for e in events):
+    """Generic, every venue: a map/directions or add-to-calendar link is never an event URL; falls
+    back to the listing URL."""
+    if not any(is_non_event_url(e.url) for e in events):
         return events
     listing = cfg.resolved_url(ctx.today.year)
     out = []
     for e in events:
-        if is_map_url(e.url):
+        if is_non_event_url(e.url):
+            _bump(ctx, "fix.map_url" if is_map_url(e.url) else "fix.calendar_url")
             e = e.model_copy(update={"url": listing})
-            _bump(ctx, "fix.map_url")
         out.append(e)
     return out
 

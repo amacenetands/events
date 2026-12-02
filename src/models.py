@@ -2,6 +2,7 @@ from pydantic import BaseModel, field_validator, model_validator
 from datetime import date
 from typing import Optional, Literal
 import hashlib
+import re
 
 Category = Literal["concert", "theatre", "exhibition", "talk", "workshop", "tour", "film", "comedy", "festival", "other"]
 Kind = Literal["one_off", "run", "recurring"]
@@ -21,6 +22,34 @@ def norm_category(v) -> str:
     c = str(v or "other").strip().lower()
     c = _CAT_ALIASES.get(c, c)
     return c if c in CATEGORIES else "other"
+
+
+# Box-office genre/art-form labels ("Classical Music", "Screening - Film", "Theatre & Dance").
+# First hit wins, so film beats talk ("Talk + Screening") and concert beats theatre ("Opera in concert").
+_CAT_WORDS = [
+    ("film", r"films?|cinema|screenings?|movies?"),
+    ("comedy", r"comedy|stand-?up"),
+    ("talk", r"talks?|lectures?|in conversation|debate|panel"),
+    ("workshop", r"workshops?|masterclass(?:es)?|classes"),
+    ("tour", r"tours?"),
+    ("exhibition", r"exhibitions?|visual arts?|installation"),
+    ("concert", r"concerts?|classical|orchestral|orchestra|choral|choir|chamber|recital|jazz|"
+                r"contemporary music|music|gig|opera in concert"),
+    ("festival", r"festival"),
+    ("theatre", r"theatre|theater|dance|ballet|opera|musical|circus|puppetry|immersive|cabaret|panto(?:mime)?"),
+]
+_CAT_WORD_RX = [(c, re.compile(r"\b(?:" + p + r")\b", re.I)) for c, p in _CAT_WORDS]
+
+
+def category_from_text(v) -> str:
+    """Category of a free-text genre label: exact alias first, then the first keyword hit; 'other'."""
+    c = norm_category(v)
+    if c != "other" or not isinstance(v, str):
+        return c
+    for cat, rx in _CAT_WORD_RX:
+        if rx.search(v):
+            return cat
+    return "other"
 
 
 def clean_text(v):

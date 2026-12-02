@@ -343,6 +343,20 @@ def query(
 
 # ── describe ─────────────────────────────────────────────────────────────────
 
+def filter_slug(f: Filter) -> str:
+    """Filename part that tells same-day digests apart: 'tomorrow_family_daytime_concert'; '' = plain today/any."""
+    parts = [] if f.when == "today" else [f.when]
+    if f.audience != "any":
+        parts.append(f.audience)
+    if f.time_of_day:
+        parts.append("+".join(b for b in TIME_BUCKETS if b in f.time_of_day))
+    if f.categories:
+        parts.append("+".join(sorted(f.categories)))
+    if f.days != "any":
+        parts.append(f.days)
+    return "_".join(re.sub(r"[^a-z0-9+]+", "-", p.lower()).strip("-") for p in parts)
+
+
 def describe(f: Filter, today: date | None = None) -> str:
     s, e = resolve_when(f.when, today or city_today(f))
     if s == e:

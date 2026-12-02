@@ -126,3 +126,51 @@ def test_digest_ru_price():
     e = ev("Концерт", price="Free")
     md = generate_digest_v2([e], Filter(city="moscow", lang="ru"), today=TODAY, lang="ru")
     assert "Бесплатно" in md and "Free" not in md
+
+
+# same slot, differently worded titles (Barbican box office vs LSO St Luke's)
+def test_same_slot_reworded_titles_merge_best_url_wins():
+    bar = [ev(f"Other {i}", source="Barbican", venue="Barbican", url="https://www.barbican.org.uk/whats-on",
+              time="19:30") for i in range(4)]        # shared listing URL -> ranks below a real event URL
+    a = ev("Noa Wildschut & Elisabeth Brauss", source="Barbican", venue="Barbican",
+           url="https://www.barbican.org.uk/whats-on", time="12:30", price="£15")
+    b = ev("Dutch Masters: Noa Wildschut and Elisabeth Brauss", source="LSO St Luke's", venue="LSO St Luke's",
+           url="https://www.lso.co.uk/whats-on/dutch-masters/", time="12:30")
+    out = dedupe_cross_source(bar + [a, b])
+    hits = [e for e in out if "Wildschut" in e.title]
+    assert len(hits) == 1 and hits[0].source == "LSO St Luke's" and hits[0].price == "£15"
+
+
+def test_same_slot_generic_titles_kept_apart():
+    a = ev("Lunchtime Concert", source="St Olave", venue="St Olave", time="13:00")
+    b = ev("Lunchtime Concert: Linos Piano Trio", source="Trinity Laban", venue="Trinity Laban", time="13:00")
+    c = ev("Lunchtime Recital: Dumka Duo", source="St Pancras", venue="St Pancras", time="13:00")
+    assert len(dedupe_cross_source([a, b, c])) == 3
+
+
+def test_same_slot_needs_same_time():
+    a = ev("Noa Wildschut & Elisabeth Brauss", source="Barbican", venue="Barbican", time="12:30")
+    b = ev("Dutch Masters: Noa Wildschut and Elisabeth Brauss", source="LSO St Luke's", venue="LSO", time="19:30")
+    assert len(dedupe_cross_source([a, b])) == 2
+
+
+def test_closed_notices_are_noise():
+    from src.tidy import is_noise
+    for t in ("CLOSED FOR PRIVATE FUNCTION FROM 5PM", "Venue closed", "Gallery closed today", "Closed",
+              "Closed - Christmas break", "Private hire", "PRIVATE FUNCTION"):
+        assert is_noise(ev(t)), t
+    for t in ("Closed Circuit", "Closer", "The Closed Door", "Private Lives", "Closing night party"):
+        assert not is_noise(ev(t)), t
+
+
+def test_calendar_links_are_not_event_urls():
+    from src.normalize.urls import is_calendar_url
+    gcal = ("http://calendar.google.com/calendar/render?action=TEMPLATE&text=Lunchtime+Recital"
+            "&dates=20261201T131000Z%2F20261201T135000Z")
+    assert is_calendar_url(gcal)
+    assert is_calendar_url("https://outlook.live.com/calendar/0/deeplink/compose?subject=X")
+    assert is_calendar_url("https://v.org/events/x/?ical=1")
+    assert is_calendar_url("https://v.org/events/x.ics")
+    assert not is_calendar_url("https://v.org/events/calendar-of-advent/")
+    assert pick_event_url([f"Recital -> {gcal}", "More -> https://www.stpancraschurch.org/concerts/dumka"],
+                          "https://www.stpancraschurch.org/concerts") == "https://www.stpancraschurch.org/concerts/dumka"

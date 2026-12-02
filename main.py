@@ -37,7 +37,7 @@ from src.digest import generate_digest_v2, coverage_summary, health_footer, save
 from src.translate import translate_descriptions
 from src.email_sender import send_digest
 from src.models import Event
-from src.query import (first_match_day, is_banned_url, Filter, query, describe, filter_from_dict, load_presets, preset_filter, parse_time_arg,
+from src.query import (first_match_day, is_banned_url, Filter, query, describe, filter_slug, filter_from_dict, load_presets, preset_filter, parse_time_arg,
                        resolve_when, city_today, city_now)
 from src import events_db, timing as _timing
 
@@ -341,14 +341,15 @@ async def run_query(
 
     digest = generate_digest_v2(events, f, picks=picks, new_fps=new_fps, title=f.label, footer=footer,
                                reasons=reasons, scores=scores, today=today, lang=f.lang)
-    slug = f"{preset or 'events'}_{f.city}"
-    path = save_digest_v2(digest, slug)
+    slug = "_".join(x for x in (preset or "events", f.city, filter_slug(f)) if x)
+    path = save_digest_v2(digest, slug, today=today)
     print(f"Saved: {path}")
     if not quiet:
         print("\n" + "=" * 40 + "\n" + digest + "\n" + "=" * 40)
 
     if send:
-        send_digest(digest, dry_run=False, label=f.label or f"{f.city.capitalize()} Events")
+        send_digest(digest, dry_run=False, label=f.label or f"{f.city.capitalize()} Events",
+                    subject_tail=" · ".join(describe(f, today).split(" · ")[1:]))
         if mask:
             mark_seen([e for e in events if e.kind != "run"])
             print("Marked as seen in dedup DB")

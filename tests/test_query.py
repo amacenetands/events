@@ -206,3 +206,12 @@ def test_excluded_day_never_matches():
     from src.query import _days_ok
     assert not _days_ok(e, frozenset({3}), date(2026, 12, 3), date(2026, 12, 3))
     assert _days_ok(e, frozenset({3}), date(2026, 12, 10), date(2026, 12, 10))
+
+
+def test_filter_slug_tells_same_day_digests_apart():
+    from src.query import filter_slug, filter_from_dict
+    assert filter_slug(Filter(city="london", when="today")) == ""
+    assert filter_slug(filter_from_dict({"city": "london", "when": "today", "audience": "family"})) == "family"
+    assert filter_slug(filter_from_dict({"city": "london", "when": "tomorrow", "time": "daytime",
+                                         "categories": "concert"})) == "tomorrow_morning+afternoon_concert"
+    assert filter_slug(filter_from_dict({"city": "london", "when": "next:7", "time": "evening"})) == "next-7_evening"

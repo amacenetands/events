@@ -65,7 +65,9 @@ def build_message(digest_markdown: str, subject: str, sender: str) -> MIMEMultip
     return msg
 
 
-def send_digest(digest_markdown: str, dry_run: bool = False, label: str | None = None) -> None:
+def send_digest(digest_markdown: str, dry_run: bool = False, label: str | None = None,
+                subject_tail: str | None = None) -> None:
+    """subject_tail: what the digest covers ('Wed 02 Dec · evening'), else today's date."""
     if label is None:
         from .config import get_city
         label = get_city(None).label
@@ -76,7 +78,7 @@ def send_digest(digest_markdown: str, dry_run: bool = False, label: str | None =
         print("  [Email] GMAIL_USER or GMAIL_APP_PASSWORD not set — skipping email")
         return
 
-    subject = f"{label} — {date.today().strftime('%d %B %Y')}"
+    subject = f"{label} — {subject_tail or date.today().strftime('%d %B %Y')}"
     msg = build_message(digest_markdown, subject, gmail_user)
 
     if dry_run:
