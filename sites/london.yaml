@@ -632,7 +632,7 @@ venues:
     - .c-interstitial
   about: Free entry gallery — talks, tours, concerts, family drop-ins
 - name: London Museum
-  url: https://www.londonmuseum.org.uk/whats-on/
+  url: https://www.londonmuseum.org.uk/whats-on/?venue=49
   tags:
   - family
   - museums
@@ -649,8 +649,28 @@ venues:
     - .footer
     - .app__breadcrumb
     - .grecaptcha-badge
-  hint: new Smithfield site, flag family events
-  about: Formerly Museum of London
+  hint: new West Smithfield site (Farringdon), flag family events; ignore Docklands-only items
+  about: Formerly Museum of London; new Smithfield/Farringdon site (venue=49 filter)
+- name: London Museum Docklands
+  url: https://www.londonmuseum.org.uk/whats-on/?venue=3
+  tags:
+  - family
+  - museums
+  weight: 2
+  type: museum
+  category_hint: exhibition
+  fetch:
+    mode: browser
+    remove_selectors:
+    - '#CybotCookiebotDialog'
+    - '#email-signup'
+    - .ticker
+    - .header
+    - .footer
+    - .app__breadcrumb
+    - .grecaptcha-badge
+  hint: Canary Wharf/West India Quay site, flag family events (Mudlarks, Tots at the Docks); ignore Smithfield-only items
+  about: London Museum's Docklands site (venue=3 filter)
 - name: Design Museum
   url: https://designmuseum.org/exhibitions
   tags:
