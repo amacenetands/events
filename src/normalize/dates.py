@@ -69,13 +69,43 @@ _RECUR_CUE = re.compile(
     r"\b(?:every|each)\s+(?:other\s+|second\s+|single\s+)?(?:" + _WD_ALT
     + r"|days?|weeks?|weekends?|months?|mornings?|afternoons?|evenings?|nights?)\b"
     r"|\b(?:weekly|fortnightly|monthly)\b"
+    r"|(?<![\w])(?:" + "|".join(_WD_EN) + r")s?\s+(?:mornings|afternoons|evenings|nights|lunchtimes)\b"
     r"|кажд\w*\s+(?:" + "|".join(_WD_RU) + r"|день|дн|недел|месяц|выходн|утр|вечер)"
     r"|по\s+(?:" + "|".join(_WD_RU_PL) + r")", re.I)
 _IRREG = re.compile(
     r"\b(?:first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)\s+(?:" + _WD_ALT + r")\s+(?:of|in)\b"
     r"|\bevery\s+(?:other|second|2nd|two|2|third|3rd|three|3)\s+(?:weeks?|" + _WD_ALT + r")\b"
     r"|\balternate\s+(?:" + _WD_ALT + r")|\b(?:fortnightly|bi-?weekly|monthly)\b|\bonce\s+a\s+month\b"
-    r"|\b(?:every|each)\s+month\b|раз\s+в\s+месяц|кажд\w*\s+втор", re.I)
+    r"|\b(?:every|each)\s+month\b|раз\s+в\s+месяц|кажд\w*\s+втор"
+    # '1st Tue', 'last Friday' with no month after it: a monthly programme ('1st Tue 5 Nov' is a date)
+    r"|\b(?:first|second|third|fourth|last|1st|2nd|3rd|4th)\s+(?:" + "|".join(_WD_EN) + r")s?\b\.?"
+    r"(?!\s*,?\s*\d{1,2}(?:st|nd|rd|th)?(?![\d:.]|\s?[ap]\.?m\b)|\s+(?:" + _EN_MON + r")\b)"
+    r"|\b(?:during|in)\s+term[-\s]?time\b|\bterm[-\s]?time\s+only\b", re.I)
+# "third Sunday of the month", "every first Saturday", "1st & 3rd Tue", "First Sundays", "last Friday of each month"
+_NTH = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4, "last": -1}
+_NTH_W = "|".join(sorted(_NTH, key=len, reverse=True))
+_NTH_WD = re.compile(r"\b(?P<n>(?:" + _NTH_W + r")(?:\s*(?:,|&|and|/)\s*(?:" + _NTH_W + r"))*)\s+(?:" + _WD_ALT + r")",
+                     re.I)
+
+
+def _nth_weekday_start(text: str, today: date, byday: frozenset[int] | None) -> date | None:
+    """Next date (>= today) that is the nth/last weekday of its month for a monthly-programme phrase."""
+    m = _NTH_WD.search(text)
+    if not m or not byday or len(byday) != 1:
+        return None
+    wd = next(iter(byday))
+    ns = [_NTH[w.lower()] for w in re.findall(_NTH_W, m["n"], re.I)]
+    for k in range(0, 15):
+        y, mo = today.year + (today.month - 1 + k) // 12, (today.month - 1 + k) % 12 + 1
+        days = [date(y, mo, d) for d in range(1, calendar.monthrange(y, mo)[1] + 1)
+                if date(y, mo, d).weekday() == wd]
+        hits = sorted(days[n - 1] if n > 0 else days[-1] for n in ns if n < 0 or n <= len(days))
+        for h in hits:
+            if h >= today:
+                return h
+    return None
+
+
 _EXCEPT = re.compile(
     r"(?:\bclosed(?:\s+on)?|\bexcept(?:\s+(?:on|for))?|\bexcluding|\bnot\s+on|\bno\s+(?:shows?|performances?|sessions?)\s+on|кроме)"
     r"\s*:?\s*(?P<w>" + _WD_W + r"(?:\s*(?:,|&|and|or|и|/)\s*" + _WD_W + r")*)", re.I)
@@ -84,6 +114,10 @@ _EXDATE_CUE = re.compile(r"(?:\bclosed(?:\s+on)?|\bexcept(?:\s+(?:on|for))?|\bex
                          r"|\bno\s+(?:shows?|performances?|sessions?|events?)\s+on|кроме)\s*:?\s*$", re.I)
 _EXDATE_JOIN = re.compile(r"^\s*(?:,|&|and|or|и|[–—−-]|to|/)?\s*$", re.I)
 _UNKNOWN = re.compile(r"\b(?:tbc|tba|tbd|various\s+dates|multiple\s+dates|dates?\s+(?:to\s+be\s+)?(?:announced|confirmed)|to\s+be\s+(?:announced|confirmed)|coming\s+soon)\b|дата\s+уточняется", re.I)
+# 'Tonight 7pm', 'Начнется завтра в 11:00': a relative day word is the whole date
+_RELATIVE = re.compile(r"(?<![\w])(?P<w>today|tonight|tomorrow|сегодня|завтра|послезавтра)(?![\w])", re.I)
+_REL_OFF = {"today": 0, "tonight": 0, "tomorrow": 1, "сегодня": 0, "завтра": 1, "послезавтра": 2}
+_REL_FILLER = re.compile(r"(?<![\w])(?:at|from|starts?|starting|doors|ends?|until|till|to|в|с|до|начн\w*|начало|заверш\w*|законч\w*|окончание)(?![\w])|[\s,.:;•·|@–—−-]+", re.I)
 _DASHISH = re.compile(r"[–—−-]|→|\bto\b|\bпо\b", re.I)
 _EVERY_TAIL = re.compile(r"\b(?:every|each)\s*$", re.I)
 _WS = re.compile(r"\s")
@@ -99,12 +133,15 @@ _PATTERNS = [
     ("md", re.compile(r"(?<![\w])(?P<mon>" + _EN_MON + r")\b\.?\s+(?P<d>\d{1,2})" + _ORD + r"\b(?![:.]\d|\s?[ap]\.?m\b|%)(?:,?\s+(?P<y>20\d\d)(?!\d))?", re.I)),
     ("ru", re.compile(r"(?<![\d.:])(?P<d>\d{1,2})\s+(?P<mon>" + _RU_MON_RE + r")[а-я]*\.?" + _YEAR, re.I)),
     ("rudot", re.compile(r"(?<![\d.:])(?P<d>\d{1,2})\.(?P<m>0\d|1[0-2])(?![\d:]|\.\d)")),
+    ("rumon", re.compile(r"(?<![\w])(?P<mon>январ[ьяе]|феврал[ьяе]|март[ае]?|апрел[ьяе]|ма[йяе]|июн[ьяе]|июл[ьяе]"
+                         r"|август[ае]?|сентябр[ьяе]|октябр[ьяе]|ноябр[ьяе]|декабр[ьяе])(?![\w])" + _YEAR, re.I)),
     ("mon", re.compile(r"(?<![\w])(?P<mon>january|february|march|april|may|june|july|august|september|october"
                        r"|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.?(?![\w])"
                        r"(?:,?\s+(?P<y>20\d\d)(?!\d))?", re.I)),
 ]
 # a bare month name only counts with a year, a cue word before it, or as one end of a range
 _MON_CUE = re.compile(r"(?:\b(?:in|during|throughout|all|until|till|through|thru|to)\s+(?:of\s+)?)$", re.I)
+_MON_CUE_RU = re.compile(r"(?<![\w])(?:в|во|до|по|с|со|весь|всего|течение)\s+$", re.I)
 _R_SEP = r"[–—−-]|→|›|»|to|until|till|through|по|до"
 _PARTIAL_BEFORE = re.compile(r"(?<![\d.:£$€₽])(?P<d>\d{1,2})" + _ORD + r"\s*(?P<sep>" + _R_SEP + r"|and|&|,|и)\s*$", re.I)
 _RANGE_SEP_WORD = re.compile(r"^(?:" + _R_SEP + r")$", re.I)
@@ -112,8 +149,11 @@ _PARTIAL_AFTER = re.compile(r"^\s*(?P<sep>[–—−-]|→|to|&|and|,)\s*(?P<d>\
                             + r"\b(?![:./-]\d|\s?[ap]\.?m\b|\s*(?:" + _EN_MON + r")\b|\s*(?:" + _RU_MON_RE
                             + r")|\s*[%+]|\s*(?:yrs?|years?)\b)(?:,?\s+(?P<y>20\d\d)(?!\d))?", re.I)
 _AGE_PRE = re.compile(r"(?:\bages?|\baged|\byears?|\byrs|\d\+)\s*:?\s*(?:\d{1,2}\s*(?:[–—−-]|to)\s*)?$", re.I)
-_RANGE_GAP = re.compile(r"^[\s,.]*(?:[–—−-]+|→|›|»|to|until|till|through|thru|по|до)[\s,.]*$", re.I)
-_UNTIL_CUE = re.compile(r"(?:\b(?:closes?|closing|until|till|til|through|thru|ends?|to)|(?<![\w])(?:до|по))\s*:?\s*(?:on\s+)?$", re.I)
+# "Opens 31 May 2027 – Until 23 April 2028": a dash may carry a to/until word
+_RANGE_GAP = re.compile(r"^[\s,.]*(?:(?:[–—−-]+|→|›|»)(?:\s*(?:to|until|till))?|to|until|till|through|thru|по|до)[\s,.]*$", re.I)
+# "Now until – 23 Dec 2026" / "Now – 23 Dec" (London Museum): a dash may follow the cue or stand for it after "now"
+_UNTIL_CUE = re.compile(r"(?:\b(?:closes?|closing|until|till|til|through|thru|ends?|to)|(?<![\w])(?:до|по))\s*[:–—−-]?\s*(?:on\s+)?$"
+                        r"|\bnow\s*[–—−-]\s*$", re.I)
 _FROM_CUE = re.compile(r"(?:\b(?:from|starts?|starting|begins?|beginning|commencing|opens?|opening)|(?<![\w])[сc])\s*:?\s*(?:on\s+)?$", re.I)
 _ONWARDS = re.compile(r"^\s*(?:onwards?|and\s+beyond)\b", re.I)
 _PRE_WD = re.compile(r"(?:" + _WD_ONE.pattern + r")[,.]?\s*$", re.I)
@@ -206,7 +246,7 @@ def _mentions(text: str, order: Order, lang: Lang, tz: ZoneInfo | None) -> list[
     """All date mentions, left to right, overlaps removed (earliest/longest wins)."""
     cands: list[_M] = []
     for kind, rx in _PATTERNS:
-        if kind == "rudot" and lang != "ru":
+        if kind in ("rudot", "rumon") and lang != "ru":
             continue
         for mt in rx.finditer(text):
             try:
@@ -222,6 +262,9 @@ def _mentions(text: str, order: Order, lang: Lang, tz: ZoneInfo | None) -> list[
                     mm = _M(mt.start(), mt.end(), int(mt["d"]), int(mt["m"]), None, kind)
                 elif kind == "ru":
                     mm = _M(mt.start(), mt.end(), int(mt["d"]), _mon_ru(mt["mon"]), _year(mt), kind)
+                elif kind == "rumon":                 # 'апрель – май 2022 г.', 'до марта'
+                    mm = _M(mt.start(), mt.end(), 1, _mon_ru(mt["mon"]), _year(mt), "mon")
+                    mm.weak = mm.y is None and not _MON_CUE_RU.search(text[:mt.start()])
                 elif kind == "mon":
                     if not mt["mon"][0].isupper():
                         continue                      # "may", "march on"
@@ -344,6 +387,8 @@ def _infer(mm: _M, today: date) -> date | None:
         alt = _mk(today.year + (x.year == today.year), mm.m, mm.d)    # the other of this/next year
         if alt and alt.weekday() == mm.wd and not _past(today, alt):
             return alt
+        if alt and alt.year == today.year and alt.weekday() == mm.wd:
+            return alt          # 'Friday 13 March' seen in Nov: this year's (past) date, a stale listing
     return x
 
 
@@ -382,6 +427,15 @@ def _resolve(ms: list[_M], today: date, text: str) -> None:
             continue
         mm.val = _infer(mm, today)
         mm.inferred = True
+
+    # a range's year-less end must not jump a year ahead of its start on a weekday fit alone
+    # ('Mon 30 Nov - Fri 3 Dec': the end's typo'd weekday would pull it to next year)
+    for i in range(len(ms) - 1):
+        a, b = ms[i], ms[i + 1]
+        if (a.inferred and b.inferred and a.val and b.val and b.val.year > a.val.year and ranged(i, i + 1)):
+            cand = _mk(a.val.year, b.m, b.d)
+            if cand and cand >= a.val:
+                b.val = cand
 
 
 def _days_in_text(text: str) -> frozenset[int] | None:
@@ -423,11 +477,15 @@ def _blank(text: str, spans: list[tuple[int, int]]) -> str:
     return "".join(chars)
 
 
+_HYPHEN_DMY = re.compile(rf"(?<![\w-])\d{{1,2}}-(?:{_EN_MON})(?:-(?=\d{{2,4}}\b))?", re.I)
+
+
 def _norm(raw: str) -> tuple[str, list[int]]:
     """Collapse whitespace and strip; returns text plus a map from text index to raw index."""
     out: list[str] = []
     pos: list[int] = []
     sp = True
+    raw = _HYPHEN_DMY.sub(lambda m: m[0].replace("-", " "), raw)   # "19-Nov-2026" -> "19 Nov 2026" (same length)
     for i, ch in enumerate(raw):
         if ch.isspace():
             if sp:
@@ -623,6 +681,26 @@ def _group_spec(cx: _Ctx, items: list, a: int, b: int, shared: tuple[frozenset[i
     return _spec("recurring", vals[0], vals[-1], byday, vals, times, True, True, incons(), raw)
 
 
+def _relative(text: str, today: date, cx: "_Ctx", pos: list[int], raw: str) -> DateSpec | None:
+    """One relative day word ('tonight', 'завтра') with only times/filler around it -> one_off."""
+    hits = list(_RELATIVE.finditer(text))
+    if len(hits) != 1 or cx.recur_cue:
+        return None
+    h = hits[0]
+    left = _scan_strip(text[:h.start()] + " " + text[h.end():])
+    if _REL_FILLER.sub("", left):
+        return None
+    d = today + dt.timedelta(days=_REL_OFF[h["w"].lower()])
+    span = (pos[h.start()], pos[h.end() - 1] + 1) if pos[h.start()] < len(raw) else None
+    return _spec("one_off", d, None, None, (), cx.times(0, len(text), []), True, True, False, raw, span)
+
+
+def _scan_strip(s: str) -> str:
+    """s with times and time ranges removed."""
+    s = _TIME_RANGE.sub(" ", s)
+    return re.sub(r"\d{1,2}(?:[:.]\d\d)?\s?(?:[ap]\.?m\.?)?", " ", s, flags=re.I)
+
+
 def _parse(raw: str, joined: str, today: date, order: Order, lang: Lang, tz: ZoneInfo | None) -> list[DateSpec]:
     """Core: one DateSpec per disjoint span / instance group."""
     text, pos = _norm(joined)
@@ -658,6 +736,9 @@ def _parse(raw: str, joined: str, today: date, order: Order, lang: Lang, tz: Zon
         return pos[min(m.start for m in inside)], min(len(raw), pos[max(m.end for m in inside) - 1] + 1)
 
     if not items:
+        rel = _relative(text, today, cx, pos, raw)
+        if rel is not None:
+            return [rel]
         rest = cx.rest
         byday = cx.byday(0, len(text))
         if _UNKNOWN.search(text) and not cx.recur_cue:
@@ -668,7 +749,8 @@ def _parse(raw: str, joined: str, today: date, order: Order, lang: Lang, tz: Zon
         if byday is not None and not (cx.recur_cue or span):
             return []                     # a bare singular weekday ("Thu") is not a schedule
         times = cx.times(0, len(text), [])
-        return [replace(_spec(series_kind(byday) if byday else "recurring", None, None, byday, (), times, byday is not None and not cx.irregular,
+        nth = _nth_weekday_start(text, today, byday) if cx.irregular else None
+        return [replace(_spec(series_kind(byday) if byday else "recurring", nth, None, byday, (), times, byday is not None and not cx.irregular,
                               False, False, raw), exdates=exdates)]
 
     groups: list[list[tuple]] = []

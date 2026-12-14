@@ -40,7 +40,7 @@ venues:
     issue: other
     verdict: open
     symptom: error
-    note: 'afisha URL 404 (site up); find the current afisha page'
+    note: 'unreachable from crawl host 2026-11-18; fix idea: find current afisha (old 404)'
     checked: 2026-11-18
     tried: [alt_url]
   tags:
@@ -63,7 +63,7 @@ venues:
     issue: llm_zero
     verdict: open
     symptom: zero_events
-    note: 'Dated listing readable (18 November, 19:00; year-less, touring); LLM gave 0'
+    note: 'unreachable from crawl host 2026-11-18; fix idea: year hint, LLM gave 0'
     checked: 2026-11-18
     tried: []
   tags:
@@ -104,7 +104,7 @@ venues:
     issue: llm_zero
     verdict: open
     symptom: zero_events
-    note: "Readable dated listing ('17 ноября, ВТ, 20:30', price); LLM gave 0"
+    note: 'unreachable from crawl host 2026-11-18; fix idea: date-format hint, LLM gave 0'
     checked: 2026-11-18
     tried: []
   tags:
@@ -119,7 +119,7 @@ venues:
     issue: hub_page
     verdict: open
     symptom: zero_events
-    note: '/english is landing; concerts on /page1929425.html (Tilda, also rss.xml)'
+    note: '403 from crawl host 2026-11-18; fix idea: /page1929425.html or rss.xml'
     checked: 2026-11-18
     tried: [alt_url, feed]
   tags:
@@ -146,7 +146,7 @@ venues:
     issue: hub_page
     verdict: open
     symptom: zero_events
-    note: 'Exhibitions page has no dated list; try /events/index.php?lang=en'
+    note: 'unreachable from crawl host 2026-11-18; fix idea: /events/index.php?lang=en'
     checked: 2026-11-18
     tried: [alt_url]
   tags:
@@ -158,21 +158,12 @@ venues:
     mode: browser
   about: Largest European-art museum, Volkhonka. EN. Events page is JS shell — verify js.
 - name: Государственный исторический музей
-  url: https://en.shm.ru/shows/
-  health:
-    issue: hub_page
-    verdict: open
-    symptom: zero_events
-    note: 'en.shm.ru/shows is hub; shm.ru/shows/?date_filter=future has dated exhibitions'
-    checked: 2026-11-18
-    tried: [alt_url]
+  url: https://shm.ru/shows/?date_filter=future
   tags:
   - moscow
   type: museum
   map: https://maps.google.com/?q=State+Historical+Museum+Moscow
   category_hint: exhibition
-  fetch:
-    mode: browser
   about: Largest history museum, Red Square. EN. Bitrix CMS with AJAX dynamic blocks — listings load via XHR, not
     in static HTML.
 - name: Государственный Дарвиновский музей
@@ -184,21 +175,12 @@ venues:
   category_hint: exhibition
   about: Natural history/evolution, Vavilova St. RU (?eng= for EN). Titles+dates in HTML. http not https.
 - name: Мемориальный музей космонавтики
-  url: https://kosmo-museum.ru/events?locale=en
-  health:
-    issue: js_rendered
-    verdict: open
-    symptom: zero_events
-    note: 'Event list empty in HTML; loaded by /assets/events-*.js; find JSON endpoint'
-    checked: 2026-11-18
-    tried: [alt_url, xhr]
+  url: https://kosmo-museum.ru/events
   tags:
   - moscow
   type: museum
   map: https://maps.google.com/?q=Memorial+Museum+of+Cosmonautics+Moscow
   category_hint: exhibition
-  fetch:
-    mode: browser
   about: Space museum, Prospekt Mira/VDNKh. EN locale. Page states JS required.
 - name: Мультимедиа Арт Музей (МАММ)
   url: https://mamm-mdf.ru/en/exhibitions/
@@ -289,7 +271,7 @@ venues:
     issue: hub_page
     verdict: open
     symptom: zero_events
-    note: 'URL redirects to /ru/ home; use /ru/exhibitions/listing/kolomenskoe/temporary'
+    note: 'unreachable from crawl host 2026-11-18; fix idea: /ru/exhibitions/listing/kolomenskoe/temporary'
     checked: 2026-11-18
     tried: [alt_url]
   tags:
@@ -410,7 +392,7 @@ venues:
     issue: js_rendered
     verdict: open
     symptom: zero_events
-    note: 'Tilda page, list not in HTML; try /exhibitions/personal|groups subpages or Tilda feed'
+    note: '403 from crawl host 2026-11-18; fix idea: /exhibitions/personal|groups or Tilda feed'
     checked: 2026-11-18
     tried: [alt_url]
   tags:
@@ -674,7 +656,7 @@ venues:
     issue: hub_page
     verdict: open
     symptom: zero_events
-    note: '/afisha has no dates; per-hall pages /afisha/<hall> hold schedule'
+    note: 'unreachable from crawl host 2026-11-18; fix idea: follow_links /afisha/<hall>'
     checked: 2026-11-18
     tried: [alt_url]
   tags:
@@ -742,7 +724,7 @@ venues:
     issue: js_rendered
     verdict: open
     symptom: empty
-    note: 'culture.ru SPA, 366 visible chars; look for culture.ru JSON XHR'
+    note: '403 from crawl host 2026-11-18; fix idea: culture.ru JSON XHR'
     checked: 2026-11-18
     tried: [alt_url]
   tags:
@@ -851,7 +833,7 @@ venues:
     issue: no_dates
     verdict: open
     symptom: zero_events
-    note: 'Afisha cards link to intickets.ru event pages; dates only there'
+    note: '403 from crawl host 2026-11-18; fix idea: follow_links to intickets.ru'
     checked: 2026-11-18
     tried: [alt_url, ticketing]
   tags:
@@ -900,7 +882,7 @@ venues:
     issue: other
     verdict: open
     symptom: disabled
-    note: 'art-theatre.ru/afisha now 404; Jun cache had real afisha; find current site'
+    note: 'afisha 404, /repertoire/ 403 from crawl host 2026-11-18; fix idea: find afisha path'
     checked: 2026-11-18
     tried: [alt_url]
   disabled: true

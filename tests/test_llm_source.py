@@ -42,6 +42,12 @@ class _Frozen(_dt.date):
         return cls(TODAY.year, TODAY.month, TODAY.day)
 
 
+@pytest.fixture(autouse=True)
+def _whole_page(monkeypatch):
+    """These tests cover the whole-page path; the per-segment path is in test_segment_llm.py."""
+    monkeypatch.setattr(llm_source, "SEGMENT_MODE", "off")
+
+
 @pytest.fixture
 def fake(monkeypatch):
     """Fake LLM + in-memory extraction cache; returns the call log."""

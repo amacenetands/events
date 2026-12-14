@@ -165,6 +165,24 @@ def _time_tags(soup, url: str, ctx: SourceCtx, order: str) -> list[Session]:
     return out
 
 
+def _is_row(ln: str) -> bool:
+    return len(ln) <= LINE_MAX and bool(_WD.search(ln)) and bool(re.search(r"\d", ln))
+
+
+def _time_before(lines: list[str], i: int) -> str:
+    """A time-only line just above session row i ("2pm – 4.30pm", "UK time", "Sat 12 Dec 2026":
+    London Museum), at most one short digit-free line between; '' when that time line is
+    itself the trailing time of an earlier row."""
+    for j in (i - 1, i - 2):
+        if j < 0:
+            return ""
+        if _TIME_ONLY.match(lines[j]):
+            return "" if j > 0 and _is_row(lines[j - 1]) else lines[j]
+        if len(lines[j]) > 20 or re.search(r"\d", lines[j]):
+            return ""
+    return ""
+
+
 def _text_rows(lines: list[str], ctx: SourceCtx, order: str) -> tuple[list[Session], list[int], int]:
     """(sessions, their line indexes, unparsed rows) from short weekday+digit lines; a
     following time-only line ("10 am") is joined."""
@@ -174,7 +192,10 @@ def _text_rows(lines: list[str], ctx: SourceCtx, order: str) -> tuple[list[Sessi
     for i, ln in enumerate(lines):
         if len(ln) > LINE_MAX or not _WD.search(ln) or not re.search(r"\d", ln):
             continue
-        txt = ln + (" " + lines[i + 1] if i + 1 < len(lines) and _TIME_ONLY.match(lines[i + 1]) else "")
+        if i + 1 < len(lines) and _TIME_ONLY.match(lines[i + 1]):
+            txt = ln + " " + lines[i + 1]
+        else:
+            txt = ln + " " + _time_before(lines, i)
         got = _specs_sessions(txt, ctx, order)
         if got is None:
             unparsed += 1
@@ -398,7 +419,7 @@ def apply_detail(e: Event, d: Detail, fields: list[str], ctx: SourceCtx) -> list
                 inst = e.model_copy(update=dict(date=day, end_date=None, kind="recurring", byday=None,
                                                 sessions_known=True, start_known=True))
                 if "time" in fields and e.time is None:
-                    inst = inst.model_copy(update=_time_upd([s for s in up if s[0] == day], ctx))
+                    inst = inst.model_copy(update=_stated(inst, _time_upd([s for s in up if s[0] == day], ctx)))
                 out.append(inst)
             return [_rest(x, d, fields, ctx) for x in out]
         if got:
@@ -413,8 +434,13 @@ def apply_detail(e: Event, d: Detail, fields: list[str], ctx: SourceCtx) -> list
             upd = {"time": d.time}
             _bump(ctx, "enrich.filled.time")
         if upd:
-            ev = ev.model_copy(update=upd)
+            ev = ev.model_copy(update=_stated(ev, upd))
     return [_rest(ev, d, fields, ctx)]
+
+
+def _stated(e: Event, upd: dict) -> dict:
+    """upd + time provenance: a time read off the event's own detail page is stated."""
+    return {**upd, "prov": {**e.prov, "time": "stated"}} if upd.get("time") else upd
 
 
 def _rest(e: Event, d: Detail, fields: list[str], ctx: SourceCtx) -> Event:

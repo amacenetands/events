@@ -41,6 +41,7 @@ class Filter:
     tz: str | None = None                      # IANA tz; default from city (cities.yaml)
     public_only: bool = True                   # drop schools/members/trade/private events
     include_online: bool = False               # keep webinar/livestream-only events
+    hide_unconfirmed: bool = False             # drop media leads not matched to a venue/organiser row
 
 
 _BANNED_HOST = re.compile(r"(^|\.)eventbrite\.[a-z.]+$", re.I)
@@ -139,13 +140,13 @@ def time_bucket(t: str | None) -> str | None:
 
 
 _EVENING_CATS = frozenset({"concert", "comedy", "theatre", "film"})
-_DAY_CATS = frozenset({"exhibition", "tour"})
+_DAY_CATS = frozenset({"exhibition", "tour", "activity"})
 _DAYISH = re.compile(r"\b(matin[eé]e|morning|lunch(?:time)?|afternoon|brunch|family|kids?|children)\b", re.I)
 
 
 def infer_buckets(e: Event) -> frozenset | None:
     """Time buckets for an event: from start time; else a deterministic guess for untimed
-    one-offs (concert/comedy/theatre/film -> evening; exhibition/tour -> daytime; matinee-ish
+    one-offs (concert/comedy/theatre/film -> evening; exhibition/tour/activity -> daytime; matinee-ish
     wording -> daytime). Runs/recurring series are open-hours: compatible with any bucket (None).
     Returns frozenset() when an untimed one-off cannot be placed."""
     b = time_bucket(e.time)
@@ -306,6 +307,8 @@ def query(
             continue
         if e.online and not f.include_online:
             continue
+        if f.hide_unconfirmed and e.unconfirmed:
+            continue
         if is_elsewhere(e, f.city):
             continue                                  # touring dates outside the city
         if not _audience_ok(e, f):
@@ -386,6 +389,8 @@ def describe(f: Filter, today: date | None = None) -> str:
         parts.append("incl. private/school events")
     if f.include_online:
         parts.append("incl. online")
+    if f.hide_unconfirmed:
+        parts.append("confirmed only")
     return " · ".join(parts)
 
 

@@ -128,12 +128,15 @@ def _age_hours(iso: str) -> float:
 
 async def fetch_venue(cfg, *, client: httpx.AsyncClient | None, force: bool = False,
                       ttl_hours: float | None = None, throttle: HostThrottle | None = None,
-                      today: date | None = None, _slot: asyncio.Semaphore | None = None) -> FetchResult:
+                      today: date | None = None, _slot: asyncio.Semaphore | None = None,
+                      url: str | None = None, mode: str | None = None) -> FetchResult:
     """Fetch one venue's listing page through the cache (see module docstring).
-    `_slot` (fetch_all's semaphore) is taken only around the network fetch."""
+    `_slot` (fetch_all's semaphore) is taken only around the network fetch.
+    `url` / `mode` override the venue's (discovery: extra entry pages of the same venue,
+    cached under their own URL with the venue's name)."""
     from .. import store
-    mode = cfg.fetch.mode
-    url = cfg.resolved_url((today or date.today()).year)
+    mode = mode or cfg.fetch.mode
+    url = (url or cfg.url).replace("{YEAR}", str((today or date.today()).year))
     fetcher = FETCHERS[mode]
     if mode == "api":
         fr = await fetcher(cfg, url)
@@ -247,14 +250,15 @@ async def fetch_all(venues: list, *, client: httpx.AsyncClient | None, force: bo
     return {v.name: out[v.name] for v in uniq if v.name in out}
 
 
-def cached_result(cfg, today: date | None = None) -> FetchResult:
+def cached_result(cfg, today: date | None = None, url: str | None = None) -> FetchResult:
     """The stored scrape as a FetchResult, no network (--parse-only): NOT_MODIFIED with the
     last good body, BLOCKED when the stored body is a bot wall, EMPTY when nothing is stored.
-    `api` mode venues get OK with an empty body (API sources fetch for themselves)."""
+    `api` mode venues get OK with an empty body (API sources fetch for themselves).
+    `url` overrides the venue's (a discovered page)."""
     from .. import store
-    url = cfg.resolved_url((today or date.today()).year)
-    if cfg.fetch.mode == "api":
-        return FetchResult(FetchStatus.OK, body="", url=url, note="api")
+    if url is None and cfg.fetch.mode == "api":
+        return FetchResult(FetchStatus.OK, body="", url=cfg.resolved_url((today or date.today()).year), note="api")
+    url = (url or cfg.url).replace("{YEAR}", str((today or date.today()).year))
     row = store.get_scrape(url)
     if not row or not row.get("html"):
         return FetchResult(FetchStatus.EMPTY, url=url, note="no stored page (run crawl without --parse-only)")

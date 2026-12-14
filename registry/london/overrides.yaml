@@ -1,0 +1,99 @@
+# HAND-EDITED. Merged by scripts/build_registry.py into venues.yaml / sources.yaml (rebuild after editing).
+# venues: patch a venue by id (aliases/domains/tags are unioned, other fields replace) or add one (needs name).
+# areas:  place names that are neighbourhoods, not venues: exact-match only, never equal to a venue
+#         ("Covent Garden" must not become Garden Museum). A list item may be [name, alias, …].
+#         Bare 'Hampstead' is deliberately NOT an area: media leads use it for Hampstead Theatre
+#         (tests/test_media_leads.py::test_canonical_venue_strict).
+# merge:  candidate id (as built from DB rows) → venue id: fold that cluster's strings into the venue's aliases.
+# sources: patch a source binding (kind: venue_site | organiser | aggregator; binding; venue_id).
+venues:
+  - id: london-museum-docklands
+    aliases: [Museum of London Docklands]
+  - id: london-museum
+    aliases: [Museum of London, London Museum Smithfield]
+  - id: hampstead-heath
+    name: Hampstead Heath
+    kind: park
+    status: candidate
+areas:
+  - Covent Garden
+  - [Canada Water]
+  - New Cross
+  - Fulham
+  - Dulwich
+  - Hackney
+  - Balham
+  - Lewisham
+  - Wood Green
+  - Greenwich
+  - Camden
+  - Islington
+  - Westminster
+  - Southwark
+  - Lambeth
+  - Docklands
+  - Canary Wharf
+  - Richmond
+  - Kew
+  - Wimbledon
+  - Kensington
+  - South Kensington
+  - Chelsea
+  - Soho
+  - Shoreditch
+  - Brixton
+  - Peckham
+  - Stratford
+  - Holborn
+  - Bloomsbury
+  - Marylebone
+  - Mayfair
+  - Hammersmith
+  - Ealing
+  - Ealing Broadway
+  - Croydon
+  - Bromley
+  - Walthamstow
+  - Highgate
+  - Notting Hill
+  - Battersea
+  - Clapham
+  - Deptford
+  - Woolwich
+  - Bermondsey
+  - Southbank
+  - South Bank
+  - City of London
+  - Leicester Square
+  - Trafalgar Square
+  - West End
+  - Kingston
+  - Twickenham
+  - Wembley
+  - Kingston upon Thames
+  - Bexleyheath
+  - Barnet
+  - Enfield
+  - Harrow
+  - Hounslow
+  - Sutton
+  - Merton
+  - Tower Hamlets
+  - Haringey
+  - Newham
+  # 2026-12-14 venue onboarding: locations with no venue-run listing
+  - Battersea Park
+  - London Eye Pier
+  - Westminster Pier
+  - St Katharine Docks
+merge:   # 2026-12-14 venue onboarding: candidate covered by an existing source
+  royal-festival-hall: southbank-centre
+  the-peacock-theatre: sadlers-wells
+  the-arts-at-marble-arch: arts-theatre
+  hyde-park: royal-parks
+  the-queens-house: national-maritime-museum
+sources:
+  Big Fish Little Fish: {kind: organiser}
+nonplace:   # confirmed during onboarding: not a venue
+  - rose-house   # Barnes Community Association office
+  - howells      # architects' practice

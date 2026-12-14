@@ -38,16 +38,17 @@ venues:
   category_hint: theatre
   extract: [spektrix, jsonld, llm]
 - name: Poole Museum
-  url: https://www.poolemuseum.org.uk/discover/exhibitions
+  url: https://www.poolemuseum.org.uk/whats-on/whats-on
   tags: [family, museums, poole]
   type: museum
   category_hint: exhibition
+  fetch: {mode: browser}
   disabled: true
   health:
-    issue: js_rendered
+    issue: other
     verdict: open
     symptom: disabled
-    note: "Contensis page embeds event JSON in inline state on /whats-on; parse it (dated slugs)"
+    note: "Browser render OK but list stale (yearless 'from 3 June'); recheck for fresh listings"
     checked: 2026-11-18
 - name: Highcliffe Castle
   url: https://www.highcliffecastle.co.uk/events/
@@ -139,17 +140,10 @@ venues:
     checked: 2026-11-18
 - name: Compton Acres
   url: https://www.comptonacres.co.uk/whats-on
+  adapter: {kind: cards, card: ".ufw_eventsItem_gridItems", title: ".ufw_eventsTitle_gridItems", date: ".ufw_eventsDate_gridItems", desc: ".ufw_eventsExcerpt_gridItems", link: "a.ufw_eventsLink_gridItems"}
   tags: [family, poole]
   type: garden
   category_hint: other
-  fetch: {mode: browser}
-  disabled: true
-  health:
-    issue: llm_zero
-    verdict: open
-    symptom: disabled
-    note: "Plain GET now shows dated list (DD/MM/YYYY); re-enable, drop browser mode, recrawl"
-    checked: 2026-11-18
 - name: Kingston Lacy (National Trust)
   url: https://www.nationaltrust.org.uk/visit/dorset/kingston-lacy/events
   tags: [family]
@@ -172,7 +166,7 @@ venues:
     issue: other
     verdict: open
     symptom: disabled
-    note: "Events only in monthly PDF /Assets/Libraries/Whats-on-at-our-libraries.pdf; add PDF adapter"
+    note: "PDF-only (/Assets/Libraries/Whats-on-at-our-libraries.pdf); pipeline has no PDF path, needs one"
     checked: 2026-11-18
 - name: Arts University Bournemouth Events
   url: https://www.aub.ac.uk/events
@@ -265,14 +259,9 @@ venues:
   tags: [family]
   type: park
   category_hint: kids
-  fetch: {mode: browser}
-  disabled: true
-  health:
-    issue: hub_page
-    verdict: open
-    symptom: disabled
-    note: "Events page links Christmas sub-pages (Santa Specials, Bunker Night Walk); crawl those for dates"
-    checked: 2026-11-18
+  extract:
+  - follow_links
+  follow: {link_pattern: '/events/(santa-specials|bunker-night-walk)/$', detail: text_range}   # hub page lists no dates; sub-pages carry 'from 5 to 21 December 2026' / 'Wednesday 24 March 2027'
 - name: Dorset Wildlife Trust Events
   url: https://www.dorsetwildlifetrust.org.uk/events
   tags: [family]

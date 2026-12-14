@@ -75,3 +75,13 @@ def test_field_mode(text, want):
 
 def test_field_mode_off_by_default():
     assert parse_time_text("19.30") is None and parse_time_text("19") is None
+
+
+def test_pm_typo_in_ordered_session_list():
+    from src.normalize.times import all_times
+    assert all_times("11.30pm and 1.30pm") == ["11:30", "13:30"]          # RMG "Unboxing the Universe"
+    assert parse_time_text("Sat 12 & Sun 13 Dec | 11.30pm and 1.30pm") == "11:30"
+    assert all_times("10pm - 1am") == ["22:00", "01:00"]                  # a range is left alone
+    assert all_times("10.30pm-2am") == ["22:30", "02:00"]
+    assert all_times("9pm and 11pm") == ["21:00", "23:00"]
+    assert all_times("8pm & 6pm") == ["20:00", "18:00"]                   # only 10–11pm read as typos

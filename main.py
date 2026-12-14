@@ -148,7 +148,10 @@ async def crawl(
     _absolutize_urls(scraped)
     today = city_today(Filter(city=city))
     scraped = [e for e in scraped if (e.end_date or e.date) >= today]
+    vissues = _validate_crawl(city, scraped, summary, frs, today, results[-1].discovered)
+    scraped = vissues.pop("events")
     if test_site:
+        _validation_report(city, vissues["issues"], tag, save=False)
         print(f"\nExtracted {len(scraped)} events from {test_site!r} (not persisted):\n")
         for e in scraped:
             print(f"  • {e.title} | {e.venue} | {e.date}{'..' + str(e.end_date) if e.end_date else ''} | "
@@ -166,6 +169,7 @@ async def crawl(
         print(f"  ! {n}")
     _live_eval(city, summary, scraped, prev_db, events_db.source_counts(city), tag=tag,
                mode="parse_only" if parse_only else "crawl")
+    _validation_report(city, vissues["issues"], tag, mode="parse_only" if parse_only else "crawl")
     for backend, u in _llm.USAGE.items():
         print(f"LLM {backend}: {u}")
         _timing.log_runtime(stage="llm_usage", city=city, backend=backend, **u)
@@ -173,6 +177,39 @@ async def crawl(
     print(f"⏱ Total: {secs:.0f}s", flush=True)
     _timing.log_runtime(stage="crawl", city=city, events=len(scraped), secs=secs)
     return len(scraped)
+
+
+def _validate_crawl(city: str, events: list[Event], summary: dict, frs: dict, today,
+                    discovered: dict | None = None) -> dict:
+    """src/validate.py before save: plausibility flags, crawl-date alarm, LLM grounding (drops
+    ungrounded titles). -> {events, issues}; on a validator bug the events pass through unchanged."""
+    from src import validate
+    try:
+        evs, issues = validate.validate_crawl(city, events, summary, frs, today, discovered=discovered)
+        return {"events": evs, "issues": issues}
+    except Exception as ex:   # noqa: BLE001 — validation must never sink a crawl
+        print(f"  validation skipped: {type(ex).__name__}: {ex}")
+        return {"events": events, "issues": []}
+
+
+def _validation_report(city: str, issues: list[dict], tag: str | None = None, mode: str = "crawl",
+                       save: bool = True) -> None:
+    """+ coverage monitor (untagged crawls; after save + live eval), persist to cache/validation.jsonl,
+    print the top 10 issues."""
+    from src import validate
+    try:
+        if save and not tag:
+            issues = issues + validate.coverage(city)
+        if save:
+            validate.persist(city, issues, mode=mode)
+        lines = validate.summary_lines(issues)
+    except Exception as ex:   # noqa: BLE001
+        print(f"  validation report skipped: {type(ex).__name__}: {ex}")
+        return
+    dropped = sum(i["action"] == "drop" for i in issues)
+    print(f"Validation: {len(issues)} issues ({dropped} ungrounded titles dropped)"
+          + (f" → {validate.VALIDATION_LOG.name}" if save else "")
+          + "".join(f"\n  ⚑ {ln}" for ln in lines))
 
 
 def _live_eval(city: str, summary: dict, events: list[Event], prev_db: dict[str, int],
@@ -403,6 +440,8 @@ def build_filter(args) -> Filter:
         ov["public_only"] = False
     if args.include_online:
         ov["include_online"] = True
+    if getattr(args, "hide_unconfirmed", False):
+        ov["hide_unconfirmed"] = True
     _cname = ov.get("city") or base.get("city")
     try:
         _lang = _config.get_city(_cname).lang
@@ -429,7 +468,7 @@ def cmd_query(argv):
     p.add_argument("--time", help="any | morning,afternoon,evening | daytime")
     p.add_argument("--strict-time", action="store_true", help="drop events without a time when --time set")
     p.add_argument("--days", choices=["any", "weekday", "weekend"])
-    p.add_argument("--category", help="comma list: concert,theatre,exhibition,talk,workshop,tour,film,comedy,festival,other")
+    p.add_argument("--category", help="comma list: concert,theatre,exhibition,talk,workshop,tour,film,comedy,festival,activity,other")
     p.add_argument("--venue", help="comma list of venue names")
     p.add_argument("--venue-tag", help="comma list of venue tags (sites/<city>.yaml) (museums, theatres, family...)")
     p.add_argument("--min-age-max", type=int)
@@ -437,6 +476,7 @@ def cmd_query(argv):
     p.add_argument("--keep-religious", action="store_true")
     p.add_argument("--include-private", action="store_true", help="keep school/members/trade/private-hire events")
     p.add_argument("--include-online", action="store_true", help="keep webinar/livestream-only events")
+    p.add_argument("--hide-unconfirmed", action="store_true", help="drop media leads not confirmed by a venue/organiser row")
     p.add_argument("--rank", action=argparse.BooleanOptionalAction, default=None)
     p.add_argument("--llm-rank", action=argparse.BooleanOptionalAction, default=True,
                    help="LLM rerank of top candidates (default on, implies --rank); --no-llm-rank = heuristic only")
@@ -475,6 +515,46 @@ def cmd_crawl(argv):
     asyncio.run(crawl(city, force_download=a.force_download, force_parse=a.force_parse,
                       fetch_only=a.fetch_only, parse_only=a.parse_only, test_site=a.test_site,
                       tag=crawl_tag(city, a.tag)))
+
+
+def cmd_media(argv):
+    """Media pipeline (scripts/media_leads.py -> cache/media/leads.jsonl) then ingest leads as unconfirmed events."""
+    import subprocess
+    from collections import Counter
+    from src.media import ingest as ing, match as mmatch
+    p = argparse.ArgumentParser(prog="main.py media")
+    p.add_argument("--city", choices=_config.city_names(), default="london")
+    p.add_argument("--days", type=int, default=21)
+    p.add_argument("--limit-articles", type=int, default=120)
+    p.add_argument("--no-fetch", action="store_true", help="skip the feed/LLM run; ingest cache/media/leads.jsonl as is")
+    p.add_argument("--dry", action="store_true", help="no DB writes; print the events that would be stored")
+    a = p.parse_args(argv)
+    if a.city != "london":
+        raise SystemExit("media pipeline is London-only for now")
+    if not a.no_fetch:
+        cmd = [sys.executable, str(Path(__file__).parent / "scripts" / "media_leads.py"), "--days", str(a.days),
+               "--limit-articles", str(a.limit_articles), "--today", date.today().isoformat()]
+        if subprocess.run(cmd).returncode != 0:
+            raise SystemExit("media_leads.py failed")
+    today = city_today(Filter(city=a.city))
+    leads = ing.load_leads()
+    canon = mmatch.load_events(a.city, since=today)
+    known = [v.name for v in _config.load_venues(a.city, include_disabled=True)]
+    skipped, counts = Counter(), Counter()
+    evs = ing.leads_to_events(leads, today, canon, known, skipped, counts)
+    missed = ing.missed_by_venue(leads, canon, today)
+    rp = ing.write_missed_report(missed, today)
+    print(f"leads={len(leads)} ingested: new={counts['new']} matched={counts['matched']} ({len(evs)} event rows); "
+          f"skipped: {dict(skipped) or 0}")
+    print(f"missed-coverage report: {rp} ({sum(len(r['items']) for r in missed.values())} events, {len(missed)} venues)")
+    if a.dry:
+        for e in evs:
+            print(f"  [{'U' if e.unconfirmed else 'C'}] {e.date}{'..' + str(e.end_date) if e.end_date else ''} {e.time or ''} "
+                  f"{e.title[:60]} | {e.venue} | {e.source} | {e.kind}/{e.category}/{e.audience} | {e.url[:70]}")
+        print("[dry] nothing stored.")
+        return
+    n = events_db.replace_media(a.city, evs, today)
+    print(f"stored {n} media rows (replaced previous media rows; venue rows untouched)")
 
 
 def legacy(argv):
@@ -552,6 +632,8 @@ def main() -> None:
         cmd_query(argv[1:])
     elif argv and argv[0] == "crawl":
         cmd_crawl(argv[1:])
+    elif argv and argv[0] == "media":
+        cmd_media(argv[1:])
     elif argv and argv[0] == "eval":
         from src.eval.cli import main as eval_main
         sys.exit(eval_main(argv[1:]))

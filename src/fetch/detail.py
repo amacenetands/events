@@ -11,7 +11,8 @@ from typing import TYPE_CHECKING, Callable, Optional
 
 import httpx
 
-from .headers import HEADERS
+from .http import _plain_denial
+from .headers import HEADERS, MINIMAL_HEADERS
 from .types import is_blocked_page
 
 if TYPE_CHECKING:
@@ -59,12 +60,19 @@ async def fetch_detail(url: str, cfg: "VenueConfig", ctx, sem: asyncio.Semaphore
         await throttle.wait(url, gap)
     if browser:
         return await _rendered(url, cfg, ctx, sem, prefix, put, browser == "browser_stealth")
+    r = None
     async with sem:
-        try:
-            r = await ctx.http.get(url, headers=HEADERS, follow_redirects=True, timeout=TIMEOUT)
-        except httpx.HTTPError:
-            _bump(ctx, f"{prefix}.fetch_error")
-            return None
+        for hdrs in (HEADERS, MINIMAL_HEADERS):     # plain-UA retry on disconnect / 5xx / bare 403 (as fetch_http)
+            try:
+                r = await ctx.http.get(url, headers=hdrs, follow_redirects=True, timeout=TIMEOUT)
+            except httpx.HTTPError:
+                r = None
+                continue
+            if not (r.status_code >= 500 or _plain_denial(r)):
+                break
+    if r is None:
+        _bump(ctx, f"{prefix}.fetch_error")
+        return None
     if r.status_code >= 400:
         _bump(ctx, f"{prefix}.http_{r.status_code}")
         return None

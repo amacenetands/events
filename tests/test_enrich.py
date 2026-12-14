@@ -449,3 +449,20 @@ def test_five_weekday_sessions_are_a_run(cache):
     e = _ev(d=TODAY, end=max(days) + timedelta(days=1))
     (out,), _ = _one(e, _page(_rows([(d, "10 am") for d in sorted(days)])))
     assert (out.kind, out.byday, out.sessions_known) == ("run", [0, 1, 2, 3, 4], True)
+
+
+def test_time_line_above_session_row(cache):
+    # London Museum: "<div class=time>2pm – 4.30pm <span>UK time</span></div><div><p>Sat 12 Dec 2026</p></div>"
+    d = _next(5)
+    e = _ev(d=d, title="Pirate rave")
+    body = (f"<div><div>2pm – 4.30pm <span>UK time</span></div><div><p>{d:%a} {d.day} {d:%b} {d.year}</p></div>"
+            f"<p>from £9.00</p><p>Book now</p></div>")
+    (out,), _ = _one(e, _page(body, title="Pirate rave"))
+    assert out.time == "14:00" and out.price == "From £9"
+
+
+def test_time_line_of_previous_row_not_borrowed(cache):
+    d1, d2 = _next(5), _next(6)
+    e = _ev(d=d2, title="Show")
+    (out,), _ = _one(e, _page(f"<p>{_long(d1)}</p><p>10 am</p><p>{_long(d2)}</p>"))
+    assert out.time is None

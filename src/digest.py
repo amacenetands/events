@@ -33,7 +33,8 @@ _STR = {
            "n_one": "one-off", "n_rec": "recurring", "n_runs": "runs/exhibitions", "n_tbc": "dates TBC",
            "kids": "kids", "family": "family", "adults": "adults",
            "sold": "Sold out (check returns)", "n_sold": "sold out",
-           "health": "Data health", "stale": "Stale (page not refreshed)", "flagged": "Dropped this crawl"},
+           "health": "Data health", "stale": "Stale (page not refreshed)", "flagged": "Dropped this crawl",
+           "unconf": "unconfirmed", "via": "via", "also_in": "also in"},
     "ru": {"today": "Сегодня", "tomorrow": "Завтра", "top": "Лучшее", "also": "Ещё",
            "one_off": "Разовые события", "recurring": "Регулярные", "runs": "Выставки",
            "tbc": "Дата уточняется", "tbc_note": "Не удалось подтвердить даты — проверьте по ссылке.",
@@ -43,7 +44,8 @@ _STR = {
            "kids": "дети", "family": "семья", "adults": "взрослым",
            "sold": "Билетов нет (следите за возвратами)", "n_sold": "билетов нет",
            "health": "Состояние данных", "stale": "Устарели (страница не обновлялась)",
-           "flagged": "Просели в последнем обходе"},
+           "flagged": "Просели в последнем обходе",
+           "unconf": "не подтверждено", "via": "через", "also_in": "также в"},
 }
 
 
@@ -117,6 +119,28 @@ def _link(e: Event) -> str:
     title = _esc(e.title).replace("[", "(").replace("]", ")")
     u = _href(e)
     return f"[{title}]({u})" if u else title
+
+
+def _outlet(source: str) -> str:
+    return (source or "").removesuffix(" (media)")
+
+
+def _prov(e: Event, lang: str = "en") -> str:
+    """Provenance suffix: '⚠ unconfirmed — via Londonist' for media leads, and
+    'also in: [Londonist](url), Parents News' for rows other sources also list."""
+    out = ""
+    if e.unconfirmed:
+        out += f" ⚠ _{_t(lang, 'unconf')} — {_t(lang, 'via')} {_esc(_outlet(e.source))}_"
+    names: dict[str, str] = {}
+    for a in e.also_in or []:
+        n = _outlet(a.get("source") or "")
+        if n and n != _outlet(e.source) and (n not in names or not names[n]):
+            u = (a.get("url") or "").strip()
+            names[n] = _safe_url(u) if u.startswith(("http://", "https://")) else ""
+    if names:
+        parts = [f"[{_esc(n).replace('[', '(').replace(']', ')')}]({u})" if u else _esc(n) for n, u in names.items()]
+        out += f" · {_t(lang, 'also_in')}: {', '.join(parts)}"
+    return out
 
 
 def _desc(e: Event, n: int = 160) -> str:
@@ -198,7 +222,7 @@ def schedule_label(e: Event, today: date, lang: str = "en") -> str:
 def _one_off_line(e: Event, new: bool, lang: str = "en") -> str:
     bits = [_esc(e.venue)] + ([time_label(e, lang)] if e.time else []) + ([_esc(price_label(e.price, lang))] if e.price else [])
     new_tag = f" **{_t(lang, 'new')}**" if new else ""
-    return f"- {_link(e)}{_badge(e, lang)}{new_tag} — {' · '.join(bits)}{_desc(e)}"
+    return f"- {_link(e)}{_badge(e, lang)}{new_tag} — {' · '.join(bits)}{_prov(e, lang)}{_desc(e)}"
 
 
 def _recurring_line(group: list[Event], new: bool, lang: str = "en", today: date | None = None) -> str:
@@ -209,7 +233,7 @@ def _recurring_line(group: list[Event], new: bool, lang: str = "en", today: date
         price = f" · {_esc(price_label(e.price, lang))}" if e.price else ""
         lab = schedule_label(e, today, lang)
         return (f"- {_link(e)}{_badge(e, lang)}{new_tag} — {_esc(e.venue)}{f' · {_esc(lab)}' if lab else ''}"
-                f"{price}{_closing(e, today, lang)}{_desc(e)}")
+                f"{price}{_closing(e, today, lang)}{_prov(e, lang)}{_desc(e)}")
     by_month: list[str] = []
     shown = group[:6]
     for (_y, _m), g in _groupby(shown, key=lambda x: (x.date.year, x.date.month)):
@@ -222,7 +246,7 @@ def _recurring_line(group: list[Event], new: bool, lang: str = "en", today: date
     times = sorted({x.time for x in group if x.time})
     tail = f" · {', '.join(times[:3])}" if times else ""
     new_tag = f" **{_t(lang, 'new')}**" if new else ""
-    return f"- {_link(e)}{_badge(e, lang)}{new_tag} — {_esc(e.venue)} · {'; '.join(by_month)}{more}{tail}"
+    return f"- {_link(e)}{_badge(e, lang)}{new_tag} — {_esc(e.venue)} · {'; '.join(by_month)}{more}{tail}{_prov(e, lang)}"
 
 
 def _closing(e: Event, today: date, lang: str = "en") -> str:
@@ -246,7 +270,7 @@ def _run_line(e: Event, today: date, new: bool, lang: str = "en") -> str:
     soon = _closing(e, today, lang)
     new_tag = f" **{_t(lang, 'new')}**" if new else ""
     price = f" · {_esc(price_label(e.price, lang))}" if e.price else ""
-    return f"- {_link(e)}{_badge(e, lang)}{new_tag} — {_esc(e.venue)}{when}{price}{soon}{_desc(e)}"
+    return f"- {_link(e)}{_badge(e, lang)}{new_tag} — {_esc(e.venue)}{when}{price}{soon}{_prov(e, lang)}{_desc(e)}"
 
 
 def coverage_summary(counts: dict[str, int], all_sites: list[str]) -> str:
@@ -381,7 +405,7 @@ def generate_digest_v2(
         lines.append("")
     if tbc or sold_tbc:
         lines += [f"## {_t(lang, 'tbc')}", "", f"_{_t(lang, 'tbc_note')}_", ""]
-        lines += [f"- {_link(e)}{_badge(e, lang)} — {_esc(e.venue)}" for e in sorted(tbc, key=lambda e: (e.venue.lower(), e.title.lower()))]
+        lines += [f"- {_link(e)}{_badge(e, lang)} — {_esc(e.venue)}{_prov(e, lang)}" for e in sorted(tbc, key=lambda e: (e.venue.lower(), e.title.lower()))]
         lines += _sold_line(sold_tbc, lang)
         lines.append("")
     if not n_all:

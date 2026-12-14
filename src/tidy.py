@@ -3,10 +3,12 @@
 Pure functions; main.run_query calls tidy() after classify(). Never mutates inputs.
 """
 from __future__ import annotations
+import os
 import re
 from collections import defaultdict
 from datetime import date, timedelta
 from urllib.parse import urlparse
+from . import registry
 from .classify import _norm_title
 from .models import Event
 
@@ -96,29 +98,53 @@ def _url_rank(e: Event, listing: set[str]) -> tuple:
     u = (e.url or "").rstrip("/")
     path = urlparse(u).path
     low = f"{e.source}".lower()
-    return (u not in listing and bool(path), (e.venue or "").lower() in (low,) or low in (e.venue or "").lower(),
+    return (not e.unconfirmed, u not in listing and bool(path), (e.venue or "").lower() in (low,) or low in (e.venue or "").lower(),
             len(path))
 
 
 def _is_own(e: Event) -> bool:
-    """The row comes from the venue's own site (source name ~ venue name), not an aggregator."""
+    """The row comes from the venue's own site, not an aggregator: the venue registry when both the
+    source's venue and the row's venue resolve (src/registry.py), else source name ~ venue name."""
+    own = registry.is_own(e.venue, e.url, e.source)
+    if own is not None:
+        return own
     src, ven = norm_title(e.source or ""), norm_title(e.venue or "")
     return bool(src and ven and (src in ven or ven in src))
 
 
 def _same_venue(a: Event, b: Event) -> bool:
+    """Same place: registry venue_id equality when it can tell (London Museum ≠ London Museum
+    Docklands; 'Museum of London Docklands' = 'London Museum Docklands'), else name substring."""
+    same = registry.same_place(a.venue, b.venue, a_url=a.url, a_source=a.source, b_url=b.url, b_source=b.source)
+    if same is not None:
+        return same
     x, y = norm_title(a.venue or ""), norm_title(b.venue or "")
     return bool(x and y and (x in y or y in x))
 
 
 def _merge_into(keep: Event, others: list[Event]) -> Event:
-    """keep + fields it lacks (time, price, description, min_age) from the dropped duplicates."""
-    upd = {}
+    """keep + fields it lacks (time, price, description, min_age) from the dropped duplicates,
+    preferring confirmed rows; the dropped rows' (source, url) go to `also_in` (provenance).
+    A confirmed duplicate confirms the kept row."""
+    upd: dict = {}
+    ranked = sorted(others, key=lambda o: o.unconfirmed)
     for f in ("time", "price", "description", "min_age"):
         if getattr(keep, f) in (None, ""):
-            v = next((getattr(o, f) for o in others if getattr(o, f) not in (None, "")), None)
+            v = next((getattr(o, f) for o in ranked if getattr(o, f) not in (None, "")), None)
             if v is not None:
                 upd[f] = v
+    seen = {(keep.source, keep.url)} | {(a.get("source"), a.get("url")) for a in keep.also_in}
+    extra = []
+    for o in ranked:
+        for a in [{"source": o.source, "url": o.url}, *o.also_in]:
+            k = (a.get("source"), a.get("url"))
+            if k not in seen and a.get("source") != keep.source:
+                seen.add(k)
+                extra.append(a)
+    if extra:
+        upd["also_in"] = [*keep.also_in, *extra]
+    if keep.unconfirmed and any(not o.unconfirmed for o in others):
+        upd["unconfirmed"] = False
     return keep.model_copy(update=upd) if upd else keep
 
 
@@ -139,7 +165,8 @@ def _title_words(t: str) -> frozenset[str]:
     return frozenset(norm_title((t or "").replace("&", " and ")).split())
 
 
-def _merge_same_slot(events: list[Event], drop: set[int], repl: dict[int, Event], listing: set[str]) -> None:
+def _merge_same_slot(events: list[Event], drop: set[int], repl: dict[int, Event], listing: set[str],
+                     pairs: list | None = None) -> None:
     """Same one-off under different titles from two sources ('Noa Wildschut & Elisabeth Brauss'
     from Barbican's box office, 'Dutch Masters: Noa Wildschut and Elisabeth Brauss' from LSO St
     Luke's): same date and start time, and one title's distinctive words (>= 2) all appear in
@@ -163,14 +190,74 @@ def _merge_same_slot(events: list[Event], drop: set[int], repl: dict[int, Event]
                 best, lost = (a, b) if _url_rank(a, listing) >= _url_rank(b, listing) else (b, a)
                 drop.add(id(lost))
                 repl[id(best)] = _merge_into(repl.get(id(best), best), [lost])
+                _note(pairs, best, lost, "same_slot")
+
+
+_SQUASH_MIN = 8   # chars of the shorter title's distinctive core; below that ("Tour", "Play") never merge
+
+
+def _core(t: str) -> str:
+    """Distinctive words in order, spaces removed: 'Pirate Snow Ball' -> 'piratesnowball'."""
+    return "".join(w for w in norm_title((t or "").replace("&", " and ")).split() if w not in _SLOT_FILLER)
+
+
+def _merge_same_venue_day(events: list[Event], drop: set[int], repl: dict[int, Event], listing: set[str],
+                          pairs: list | None = None) -> None:
+    """Same one-off at the same venue and date from two sources whose titles differ in wording or
+    compounding: organiser 'Pirate Snow Ball' vs the museum's 'Big Fish Little Fish pirate snowball
+    family rave'. Matches when the shorter title's squashed distinctive core (>= _SQUASH_MIN chars)
+    is a substring of the other's, and start times agree (or one is missing). Best source wins."""
+    by_day: dict[date, list[Event]] = defaultdict(list)
+    for e in events:
+        if e.kind == "one_off" and not e.date_undetermined and id(e) not in drop and e.venue:
+            by_day[e.date].append(e)
+    for rows in by_day.values():
+        if len({e.source for e in rows}) < 2:
+            continue
+        core = {id(e): _core(e.title) for e in rows}
+        for i, a in enumerate(rows):
+            for b in rows[i + 1:]:
+                if a.source == b.source or id(a) in drop or id(b) in drop or not _same_venue(a, b):
+                    continue
+                if a.time and b.time and a.time != b.time:
+                    continue
+                ca, cb = core[id(a)], core[id(b)]
+                small, big = (ca, cb) if len(ca) <= len(cb) else (cb, ca)
+                if len(small) < _SQUASH_MIN or small not in big:
+                    continue
+                best, lost = (a, b) if _url_rank(a, listing) >= _url_rank(b, listing) else (b, a)
+                drop.add(id(lost))
+                repl[id(best)] = _merge_into(repl.get(id(best), best), [lost])
+                _note(pairs, best, lost, "venue_day")
+
+
+def cluster_enabled() -> bool:
+    """CLUSTER_DEDUPE=1: dedupe via src/cluster.py (observations → clusters, one matcher)."""
+    return os.environ.get("CLUSTER_DEDUPE", "1") == "1"
 
 
 def dedupe_cross_source(events: list[Event]) -> list[Event]:
-    """Same event listed by several sources -> one row, the venue's own source preferred
+    """Same event listed by several sources -> one row. CLUSTER_DEDUPE=1 switches to the
+    observation/cluster matcher (src/cluster.py); default is the legacy passes below."""
+    if cluster_enabled():
+        from .cluster import dedupe
+        return dedupe(events)
+    return dedupe_legacy(events)
+
+
+def _note(pairs: list | None, keep: Event, lost: Event, rule: str) -> None:
+    if pairs is not None:
+        pairs.append((id(keep), id(lost), rule))
+
+
+def dedupe_legacy(events: list[Event], pairs: list | None = None) -> list[Event]:
+    """Legacy passes (pairs: optional log of (id(kept), id(dropped), rule) for the gold-pair eval).
+    Same event listed by several sources -> one row, the venue's own source preferred
     (richer time/price/url), missing fields merged in from the dropped rows.
     1. one-offs with the same (title, date): same time -> best source wins; an untimed row loses
        to a timed row of another source; then the same slot under differently worded titles
-       (`_merge_same_slot`).
+       (`_merge_same_slot`), then the same venue+day under reworded/compounded titles
+       (`_merge_same_venue_day`).
     2. an aggregator run/series row whose dates are covered by the venue's own rows of the same
        title (or the reverse: its one-off falls inside the venue's own run) is dropped."""
     listing = _listing_urls(events)
@@ -195,6 +282,8 @@ def dedupe_cross_source(events: list[Event]) -> list[Event]:
             lost = [e for e in rows if e.source != best.source]
             drop.update(id(e) for e in lost)
             repl[id(best)] = _merge_into(best, lost)
+            for e in lost:
+                _note(pairs, best, e, "title_date")
             keepers[t] = [e for e in rows if e.source == best.source]
         timed = [e for t, rows in keepers.items() if t for e in rows]
         for e in keepers.get(None, []):
@@ -203,7 +292,9 @@ def dedupe_cross_source(events: list[Event]) -> list[Event]:
                 drop.add(id(e))
                 o = max(others, key=lambda o: _url_rank(o, listing))
                 repl[id(o)] = _merge_into(repl.get(id(o), o), [e])
-    _merge_same_slot(events, drop, repl, listing)
+                _note(pairs, o, e, "untimed")
+    _merge_same_slot(events, drop, repl, listing, pairs)
+    _merge_same_venue_day(events, drop, repl, listing, pairs)
     live = [e for e in events if id(e) not in drop]
     own: dict[str, list[Event]] = defaultdict(list)
     for e in live:
@@ -219,17 +310,42 @@ def dedupe_cross_source(events: list[Event]) -> list[Event]:
             if a0 <= b1 and b0 <= a1 and (e.kind != "one_off" or s.kind != "one_off"):
                 drop.add(id(e))
                 repl[id(s)] = _merge_into(repl.get(id(s), s), [e])
+                _note(pairs, s, e, "own_run")
+                break
+    # media/newsletter leads covering a confirmed row of any kind (run or one-off) at the same venue
+    # on overlapping dates -> attach as provenance (also_in); the confirmed row is kept untouched
+    conf: dict[str, list[Event]] = defaultdict(list)
+    for e in live:
+        if not e.unconfirmed and id(e) not in drop and not e.date_undetermined:
+            conf[norm_title(e.title)].append(e)
+    for e in live:
+        if not e.unconfirmed or id(e) in drop or e.date_undetermined:
+            continue
+        for s in conf.get(norm_title(e.title), ()):
+            if s.source == e.source or not _same_venue(e, s):
+                continue
+            (a0, a1), (b0, b1) = _span(e), _span(s)
+            if a0 <= b1 and b0 <= a1:
+                drop.add(id(e))
+                repl[id(s)] = _merge_into(repl.get(id(s), s), [e])
+                _note(pairs, s, e, "media")
                 break
     return [repl.get(id(e), e) for e in events if id(e) not in drop]
 
 
 def tidy(events: list[Event], today: date, site_names: set[str] | None = None) -> list[Event]:
     """site_names: lower-case configured source names; rows from other sources are dropped."""
+    return dedupe_cross_source(prepare(events, today, site_names))
+
+
+def prepare(events: list[Event], today: date, site_names: set[str] | None = None) -> list[Event]:
+    """tidy() before cross-source dedupe: noise/cancelled/stale rows off, series collapsed
+    (the observations the dedupe/cluster step sees)."""
     horizon = today + timedelta(days=426)      # ~14 months
     out: list[Event] = []
     for e in events:
-        if site_names is not None and (e.source or "").lower() not in site_names:
-            continue
+        if site_names is not None and (e.source or "").lower() not in site_names and not e.unconfirmed:
+            continue        # media leads (unconfirmed) come from feeds, not configured venues
         if is_noise(e) or is_cancelled(e):
             continue
         if e.kind in ("one_off",) and e.date < today:
@@ -255,5 +371,4 @@ def tidy(events: list[Event], today: date, site_names: set[str] | None = None) -
                 continue
             seen.add(k)
         res.append(e)
-    res = collapse_series(res)
-    return dedupe_cross_source(res)
+    return collapse_series(res)

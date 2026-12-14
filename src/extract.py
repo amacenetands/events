@@ -644,3 +644,224 @@ async def extract_raw_batch_async(
         for name, d in tagged:
             out.setdefault(name, []).append(d)
     return out
+
+
+# ── per-segment extraction (pipeline v4 §2.3; segments from sources/segment.py) ──────────────
+# One venue's cards go to the model as tagged blocks "[S1] …"; every event must cite its block
+# and may only use that block's facts. Unknown citations are dropped, titles not grounded in
+# the cited block are dropped, a date whose day/month tokens are absent from the block is
+# dropped (bleed from a neighbour). Results are cached per segment (store.segment_cache_*),
+# so an unchanged card is never re-sent.
+
+SEG_BATCH_CHARS = int(os.environ.get("SEG_BATCH_CHARS", "6000"))     # block text per call
+SEG_BATCH_MAX = int(os.environ.get("SEG_BATCH_MAX", "15"))           # blocks per call
+SEG_TITLE_MIN = 0.5      # share of significant title tokens that must occur in the cited block
+
+_SEG_INTRO = ("Each block below is ONE card from the events listing of a single venue web page, tagged [S1], [S2], ...\n"
+              "Find the events in the blocks. Return ONLY a JSON object {{\"events\": [ {{event}}, ... ]}}, no prose.")
+_SEG_FIELD = '  seg             string   the tag of the ONE block the event comes from, e.g. "S3"'
+_SEG_RULES = """Block rules (they override the rules above where they differ):
+- Every event cites its block in "seg" and uses ONLY facts written inside that block: never take a title, date, time, price or link from another block.
+- title: the event's name as shown on its card (usually the first heading-like part), not a sentence from the blurb.
+- A block normally holds one event. When it lists dated session lines ("• …"), emit one event per session line, each with that line's date_text / time_text / price_text.
+- "(listed under: …)" is the date heading the card sits under: use it as date_text when the card states no date of its own.
+- url: copy the block's "-> /path" link; null if the block has none.
+- A block that is not an event (venue hire, membership, shop, newsletter, navigation) yields no event."""
+
+_SEG_PROMPT = """\
+Today is {weekday} {today} (reference only: never use it to rewrite or complete dates).
+{intro}
+
+Each event (JSON keys):
+{schema}
+
+{rules}
+
+{seg_rules}
+
+{header}
+
+{blocks}"""
+
+_SEG_PROMPT_VERSION = hashlib.sha256("\x00".join((
+    _PROMPT_VERSION, _SEG_INTRO, _SEG_FIELD, _SEG_RULES, _SEG_PROMPT)).encode()).hexdigest()[:8]
+
+
+def _seg_header(site: dict) -> str:
+    return "\n".join(_site_block({**site, "text": "", "part": None})).strip()
+
+
+def seg_cache_key(seg, site: dict) -> str:
+    """Cache key of one segment: its text + link, the venue header (hint, category, venue flag,
+    lang, cache_version) and the logic/prompt versions. `today` is not part of it."""
+    parts = [EXTRACT_VERSION, _SEG_PROMPT_VERSION, _seg_header(site), seg.text, seg.link or ""]
+    if site.get("cache_version") is not None:
+        parts.append(f"cv={site['cache_version']}")
+    return hashlib.sha256("\x00".join(parts).encode()).hexdigest()[:16]
+
+
+def _block(tag: str, seg) -> str:
+    return f"[{tag}]\n{seg.text}" + (f"\n-> {seg.link}" if seg.link else "")
+
+
+def _make_seg_prompt(site: dict, tagged: list[tuple[str, object]], today: date) -> str:
+    schema = _SEG_FIELD + "\n" + _EVENT_SCHEMA + ("\n" + _VENUE_FIELD if site.get("must_determine_venue") else "")
+    return _SEG_PROMPT.format(weekday=today.strftime("%A"), today=today.isoformat(), intro=_SEG_INTRO,
+                              schema=schema, rules=_RULES, seg_rules=_SEG_RULES, header=_seg_header(site),
+                              blocks="\n\n".join(_block(t, s) for t, s in tagged))
+
+
+_SEG_TAG = re.compile(r"(\d+)")
+
+
+def _seg_events(parsed) -> list:
+    """The event list of a segment reply: {"events": [...]}, a bare list, or {site: [...]}."""
+    if isinstance(parsed, list):
+        return parsed
+    if not isinstance(parsed, dict):
+        return []
+    if isinstance(parsed.get("events"), list):
+        return parsed["events"]
+    lists = [v for v in parsed.values() if isinstance(v, list)]
+    return lists[0] if len(lists) == 1 else [x for v in lists for x in v]
+
+
+def _grounded(d: dict, seg_text: str) -> str | None:
+    """None when the event is consistent with its block; else why it is not
+    ('title' not on the card, 'date' tokens from elsewhere)."""
+    from .validate import _date_atoms, _toks, title_grounding
+    toks = set(_toks(seg_text))
+    g = title_grounding(str(d.get("title") or d.get("name") or ""), toks)
+    if g is not None and g < SEG_TITLE_MIN:
+        return "title"
+    raw = d.get("date_text") or d.get("date")
+    if isinstance(raw, str):
+        have = set(_date_atoms(seg_text))
+        if any(a not in have for a in _date_atoms(raw)):
+            return "date"
+    return None
+
+
+def split_reply(parsed, tagged: list[tuple[str, object]], stats: dict | None = None) -> dict[str, list[dict]]:
+    """{segment id: event dicts} from one reply. Each event must cite a block of this batch
+    ("S3", "[S3]", 3); unknown / missing citations and events not grounded in the cited block
+    are dropped (stats llm.seg_unknown / llm.seg_ungrounded_title / llm.seg_foreign_date)."""
+    by_tag = {t: s for t, s in tagged}
+    out: dict[str, list[dict]] = {s.id: [] for _, s in tagged}
+
+    def bump(k):
+        if stats is not None:
+            stats[k] = stats.get(k, 0) + 1
+
+    for d in _seg_events(parsed):
+        if not isinstance(d, dict):
+            continue
+        d = dict(d)
+        cite = None
+        for k in ("seg", "segment", "block", "id", "tag"):
+            if k in d:
+                cite = d.pop(k)
+                break
+        m = _SEG_TAG.search(str(cite)) if cite is not None else None
+        seg = by_tag.get(f"S{int(m.group(1))}") if m else None
+        if seg is None:
+            bump("llm.seg_unknown")
+            continue
+        why = _grounded(d, seg.text)
+        if why:
+            bump(f"llm.seg_{'ungrounded_title' if why == 'title' else 'foreign_date'}")
+            continue
+        out[seg.id].append(d)
+    return out
+
+
+def seg_batches(segs: list, budget: int | None = None, cap: int | None = None) -> list[list]:
+    budget, cap = budget or SEG_BATCH_CHARS, cap or SEG_BATCH_MAX
+    out: list[list] = []
+    cur: list = []
+    n = 0
+    for s in segs:
+        size = len(s.text) + len(s.link or "") + 10
+        if cur and (n + size > budget or len(cur) >= cap):
+            out.append(cur)
+            cur, n = [], 0
+        cur.append(s)
+        n += size
+    if cur:
+        out.append(cur)
+    return out
+
+
+async def extract_segments_async(site: dict, segs: list, *, force_parse: bool = False, today: date | None = None,
+                                 sem: asyncio.Semaphore | None = None, errors: list[str] | None = None,
+                                 stats: dict | None = None) -> dict[str, list[dict]]:
+    """{segment id: raw event dicts} for one venue's segments (objects with id/text/link).
+    Cached segments are served from store.segment_cache_get (force_parse bypasses the read);
+    the rest go out in SEG_BATCH_* batches. A failed batch (after the haiku fallback when the
+    primary is not haiku) adds "segments i/n failed" to `errors`; its segments are not cached."""
+    from . import store
+    today = today or date.today()
+    model = current_model_label()
+    name = site["name"]
+    st = stats if stats is not None else {}
+    errs = errors if errors is not None else []
+    keys = {s.id: seg_cache_key(s, site) for s in segs}
+    out: dict[str, list[dict]] = {}
+    hits = {} if force_parse else store.segment_cache_get(name, list(keys.values()), prefer=model)
+    todo = []
+    for s in segs:
+        h = hits.get(keys[s.id])
+        if h is not None:
+            out[s.id] = [d for d in h[0] if isinstance(d, dict)]
+        else:
+            todo.append(s)
+    if hits:
+        st["llm.seg_cache_hits"] = st.get("llm.seg_cache_hits", 0) + len(segs) - len(todo)
+        store.segment_cache_touch(name, [keys[s.id] for s in segs if s not in todo])
+    if not todo:
+        print(f"  [llm] {name}: {sum(map(len, out.values()))} records from {len(segs)} segments [segment cache]", flush=True)
+        return out
+    sem = sem or asyncio.Semaphore(_CONCURRENCY)
+    batches = seg_batches(todo)
+    t0 = timing.now()
+
+    async def one(i: int, batch: list, depth: int = 0) -> None:
+        tagged = [(f"S{j}", s) for j, s in enumerate(batch, 1)]
+        prompt = _make_seg_prompt(site, tagged, today)
+        tries = [(None, model)] + ([("claude", "haiku")] if model != "haiku" else [])
+        for backend, label in tries:
+            try:
+                async with sem:
+                    raw = await asyncio.wait_for(run_llm(prompt, backend=backend, timeout=420, retries=2), timeout=450)
+                parsed = _parse_object_strict(raw)
+            except Exception as e:      # noqa: BLE001 — fall back / report, never sink the venue
+                print(f"  [llm] {name}: segments {i}/{len(batches)} failed under {label} ({str(e)[:60]})", flush=True)
+                if isinstance(e, ValueError) and len(batch) > 1 and depth < 2:
+                    # garbled / truncated JSON (unescaped quotes, output cap): halve the batch and retry
+                    st["llm.seg_split"] = st.get("llm.seg_split", 0) + 1
+                    mid = len(batch) // 2
+                    await one(i, batch[:mid], depth + 1)
+                    await one(i, batch[mid:], depth + 1)
+                    return
+                continue
+            got = split_reply(parsed, tagged, st)
+            if label == "qwen" and not any(got.values()) and len(batch) >= 2 and len(tries) > 1:
+                continue        # weak-model empty over several cards: provisional, upgrade
+            st["llm.seg_calls"] = st.get("llm.seg_calls", 0) + 1
+            out.update(got)
+            store.segment_cache_put(name, {keys[s.id]: got[s.id] for s in batch}, label)
+            return
+        errs.append(f"segments {i}/{len(batches)} failed")
+
+    await asyncio.gather(*(one(i, b) for i, b in enumerate(batches, 1)))
+    dt = timing.now() - t0
+    n = sum(map(len, out.values()))
+    print(f"  [llm] {name}: {n} records from {len(segs)} segments [{model}] ({dt:.0f}s, {len(batches)} calls, "
+          f"{len(segs) - len(todo)} cached)", flush=True)
+    timing.log_runtime(venue=name, model=model, events=n, secs=round(dt, 1), segments=len(segs),
+                       seg_calls=len(batches))
+    try:
+        store.segment_cache_prune(name)
+    except Exception:       # noqa: BLE001 — housekeeping only
+        pass
+    return out

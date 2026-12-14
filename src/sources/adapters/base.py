@@ -25,6 +25,11 @@ class Rec:
     desc: str = ""
     raw: str = ""
     price: str = ""     # price text as found
+    venue: str = ""     # sub-venue when the feed names one (RMG: Cutty Sark / Queen's House)
+    category: str = ""  # source's own type word ("exhibition", "talk")
+    audience: str = ""  # audience as stated ("family", "adults")
+    card: str = ""      # the card's own text (sources/segment.py rendering): an undated record's
+                        # card goes to the per-segment LLM (adapter_source partial fallthrough)
 
     def line(self) -> str:
         if self.raw:

@@ -11,7 +11,7 @@ from ..normalize import DateSpec, find_price, occurrences, parse_date_specs, par
 from ..normalize.urls import _absolute
 from .base import SourceCtx
 
-__all__ = ["build_events", "build_event", "GENERIC_TITLE_RE", "MAX_INSTANCES", "min_age_of"]
+__all__ = ["build_events", "build_event", "GENERIC_TITLE_RE", "MAX_INSTANCES", "min_age_of", "origin_of"]
 
 MAX_INSTANCES = 60      # dated instances expanded per RawEvent
 RAW_DATE_MAX = 120
@@ -70,26 +70,46 @@ def min_age_of(text: str) -> int | None:
     return None
 
 
-def _audience(raw: RawEvent, hint_audience: str, min_age: int | None) -> str:
-    """Stated audience > age guidance > venue hint (classify() refines from title/desc)."""
-    for aud, rx in _AUDIENCE:
-        if raw.audience_text and rx.search(raw.audience_text):
-            return aud
+_STRUCTURED_KINDS = frozenset({"jsonld", "microdata", "next_data", "time_tags", "spektrix", "ics", "api",
+                               "adapter:json"})
+Prov = tuple[Any, "str | None"]          # (value, origin) — origin None: default value, nothing known
+
+
+def origin_of(source_kind: str | None) -> str:
+    """Provenance origin of a RawEvent's own fields: llm | structured (JSON-LD, Spektrix, JSON APIs)
+    | stated (DOM cards, detail-page labels, hooks)."""
+    k = (source_kind or "").strip()
+    if k == "llm":
+        return "llm"
+    return "structured" if k in _STRUCTURED_KINDS else "stated"
+
+
+def _audience(raw: RawEvent, kids_label: bool, min_age: int | None, cfg: VenueConfig, origin: str) -> Prov:
+    """Stated audience > age guidance > a bare "kids" type label > venue hint (venue_default);
+    classify() resolves it against title/description evidence."""
+    said = [aud for aud, rx in _AUDIENCE if raw.audience_text and rx.search(raw.audience_text)]
+    if said:      # "Adults, Children 12 and under, Families": a mixed list is everyone
+        return ("all" if "adult" in said and len(said) > 1 else said[0]), origin
     if min_age is not None:
-        return "kids" if min_age <= 11 else "family" if min_age < 18 else "adult"
-    return hint_audience
-
-
-def _category(raw: RawEvent, cfg: VenueConfig) -> tuple[str, str]:
-    """(category, audience hint): source type word, else the venue's category_hint."""
-    if raw.category_text and _AUDIENCE[0][1].fullmatch(raw.category_text.strip()):
-        return norm_category(cfg.category_hint), "kids"      # "kids" hint -> "other"
-    cat = norm_category(raw.category_text) if raw.category_text else "other"
-    if cat != "other":
-        return cat, "kids" if cfg.category_hint == "kids" else "all"
+        return ("kids" if min_age <= 11 else "family" if min_age < 18 else "adult"), origin
+    if kids_label:
+        return "kids", origin
     if cfg.category_hint == "kids":
-        return "other", "kids"
-    return norm_category(cfg.category_hint), "all"
+        return "kids", "venue_default"
+    return "all", None
+
+
+def _category(raw: RawEvent, cfg: VenueConfig, origin: str) -> tuple[Prov, bool]:
+    """((category, origin), kids_label): the source's type word, else the venue's category_hint
+    (venue_default). A model label that only echoes the hint it was given is a venue default too."""
+    hint = norm_category(cfg.category_hint)          # "kids" -> "other"
+    text = (raw.category_text or "").strip()
+    if text and _AUDIENCE[0][1].fullmatch(text):     # "kids": an audience label, not a category
+        return ((hint, "venue_default") if hint != "other" else ("other", None)), True
+    cat = norm_category(text) if text else "other"
+    if cat != "other":
+        return (cat, "venue_default" if origin == "llm" and cat == hint else origin), False
+    return ((hint, "venue_default") if hint != "other" else ("other", None)), False
 
 
 # ── dates ────────────────────────────────────────────────────────────────────
@@ -154,9 +174,15 @@ def _date_fields(spec: DateSpec, cfg: VenueConfig, today: date) -> list[dict[str
 
 def _specs(raw: RawEvent, cfg: VenueConfig, ctx: SourceCtx) -> list[DateSpec]:
     order = "mdy" if cfg.fix.date_order == "mdy" else "dmy"   # ymd: ISO is order-free
-    return parse_date_specs(raw.date_text or "", ctx.today, end_text=raw.end_text or "",
-                            recurrence_text=raw.recurrence_text or "", order=order,
-                            lang=ctx.city.lang, tz=ctx.city.tz)
+    specs = parse_date_specs(raw.date_text or "", ctx.today, end_text=raw.end_text or "",
+                             recurrence_text=raw.recurrence_text or "", order=order,
+                             lang=ctx.city.lang, tz=ctx.city.tz)
+    if not specs and (raw.date_text or raw.recurrence_text):   # unparsed: recorded; LLM iff DATE_LLM_FALLBACK=1
+        from ..normalize.date_llm import fallback_specs
+        specs = fallback_specs(raw.date_text or "", ctx.today, end_text=raw.end_text or "",
+                               recurrence_text=raw.recurrence_text or "", tz=ctx.city.tz,
+                               lang=ctx.city.lang, venue=cfg.name, city=ctx.city.name)
+    return specs
 
 
 # ── build ────────────────────────────────────────────────────────────────────
@@ -179,12 +205,16 @@ def _build(raw: RawEvent, cfg: VenueConfig, ctx: SourceCtx) -> list[Event]:
         _bump(ctx, "build.dropped_title")
         return []
     specs = _specs(raw, cfg, ctx)
-    category, hint_aud = _category(raw, cfg)
+    origin = origin_of(raw.source_kind)
+    (category, cat_o), kids_label = _category(raw, cfg, origin)
     min_age = min_age_of(raw.age_text) if raw.age_text else None
+    audience, aud_o = _audience(raw, kids_label, min_age, cfg, origin)
+    prov = {k: o for k, o in (("category", cat_o), ("audience", aud_o),
+                              ("min_age", origin if min_age is not None else None)) if o}
     common = dict(
         title=title, venue=(raw.venue or "").strip() or cfg.name, source=cfg.name,
         url=_url(raw, cfg.resolved_url(ctx.today.year)), description=raw.desc or None,
-        price=_price(raw), category=category, audience=_audience(raw, hint_aud, min_age), min_age=min_age,
+        price=_price(raw), category=category, audience=audience, min_age=min_age,
         raw_date=(raw.date_text or "")[:RAW_DATE_MAX] or None, sold_out=bool(raw.sold_out),
     )
     groups = ([(s, f) for s in specs for f in _date_fields(s, cfg, ctx.today)] if specs
@@ -194,7 +224,8 @@ def _build(raw: RawEvent, cfg: VenueConfig, ctx: SourceCtx) -> list[Event]:
         return []
     out: list[Event] = []
     for spec, fields in groups:
-        e = Event(**common, time=_time(raw, spec), **fields)
+        t = _time(raw, spec)
+        e = Event(**common, time=t, prov={**prov, "time": origin} if t else dict(prov), **fields)
         if _live(e, ctx.today):
             out.append(e)
         else:

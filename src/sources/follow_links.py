@@ -27,9 +27,17 @@ _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}")
 
 
 def event_links(html: str, base_url: str, pattern: str) -> list[str]:
-    """De-duplicated absolute detail URLs matching `pattern`, in page order."""
+    """De-duplicated absolute detail URLs matching `pattern`, in page order. A sitemap.xml body
+    (`<urlset>`) yields its `<loc>` URLs instead, most recently modified first (legacy
+    `url: …/sitemap.xml` entries; new ones use `discover.sitemap`, src/discover.py)."""
     rx = re.compile(pattern)
     seen: dict[str, None] = {}
+    if "<urlset" in (html or "")[:3000]:
+        from ..discover import parse_sitemap
+        locs = [(loc, lm) for loc, lm in parse_sitemap(html)[1] if rx.search(loc)]
+        for loc, _ in sorted(locs, key=lambda x: x[1], reverse=True):
+            seen.setdefault(urldefrag(urljoin(base_url, loc))[0], None)
+        return list(seen)
     for href in _HREF.findall(html or ""):
         if rx.search(href):
             seen.setdefault(urldefrag(urljoin(base_url, href))[0], None)
@@ -175,18 +183,22 @@ class FollowLinksSource:
     kind = "follow_links"
 
     async def records(self, cfg: VenueConfig, fr: FetchResult | None, ctx: SourceCtx) -> list[RawEvent]:
-        if fr is None or not fr.body:
+        """Listing links matching the pattern, then the discovered frontier (`ctx.frontier`,
+        discover.sitemap `use: links`), de-duplicated, at most `follow.max`."""
+        frontier = list(getattr(ctx, "frontier", None) or [])
+        if (fr is None or not fr.body) and not frontier:
             return []
         pattern = (cfg.follow.link_pattern if cfg.follow else None) or DEFAULT_PATTERN
         cap = cfg.follow.max if cfg.follow else LEGACY_MAX_LINKS
-        links = event_links(fr.body, base_url(cfg, fr, ctx), pattern)[:cap]
+        own = event_links(fr.body, base_url(cfg, fr, ctx), pattern) if fr is not None and fr.body else []
+        links = list(dict.fromkeys(own + [urldefrag(u)[0] for u in frontier]))[:cap]
         if not links:
             _bump(ctx, "follow_links.no_links")
             return []
         sem = asyncio.Semaphore(MAX_CONCURRENT)
         missing: list[str] = []
 
-        async def one(url: str) -> RawEvent | None:
+        async def one(url: str) -> RawEvent | list[RawEvent] | None:
             try:
                 got = await _detail_html(url, cfg, ctx, sem)
                 if got is None:
@@ -200,7 +212,9 @@ class FollowLinksSource:
                 _bump(ctx, "follow_links.failed")
                 return None
 
-        out = [r for r in await asyncio.gather(*(one(u) for u in links)) if r is not None]
+        out = []
+        for r in await asyncio.gather(*(one(u) for u in links)):      # a parser may return several sessions
+            out.extend(r if isinstance(r, list) else [r] if r is not None else [])
         ctx.stats["follow_links.pages"] = ctx.stats.get("follow_links.pages", 0) + len(links)
         ctx.stats["follow_links.records"] = ctx.stats.get("follow_links.records", 0) + len(out)
         if missing and not ctx.offline:

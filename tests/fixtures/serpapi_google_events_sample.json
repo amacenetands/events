@@ -1,0 +1,29 @@
+{
+  "search_metadata": {"status": "Success"},
+  "search_parameters": {"engine": "google_events", "q": "kids events in London"},
+  "events_results": [
+    {"title": "The Mousetrap", "date": {"start_date": "Dec 13", "when": "Sun, Dec 13, 3 PM"},
+     "address": ["St Martin's Theatre, West St", "London"],
+     "link": "https://www.google.com/search?q=mousetrap",
+     "venue": {"name": "St Martin's Theatre", "link": "https://www.google.com/maps/place/x"},
+     "ticket_info": [{"source": "themousetrap.com", "link": "https://themousetrap.com/", "link_type": "tickets"}],
+     "description": "Agatha Christie whodunnit."},
+    {"title": "Family Christmas Workshop: Wreath Making", "date": {"start_date": "Dec 19", "when": "Sat, Dec 19, 10 – 11:30 AM"},
+     "address": ["Hackney City Farm, 1a Goldsmiths Row", "London"],
+     "venue": {"name": "Hackney City Farm"},
+     "ticket_info": [{"source": "hackneycityfarm.co.uk", "link": "https://hackneycityfarm.co.uk/wreath", "link_type": "tickets"}],
+     "description": "Make a festive wreath."},
+    {"title": "Baby Rave Christmas Special", "date": {"start_date": "Dec 20", "when": "Sun, Dec 20, 11 AM"},
+     "address": ["Village Underground, 54 Holywell Ln", "London"],
+     "venue": {"name": "Village Underground"},
+     "ticket_info": [{"source": "Fatsoma", "link": "https://www.fatsoma.com/e/babyrave"}]},
+    {"title": "Little Dino Science Show", "date": {"start_date": "Dec 19", "when": "Sat, Dec 19, 2 PM"},
+     "address": ["Hackney City Farm, 1a Goldsmiths Row", "London"],
+     "venue": {"name": "Hackney City Farm"},
+     "ticket_info": [{"source": "hackneycityfarm.co.uk", "link": "https://hackneycityfarm.co.uk/dino"}]},
+    {"title": "Painting the French Riviera", "date": {"start_date": "Dec 15", "when": "Tue, Dec 15, 10 AM – 6 PM"},
+     "address": ["Royal Academy, Burlington House", "London"],
+     "venue": {"name": "Royal Academy"},
+     "ticket_info": [{"source": "royalacademy.org.uk", "link": "https://www.royalacademy.org.uk/events"}]}
+  ]
+}

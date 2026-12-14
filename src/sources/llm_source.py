@@ -2,12 +2,21 @@
 
 The model only finds events and copies title/date/time/price/link/etc. verbatim
 (src/extract.py holds the prompt + batching/caching engine); sources/build.py does
-every date/time/price conversion. Requests from concurrently parsed venues are
-coalesced into multi-site batches (extract.BATCH_SIZE) under one shared semaphore.
+every date/time/price conversion.
+
+Two paths (pipeline v4 §2.3):
+- per-segment: when sources/segment.py finds a card grid (>= 3 cards covering most of the
+  page's date tokens), each card is a tagged block; every event cites its block and only uses
+  that block's facts; results are cached per card. Mode: env LLM_SEGMENT = auto (default) |
+  off | on, per venue `adapter: {kind: auto, segment: false|true}`.
+- whole page (fallback): the reduced page text; requests from concurrently parsed venues are
+  coalesced into multi-site batches (extract.BATCH_SIZE) under one shared semaphore.
+The text the model saw is kept per venue (`seen_text`, ctx.page_text) for validate.py grounding.
 """
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 import weakref
 from datetime import date
@@ -21,8 +30,13 @@ from ..normalize import price_amounts
 from ..normalize.urls import match_title_url
 from .base import SourceCtx, base_url, register_source
 from .reduce import reduce_site
+from .segment import Segmentation, segment_page
 
-__all__ = ["LlmSource", "site_data", "fill_urls", "verify_prices"]
+__all__ = ["LlmSource", "site_data", "fill_urls", "verify_prices", "segment_mode", "segments_for",
+           "seen_text", "PAGE_TEXTS", "llm_segments"]
+
+SEGMENT_MODE = os.environ.get("LLM_SEGMENT", "auto").lower()      # auto | off | on
+PAGE_TEXTS: dict[str, tuple[date, str]] = {}    # venue -> (crawl day, text the LLM saw) in this process
 
 IDLE_FLUSH = 0.3          # s without a new request before a partial batch is sent
 _HTML_TAG = re.compile(r"<\s*(?:!doctype|html|head|body|div|span|a|p|ul|ol|li|script|article|section|main"
@@ -191,17 +205,133 @@ def _batcher() -> _Batcher:
     return b
 
 
+def segment_mode(cfg: VenueConfig) -> str:
+    """off | auto | on for this venue: `segment: false|true` (legacy `adapter: {segment: …}`) beats
+    env LLM_SEGMENT."""
+    v = cfg.segment if cfg.segment is not None else (cfg.adapter or {}).get("segment")
+    if v is False:
+        return "off"
+    if v is True:
+        return "on"
+    return SEGMENT_MODE if SEGMENT_MODE in ("auto", "off", "on") else "auto"
+
+
+def segments_for(cfg: VenueConfig, fr: FetchResult, ctx: SourceCtx) -> Segmentation | None:
+    """The page's segmentation when the per-segment path applies (mode on: >= 1 segment;
+    auto: Segmentation.usable), else None (whole-page path)."""
+    mode = segment_mode(cfg)
+    if mode == "off" or not _HTML_TAG.search(fr.body or ""):
+        return None
+    site = cfg.to_legacy_dict()
+    try:
+        seg = segment_page(fr.body, site, today=ctx.today)
+    except Exception as e:      # noqa: BLE001 — an odd DOM falls back to the whole page
+        _bump(ctx, "llm.segment_raised")
+        print(f"  [segment] {cfg.name}: {type(e).__name__}: {str(e)[:60]}", flush=True)
+        return None
+    if mode == "on" and seg.segments:
+        return seg
+    return seg if seg.usable else None
+
+
+def _seg_text(segs) -> str:
+    return "\n".join(s.text + (f" -> {s.link}" if s.link else "") for s in segs)
+
+
+def _remember(cfg: VenueConfig, ctx: SourceCtx, text: str) -> None:
+    PAGE_TEXTS[cfg.name] = (ctx.today, text)
+    ctx.page_text[cfg.name] = text
+
+
+def seen_text(cfg: VenueConfig, fr: FetchResult, ctx: SourceCtx) -> str | None:
+    """The text the LLM sees for this venue's page: this process's record when the crawl day
+    matches, else recomputed offline (card texts on the per-segment path, else the reduced page)."""
+    hit = PAGE_TEXTS.get(cfg.name)
+    if hit is not None and hit[0] == ctx.today:
+        return hit[1]
+    if not fr.body:
+        return None
+    seg = segments_for(cfg, fr, ctx)
+    if seg is not None:
+        return _seg_text(seg.segments)
+    site = site_data(cfg, fr, ctx)
+    return site["text"] if site else None
+
+
+def _anchor_for(title: str | None, anchors: list) -> str | None:
+    """The inner link whose text is (part of) the event title."""
+    t = re.sub(r"\W+", " ", (title or "").casefold()).strip()
+    if len(t) < 3:
+        return None
+    for text, href in anchors:
+        a = re.sub(r"\W+", " ", text.casefold()).strip()
+        if len(a) >= 3 and (a in t or t in a):
+            return href
+    return None
+
+
+def _seg_url(url: str | None, seg, base: str, title: str | None = None) -> str | None:
+    """The event link: the model's when it occurs in its own card, else the card's link. A card
+    with links to several pages (a day block of films) takes the link whose text matches the
+    event's title; with no match it has no link rather than the first film's."""
+    anchors = getattr(seg, "anchors", None)
+    if anchors:
+        h = _anchor_for(title, anchors)
+        if h:
+            return urljoin(base, h)
+        if len(anchors) >= 3:
+            return None
+    u = (url or "").strip()
+    if u and (u in seg.text or u == seg.link or (seg.link and urlsplit(u).path == urlsplit(seg.link).path)):
+        return urljoin(base, u)
+    return urljoin(base, seg.link) if seg.link else None
+
+
+async def llm_segments(cfg: VenueConfig, segs: list, ctx: SourceCtx, base: str,
+                       site: dict | None = None) -> list[RawEvent]:
+    """RawEvents from per-segment extraction of `segs` (also used by adapter_source for the
+    cards its adapter could not date). Errors go to ctx.errors ("llm segments i/n failed")."""
+    site = site or {"name": cfg.name, "url": cfg.resolved_url(ctx.today.year), "category_hint": cfg.category_hint,
+                    "hint": cfg.hint or "", "lang": ctx.city.lang, "must_determine_venue": cfg.must_determine_venue,
+                    "cache_version": cfg.cache_version}
+    errs: list[str] = []
+    by_seg = await ex.extract_segments_async(site, segs, force_parse=ctx.force_parse, today=ctx.today,
+                                             sem=_batcher().sem, errors=errs, stats=ctx.stats)
+    for msg in errs:
+        _bump(ctx, "llm.partial")
+        ctx.errors.append(f"{cfg.name}: llm {msg}")
+    raws: list[RawEvent] = []
+    for s in segs:
+        for r in ex.to_raws(by_seg.get(s.id, []), ctx.stats):
+            raws.append(r.model_copy(update={"url": _seg_url(r.url, s, base, r.title)}))
+    _bump(ctx, "llm.segments", len(segs))
+    return raws
+
+
 class LlmSource:
-    """LLM over the reduced listing page (network: the LLM backend only)."""
+    """LLM over the listing page: per card segment, else the reduced page (network: the LLM backend only)."""
     kind = "llm"
 
     async def records(self, cfg: VenueConfig, fr: FetchResult | None, ctx: SourceCtx) -> list[RawEvent]:
         if fr is None or not fr.body:
             return []
         site = site_data(cfg, fr, ctx)
+        seg = segments_for(cfg, fr, ctx)
+        if seg is not None:
+            n_err = len(ctx.errors)
+            raws = await llm_segments(cfg, seg.segments, ctx, base_url(cfg, fr, ctx), site)
+            if raws or len(ctx.errors) > n_err or site is None:
+                _remember(cfg, ctx, _seg_text(seg.segments))
+                if not cfg.must_determine_venue:
+                    raws = [r.model_copy(update={"venue": None}) if r.venue else r for r in raws]
+                _bump(ctx, "llm.segment_path")
+                _bump(ctx, "llm.records", len(raws))
+                return raws
+            _bump(ctx, "llm.segment_empty")     # wrong grid (a carousel of non-events?): whole page
         if site is None:
             _bump(ctx, "llm.thin")
             return []
+        _remember(cfg, ctx, site["text"])
         hit = ex.cached_records(site, ctx.force_parse)      # cache hits skip the batch queue
         if hit is not None:
             dicts, errs = hit[0], []

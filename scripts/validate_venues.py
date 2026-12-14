@@ -16,6 +16,8 @@ Usage:
   python scripts/validate_venues.py --triage [--city X|all]  # offline: last crawl vs `health:` -> NEW / FIXED? / RECHECK / INVALID / KNOWN
   python scripts/validate_venues.py --triage --probe-disabled  # + plain GET of disabled venues due recheck (no bypass)
   python scripts/validate_venues.py --triage --agent         # YAML worklist (NEW + RECHECK) for an agent
+      (--triage also prints COVERAGE: regression / aggregator_only / unconfigured_venue and
+       VALIDATION: crawl_date_mass / ungrounded_title / plausibility flags; --no-validate skips them)
 
 Browser-mode venues are fetched over plain HTTP too: a 200 there only proves the host is up.
 Exit 1 when any checked venue is dead (or, with --status, never fetched / blocked / 0 events,
@@ -435,9 +437,30 @@ def _health_cols(h) -> tuple[str, str]:
     return f"{h.issue}/{h.verdict}", f"{h.checked}"
 
 
-def run_triage(city: str | None, probe: bool, agent: bool) -> int:
+COVERAGE_RULES = ("regression", "aggregator_only", "unconfigured_venue", "time_fill_drop")
+
+
+def validation_rows(cities: list[str]) -> dict[str, list[dict]]:
+    """{city: rolled-up src/validate issues over the current DB set} (offline; no writes)."""
+    from src import validate
+    out = {}
+    for cn in cities:
+        try:
+            out[cn] = validate.rollup(validate.audit_city(cn))
+        except Exception as e:   # noqa: BLE001 — a validator bug must not hide the triage
+            out[cn] = [{"rule": "validate_failed", "level": "source", "source": "-", "venue": "", "n": 0,
+                        "detail": f"{type(e).__name__}: {e}"[:200], "action": "flag"}]
+    return out
+
+
+def _vname(i: dict) -> str:
+    return (i["venue"] if i["level"] == "venue" else i["source"]) or i["venue"] or "-"
+
+
+def run_triage(city: str | None, probe: bool, agent: bool, validate: bool = True) -> int:
     from src.config import city_names, get_city
     cities = [city] if city else city_names()
+    vrows = validation_rows(cities) if validate else {}
     probes: dict = {}
     if probe:
         todo = {}
@@ -468,6 +491,9 @@ def run_triage(city: str | None, probe: bool, agent: bool) -> int:
                 it["action"] = _hint(r)
             items.append(it)
         items += [{"section": "INVALID", "city": cn, "error": m} for cn, m in invalid]
+        items += [{"section": "COVERAGE" if i["rule"] in COVERAGE_RULES else "VALIDATION", "city": cn,
+                   "rule": i["rule"], "name": _vname(i), "n": i["n"], "detail": i["detail"]}
+                  for cn, rs in vrows.items() for i in rs]
         print(yaml.safe_dump(items, allow_unicode=True, sort_keys=False, width=200), end="")
     else:
         print("section\tcity\tname\tsymptom\tprov_issue\thealth\tchecked\tage/streak\thint")
@@ -485,6 +511,20 @@ def run_triage(city: str | None, probe: bool, agent: bool) -> int:
                 print(f"{sec}\t{r['city']}\t{r['name']}\t{r['symptom']}\t{r['prov']}\t{h}\t{chk}"
                       f"\t{age}/s{r['streak']}\t{_hint(r)}")
         print("## KNOWN: " + (" ".join(f"{cn}={res[cn]['known']}" for cn in cities if res[cn]["known"]) or "-"))
+        try:       # media leads about venues we crawl but have no row for (main.py media -> cache/media/missed.json)
+            mm = json.loads((Path(__file__).resolve().parent.parent / "cache" / "media" / "missed.json").read_text())
+            if mm.get("venues"):
+                print(f"## MEDIA-MISSED ({mm['date']}; see output/media_missed_{mm['date']}.md): " + " ".join(
+                    f"{v.replace(' ', '_')}={r['missed']}/{r['ours']}rows"
+                    for v, r in sorted(mm["venues"].items(), key=lambda kv: -kv[1]["missed"])[:12]))
+        except (OSError, ValueError, KeyError):
+            pass
+        for sec, want in (("COVERAGE", True), ("VALIDATION", False)):
+            rs = [(cn, i) for cn in cities for i in vrows.get(cn, []) if (i["rule"] in COVERAGE_RULES) == want]
+            if rs:
+                print(f"## {sec} ({len(rs)}): rule\tcity\tsource/venue\tn\tdetail")
+                for cn, i in rs:
+                    print(f"{sec}\t{i['rule']}\t{cn}\t{_vname(i)}\tn={i['n']}\t{i['detail'][:140]}")
         unf = " ".join(f"{cn}={res[cn]['unfetched']}" for cn in cities if res[cn]["unfetched"])
         if unf:
             print(f"## UNFETCHED (never crawled, not triaged): {unf}")
@@ -508,6 +548,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--probe-disabled", action="store_true",
                    help="with --triage: plain GET of disabled/skip venues due recheck")
     p.add_argument("--agent", action="store_true", help="with --triage: YAML worklist (NEW + RECHECK)")
+    p.add_argument("--no-validate", action="store_true",
+                   help="with --triage: skip the COVERAGE / VALIDATION sections (src/validate.py over the DB set)")
     p.add_argument("--json", action="store_true", help="machine-readable results")
     p.add_argument("--adapter-check", metavar="NAME", help="offline: run an adapter on NAME's stored page")
     p.add_argument("--adapter", help="YAML mapping for --adapter-check (default: the venue's own adapter:)")
@@ -521,7 +563,7 @@ def main(argv: list[str] | None = None) -> int:
             p.error(f"unknown city {a.city!r}; known: {', '.join(city_names())}")
         a.city = a.city.lower()
     if a.triage:
-        return run_triage(a.city, a.probe_disabled, a.agent)
+        return run_triage(a.city, a.probe_disabled, a.agent, validate=not a.no_validate)
     if a.status:
         return run_status(a.city or "london")
     if a.adapter_check:

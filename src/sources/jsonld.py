@@ -194,6 +194,11 @@ def category_text(node: dict) -> str:
     return (specific or words or [""])[0]
 
 
+# `fix.jsonld_local_time` (e.g. Boxpark labels local wall-clock times "...T18:00:00.000Z" for "6 - 11 PM"):
+# strip the zone so the city-tz conversion in normalize.dates leaves them alone. Other offsets are converted.
+_TZ_SUFFIX = re.compile(r"(?:Z|[+-]\d\d:?\d\d)$")
+
+
 def node_to_raw(node: dict, cfg: VenueConfig, base: str = "", currency: str = "Â£",
                 shared: frozenset[str] = frozenset()) -> RawEvent | None:
     """One Event node -> RawEvent; None without a name or a start date. No date filtering."""
@@ -202,9 +207,12 @@ def node_to_raw(node: dict, cfg: VenueConfig, base: str = "", currency: str = "Â
     start = _str(node.get("startDate")) or _str(sch.get("startDate"))
     if not title or not start:
         return None
+    end = _str(sch.get("endDate")) or _str(node.get("endDate"))
+    if getattr(cfg.fix, "jsonld_local_time", False):            # 'Z' on local wall-clock time: converting would add 1h in BST
+        start, end = _TZ_SUFFIX.sub("", start), _TZ_SUFFIX.sub("", end or "")
     desc = clean_text(_str(node.get("description")))[:DESC_MAX] or None
     return RawEvent(
-        title=title, date_text=start, end_text=_str(sch.get("endDate")) or _str(node.get("endDate")) or None,
+        title=title, date_text=start, end_text=end or None,
         price_text=price_text(node, currency) or None, recurrence_text=recurrence_text(sch) or None,
         url=_url(node, base, shared) or None, desc=desc, venue=_venue(node, cfg) or None,
         sold_out=_sold_out(node), category_text=category_text(node),

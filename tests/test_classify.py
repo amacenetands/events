@@ -218,3 +218,133 @@ def test_tidy_keeps_cyrillic_titles():
     b = ev("Лекция о Малевиче", str(T + _td(days=1)), source="МФ", venue="МФ")
     assert norm_title(a.title) == "концерт времена года" and not is_noise(a)
     assert {e.title for e in tidy([a, b], T)} == {a.title, b.title}
+
+
+def test_museum_kids_play_is_activity_not_exhibition_or_theatre():
+    # v4 step 6: play sessions get the `activity` category (previously forced into workshop)
+    for t in ("Creative Creatures Play", "Play Saturdays (Sept-Dec 2026)", "Play After School", "SEND Play",
+              "Mini Marvels: Early Years Sensory Play", "Lucky lunar animals play space"):
+        assert classify([ev(t, category="exhibition")])[0].category == "activity", t
+    # aggregator / theatre-venue rows: a kids play session is not a stage play
+    assert classify([ev("Play Tuesdays (under 5s)", category="other")])[0].category == "activity"
+    assert classify([ev("Festive Soft Play", category="theatre")])[0].category == "activity"
+    # real shows stay theatre
+    for t in ("The Play That Goes Wrong", "Play Without Words", "Lash: A Pulsating New Play", "Planet Play"):
+        assert classify([ev(t, category="theatre")])[0].category == "theatre", t
+    assert classify([ev("Hamlet: a new play", category="other")])[0].category == "theatre"
+
+
+def test_museum_expert_led_event_is_talk():
+    e = ev("Sixteenth Century Fencing Schools and the Elizabethan Theatre", category="exhibition",
+           description="Join Librarian Anna McAlaney to explore the collection's fencing manuals.")
+    assert classify([e])[0].category == "talk"
+    run = ev("Treasures of the Library", category="exhibition", end_date="2027-03-01", kind="run",
+             description="Join our curators on a journey through the collection.")
+    assert classify([run])[0].category == "exhibition"      # a run stays an exhibition
+
+
+# ── v4 step 6: provenance + precedence + activity ─────────────────────────────
+
+def _at(title, venue, **kw):
+    return ev(title, venue=venue, source=venue, **kw)
+
+
+def test_precedence_title_kw_beats_venue_default_and_llm_not_stated():
+    # BFLF rave listed by a museum: title rule beats the museum's exhibition default
+    e = classify([_at("Big Fish Little Fish pirate snowball family rave", "London Museum Docklands",
+                      category="exhibition", prov={"category": "venue_default"})])[0]
+    assert (e.category, e.audience, e.prov["category"], e.prov["audience"]) == ("concert", "family", "title_kw", "title_kw")
+    # structured/stated facts are never overwritten by title words
+    e = classify([ev("Family Workshop", category="concert", audience="adult",
+                     prov={"category": "structured", "audience": "stated"})])[0]
+    assert (e.category, e.audience) == ("concert", "adult")
+    e = classify([ev("Family Workshop", category="concert", prov={"category": "llm"})])[0]
+    assert (e.category, e.prov["category"]) == ("workshop", "title_kw")
+
+
+def test_reclassify_is_idempotent_and_rederives_title_kw():
+    once = classify([_at("Festive Family Fun Days", "WWT London Wetland Centre")])
+    twice = classify(once)
+    assert once[0].model_dump() == twice[0].model_dump()
+    assert (once[0].category, once[0].audience, once[0].prov) == (
+        "activity", "family", {"category": "title_kw", "audience": "title_kw"})
+    # a stale title_kw value is dropped when the rule no longer fires
+    stale = ev("Winter Concert", category="exhibition", prov={"category": "title_kw"})
+    assert classify([stale])[0].category == "concert"
+    stale = ev("Untitled", audience="family", prov={"audience": "title_kw"})
+    assert (classify([stale])[0].audience, classify([stale])[0].prov) == ("all", {})
+
+
+def test_family_word_is_phrase_aware():
+    fam = ["Festive Family Fun Days", "Big Fish Little Fish NYE Family Rave", "Family Christmas Concerts",
+           "Family: Paper Lanterns", "Clay workshop (family)", "Winter Wildlife Family Day", "Family Wreath Making",
+           "Family Freestyle at Sadler's Wells East", "Festive family knees-up", "Family Trail: Colours of Winter",
+           "Peppa Pig's Big Family Show", "Carols for all the family"]
+    for t in fam:
+        assert classify([ev(t)])[0].audience == "family", t
+    # a play/band/exhibition called "Family": not the audience, even when the model said family
+    for t, v in [("Family", "ADC Theatre"), ("The Family Way", "Park Theatre"), ("Festive Family Fortunes", "Park Theatre"),
+                 ("Cecily Hitchcock: Family Recipe", "Soho Theatre"), ("Lighthouse Family", "BIC"),
+                 ("The Addams Family", "Regent Centre"), ("Death in the Family", "New Wimbledon Theatre"),
+                 ("Gillian Wearing: Spiritual Family", "National Portrait Gallery"), ("The McKenna Family in Concert", "X")]:
+        e = classify([_at(t, v, audience="family", prov={"audience": "llm"})])[0]
+        assert (e.audience, e.prov.get("audience")) == ("all", "title_kw"), t
+    # ...but a stated family audience stands
+    assert classify([_at("Family", "ADC Theatre", audience="family", prov={"audience": "stated"})])[0].audience == "family"
+
+
+def test_kids_hint_at_mixed_venue_yields_to_general_titles():
+    def wwt(t):
+        return classify([_at(t, "WWT London Wetland Centre", audience="kids", prov={"audience": "venue_default"})])[0]
+    for t in ("Winter Bird Walks", "Early-Morning Spring Birdsong Walks", "The Urban Birder Course - July",
+              "Introduction to Wildlife Photography"):
+        assert wwt(t).audience == "all", t
+    assert wwt("Friday Froglets").audience == "kids"          # nothing said: the venue default stands
+    pub = [classify([_at(t, "The Heathcote & Star", audience="kids", prov={"audience": "venue_default"})])[0].audience
+           for t in ("Pub Quiz", "6 Nations 2027", "Thursday 2-4-£14 Cocktails", "Kid's Cinema Fridays")]
+    assert pub == ["all", "all", "adult", "kids"]
+    # admission wording is not the audience
+    assert classify([ev("Winter Bird Walks", description="Under 16s must be accompanied by an adult.")])[0].audience == "all"
+
+
+def test_b2b_trade_shows_not_public():
+    for t in ("Data Centre World London", "DevOps Live", "Cloud & Cyber Security Expo", "Tech Show London 2027"):
+        assert classify([_at(t, "ExCeL London")])[0].public is False, t
+    assert classify([_at("International Confex 2027", "ExCeL London")])[0].public is False
+    for t in ("Wundrful World Of Christmas", "MegaCon Live", "The Baby Show"):
+        assert classify([_at(t, "ExCeL London")])[0].public is True, t
+    for t in ("Security Cooperation in a Volatile World", "Club Night | Boxing Day Rave | DJ A b2b DJ B",
+              "Minus AI: A 100% human sketch show"):
+        assert classify([ev(t)])[0].public is True, t
+
+
+def test_age_lists_take_the_lowest_bound():
+    d = "Children 12 and under Families Young people 13+"
+    e = classify([_at("Hunting the Higgs (family)", "Royal Institution", category="talk", audience="kids",
+                      min_age=13, description=d)])[0]
+    assert (e.audience, e.min_age, e.prov["min_age"]) == ("kids", None, "stated")
+    assert classify([ev("WOW Under-10s Feminist Corner: Ages 6 & 7")])[0].min_age == 6
+    assert classify([ev("Gig", description="14+ under 16s accompanied", min_age=14)])[0].min_age == 14
+
+
+def test_activity_category_and_guards():
+    acts = [("Family Craft Saturdays", "Horniman Museum", "exhibition"), ("Stay and Play", "Library", "other"),
+            ("Weekly drop-in: Under the microscope", "History of Science Museum", "other"),
+            ("Chess Club", "Ealing Culture", "other"), ("Family Storytime", "Polka Theatre", "workshop"),
+            ("Save the Sleigh Trail", "Primary Times London", "other")]
+    for t, v, c in acts:
+        assert classify([_at(t, v, category=c)])[0].category == "activity", t
+    keep = [("Paranormal Activity", "theatre"), ("Theatre of Voices", "concert"), ("Exhibition On Screen: Renoir", "film"),
+            ("City of Masks + Q&A", "film"), ("What I Talk About When I Run About", "comedy"),
+            ("Third Class: A Titanic Story", "theatre"), ("Class Ceiling", "concert"),
+            ("School of Comedy: Beginners", "workshop")]
+    for t, c in keep:
+        assert classify([ev(t, category=c)])[0].category == c, t
+    assert classify([ev("Acting Class for Ages 50+", category="theatre")])[0].category == "workshop"
+    assert classify([_at("Family show: Great Fire of London", "London Museum", category="exhibition",
+                         prov={"category": "venue_default"})])[0].category == "theatre"
+
+
+def test_query_places_untimed_activity_in_daytime():
+    from src.query import infer_buckets
+    assert infer_buckets(ev("Trail", category="activity")) == frozenset({"morning", "afternoon"})

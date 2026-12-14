@@ -1,0 +1,38 @@
+# Grammar fixes driven by the date-phrase corpus (scripts/date_corpus.py report). One family per key;
+# each case: phrase, today, [lang], expected kind/start/end/byday/times (omitted = not checked).
+stale_weekday_this_year:      # weekday fits only this year's already-past date: last season's listing
+  - {phrase: "Friday 13 March", today: 2026-11-18, kind: one_off, start: 2026-03-13}
+  - {phrase: "Saturday, June 27", today: 2026-12-02, kind: one_off, start: 2026-06-27}
+  - {phrase: "FRI 24 JULY", today: 2026-12-02, kind: one_off, start: 2026-07-24}
+  - {phrase: "Понедельник, 8 июня", today: 2026-11-18, lang: ru, kind: one_off, start: 2026-06-08}
+  - {phrase: "01 марта, Воскресенье", today: 2026-11-18, lang: ru, kind: one_off, start: 2026-03-01}
+  - {phrase: "Tuesday 17 February until Saturday 4 April", today: 2026-11-18, kind: run, start: 2026-02-17, end: 2026-04-04}
+  - {phrase: "Monday 9 March | Tuesday 10 March", today: 2026-11-18, kind: recurring, start: 2026-03-09, end: 2026-03-10}
+  - {phrase: "Thursday 20th Nov", today: 2026-11-18, kind: one_off, start: 2026-11-20, inconsistent: true}  # upcoming: unchanged
+  - {phrase: "Sat 13 Feb", today: 2026-12-02, kind: one_off, start: 2027-02-13}                            # consistent: unchanged
+relative_day:                 # a relative day word with only times/filler around it
+  - {phrase: "Начнется завтра в 11:00", today: 2026-11-18, lang: ru, kind: one_off, start: 2026-11-19, times: ["11:00"]}
+  - {phrase: "Начнется завтра в 11:00", end_text: "Завершится в 21:00", today: 2026-11-16, lang: ru, kind: one_off, start: 2026-11-17}
+  - {phrase: "Tonight 7.30pm", today: 2026-12-13, kind: one_off, start: 2026-12-13, times: ["19:30"]}
+  - {phrase: "Tomorrow", today: 2026-12-13, kind: one_off, start: 2026-12-14}
+  - {phrase: "сегодня в 19:00", today: 2026-12-13, lang: ru, kind: one_off, start: 2026-12-13, times: ["19:00"]}
+  - {phrase: "Open today 10am-5pm", today: 2026-12-13, none: true}        # opening hours, not a dated event
+  - {phrase: "Book today for 5 Dec", today: 2026-12-13, kind: one_off, start: 2026-12-05}
+weekday_part_of_day:          # 'Sunday evenings': a weekly programme
+  - {phrase: "Sunday evenings", today: 2026-12-02, kind: recurring, byday: [6]}
+  - {phrase: "Saturday mornings in term time", today: 2026-12-02, kind: recurring, byday: [5]}
+term_time:
+  - {phrase: "Friday during term time", today: 2026-12-02, kind: recurring, byday: [4]}
+ordinal_weekday:              # '1st Tue' alone: monthly programme; with a day number: a date
+  - {phrase: "1st Tue", today: 2026-12-02, kind: recurring, byday: [1]}
+  - {phrase: "last Sunday 7pm", today: 2026-12-02, kind: recurring, byday: [6], times: ["19:00"]}
+  - {phrase: "2nd Sat, 10:30", today: 2026-12-02, kind: recurring, byday: [5], times: ["10:30"]}
+  - {phrase: "1st Tue 5 Jan", today: 2026-12-13, kind: one_off, start: 2027-01-05}
+ru_month_only:                # nominative/prepositional RU month names: with a year, a cue or in a range
+  - {phrase: "апрель – май 2022 г.", today: 2026-11-18, lang: ru, kind: run, start: 2022-04-01, end: 2022-05-31}
+  - {phrase: "с апреля по май", today: 2026-12-13, lang: ru, kind: run, start: 2027-04-01, end: 2027-05-31}
+  - {phrase: "в мае", today: 2026-12-13, lang: ru, kind: run, start: 2027-05-01, end: 2027-05-31}
+  - {phrase: "до марта", today: 2026-12-13, lang: ru, kind: run, end: 2027-03-31}
+  - {phrase: "май", today: 2026-12-13, lang: ru, none: true}               # bare: weak, ignored
+  - {phrase: "15 мая", today: 2026-12-13, lang: ru, kind: one_off, start: 2027-05-15}
+  - {phrase: "12 – 15 мая", today: 2026-12-13, lang: ru, kind: run, start: 2027-05-12, end: 2027-05-15}

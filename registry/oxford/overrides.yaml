@@ -1,0 +1,4 @@
+# HAND-EDITED. Same format as registry/london/overrides.yaml; merged by scripts/build_registry.py.
+nonplace:   # performers/organisers, not places: rows fall back to their stated venue
+  - oxford-bach-choir
+  - oxford-philharmonic

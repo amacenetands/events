@@ -46,13 +46,9 @@ venues:
 - name: Fitzwilliam Museum Exhibitions
   url: https://fitzmuseum.cam.ac.uk/plan-your-visit/exhibitions
   category_hint: exhibition
-  disabled: true
-  health:
-    issue: no_dates
-    verdict: open
-    symptom: disabled
-    note: 'Atom feed lacks dates; page 200 w/ UA, fetch exhibition detail pages for dates'
-    checked: 2026-11-18
+  extract:
+  - follow_links
+  follow: {link_pattern: '/plan-your-visit/exhibitions/[a-z0-9-]+$', detail: text_range}   # listing has no dates; detail pages carry 'D Month YYYY – D Month YYYY' text
 - name: Kettle's Yard
   url: https://www.kettlesyard.co.uk/whats-on/
   category_hint: gallery
@@ -118,13 +114,6 @@ venues:
 - name: St John's College Choir
   url: https://www.sjcchoir.co.uk/events/
   category_hint: concert
-  disabled: true
-  health:
-    issue: http_403
-    verdict: open
-    symptom: disabled
-    note: 'Plain GET now 200 with 7 dated events; WP Tribe API /wp-json/tribe/events/v1/events works'
-    checked: 2026-11-18
   hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
     days, and members-only events.'
 - name: Corpus Christi College Events
@@ -287,45 +276,24 @@ venues:
 - name: Cambridge Open Studios
   url: https://camopenstudios.org/
   category_hint: gallery
-  disabled: true
-  health:
-    issue: conn_error
-    verdict: open
-    symptom: disabled
-    note: 'Plain GET 200 with dated Events Calendar list; pipeline fetcher drops conn, try UA/HTTP1.1'
-    checked: 2026-11-18
 - name: Mumford Theatre (ARU)
-  url: https://www.anglia.ac.uk/ruskin/en/home/microsites/mumford_theatre.html
+  url: https://www.aru.ac.uk/arts-humanities-education-and-social-sciences/mumford-theatre
   category_hint: theatre
   disabled: true
   health:
-    issue: conn_error
+    issue: other
     verdict: open
     symptom: disabled
-    note: 'anglia.ac.uk TLS fails but redirects to aru.ac.uk; find Mumford listing there'
+    note: 'ARU page has no listing; shows only on Eventbrite (banned source). Revisit if own ticketing appears'
     checked: 2026-11-18
 - name: Storey's Field Centre
   url: https://www.storeysfieldcentre.org.uk/
   tags:
   - family
   category_hint: other
-  disabled: true
-  health:
-    issue: http_403
-    verdict: open
-    symptom: disabled
-    note: 'Plain GET now 200 with dated listing (day, month, time); re-enable'
-    checked: 2026-11-18
 - name: Stapleford Granary
-  url: http://staplefordgranary.org.uk/
+  url: https://www.staplefordgranary.org.uk/events
   category_hint: concert
-  disabled: true
-  health:
-    issue: conn_error
-    verdict: open
-    symptom: disabled
-    note: 'Use https://www.staplefordgranary.org.uk/events: 200, dated list with Spektrix refs'
-    checked: 2026-11-18
 - name: Cambridge Summer Music Festival
   url: https://cambridgesummermusic.com/
   category_hint: festival

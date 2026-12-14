@@ -125,7 +125,7 @@ def _one(e: Event, cfg: VenueConfig, listing: str, ctx) -> Event | None:
             _bump(ctx, "fix.range_means_weekly.unknown")
     if (fx.time_default and not e.time and not e.date_undetermined and e.category != "exhibition"
             and not (e.kind != "one_off" and not e.byday and not e.sessions_known)):
-        e = e.model_copy(update={"time": fx.time_default})
+        e = e.model_copy(update={"time": fx.time_default, "prov": {**e.prov, "time": "venue_default"}})
         _bump(ctx, "fix.time_default")
     return e
 

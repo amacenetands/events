@@ -297,3 +297,38 @@ def test_merge_mode_drops_later_source_duplicates():
 def test_single_source_untimed_same_day_kept():
     raws = [RawEvent(title=t, date_text="20 Nov 2026", source_kind="llm") for t in ("A", "B")]
     assert len(build_events(raws, _cfg(), _ctx())) == 2
+
+
+# ── field provenance (pipeline v4 §2.4) ──────────────────────────────────────
+
+def test_provenance_by_source_kind():
+    from src.sources.build import origin_of
+    assert [origin_of(k) for k in ("llm", "jsonld", "spektrix", "adapter:json", "adapter:cards", "follow_links", None)] == [
+        "llm", "structured", "structured", "structured", "stated", "stated", "stated"]
+    e = _one(RawEvent(title="Gig", date_text="20 Nov 2026 7.30pm", category_text="music", age_text="18+",
+                      source_kind="jsonld"))
+    assert e.prov == {"category": "structured", "audience": "structured", "min_age": "structured", "time": "structured"}
+    assert e.field_prov("time") == ("19:30", "structured", 0.85)
+
+
+def test_provenance_venue_default_and_hint_echo():
+    e = _one(RawEvent(title="Rave", date_text="20 Nov 2026", source_kind="llm"), _cfg(category_hint="exhibition"))
+    assert (e.category, e.prov) == ("exhibition", {"category": "venue_default"})
+    # the model echoing the category hint it was given is not evidence
+    e = _one(RawEvent(title="Rave", date_text="20 Nov 2026", category_text="Exhibition", source_kind="llm"),
+             _cfg(category_hint="exhibition"))
+    assert e.prov["category"] == "venue_default"
+    e = _one(RawEvent(title="Rave", date_text="20 Nov 2026", category_text="Concert", source_kind="llm"),
+             _cfg(category_hint="exhibition"))
+    assert (e.category, e.prov["category"]) == ("concert", "llm")
+    e = _one(RawEvent(title="Puppets", date_text="20 Nov 2026"), _cfg(category_hint="kids"))
+    assert (e.audience, e.prov) == ("kids", {"audience": "venue_default"})
+    e = _one(RawEvent(title="Show", date_text="20 Nov 2026"))
+    assert e.prov == {} and e.field_prov("category") == ("other", None, None)
+
+
+def test_mixed_audience_label_is_all():
+    e = _one(RawEvent(title="Chemistry of a candle", date_text="20 Nov 2026",
+                      audience_text="Adults, Children 12 and under, Families, Young people 13+"))
+    assert e.audience == "all"
+    assert _one(RawEvent(title="Fun Day", date_text="20 Nov 2026", audience_text="Children 12 and under, Families")).audience == "kids"

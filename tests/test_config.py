@@ -325,3 +325,11 @@ def test_step9_spektrix_venues_route_to_spektrix_first():
     assert {n for n in ("Kings Place", "ICA", "Gate Theatre", "Jacksons Lane")
             if vs[n].fetch.mode == "api"} == {"Kings Place", "ICA", "Gate Theatre", "Jacksons Lane"}
     assert vs["The Other Palace"].fetch.mode != "api"     # its page still gives event links
+
+
+def test_v4_step6_config_fields():
+    v = VenueConfig(name="x", url="u", segment=False, category_hint="activity", fix={"jsonld_local_time": True})
+    assert v.segment is False and v.category_hint == "activity" and v.fix.jsonld_local_time
+    assert VenueConfig(name="x", url="u").segment is None and not VenueConfig(name="x", url="u").fix.jsonld_local_time
+    from src.config import from_legacy
+    assert from_legacy({"name": "x", "url": "u", "segment": True}).segment is True

@@ -169,6 +169,37 @@ def save_crawl(city: str, events: list[Event], tags_by_source: dict[str, list[st
     return crawl_id
 
 
+MEDIA_SUFFIX = " (media)"
+
+
+def replace_media(city: str, events: list[Event], today: date | None = None) -> int:
+    """Idempotently store media-lead rows (source '<outlet> (media)'): all previous media rows of the
+    city are deleted, venue/crawled rows and the `crawls` freshness record are never touched.
+    Keys are namespaced by source ('m' + hash) because a matched lead copies its canonical row's
+    title/venue/date and would otherwise overwrite it. Returns rows written."""
+    import hashlib
+    init_db()
+    now = _now()
+    old = {}
+    for r in _conn.execute("SELECT fingerprint, first_seen FROM events WHERE city=?", (city,)):
+        if r["fingerprint"] not in old or r["first_seen"] < old[r["fingerprint"]]:
+            old[r["fingerprint"]] = r["first_seen"]
+    n = 0
+    with _conn:
+        _conn.execute("DELETE FROM events WHERE city=? AND source LIKE ?", (city, "%" + MEDIA_SUFFIX))
+        for e in events:
+            k = "m" + hashlib.sha1(f"{e.source}|{e.event_key()}".encode()).hexdigest()[:15]
+            fp = e.fingerprint()
+            cur = _conn.execute(
+                "INSERT OR REPLACE INTO events(city,event_key,fingerprint,source,event_json,tags,first_seen,"
+                "extracted_at,crawl_id) VALUES(?,?,?,?,?,?,?,?,?)",
+                (city, k, fp, e.source, e.model_dump_json(), json.dumps(["family", "media"]),
+                 old.get(fp, now), now, "media"))
+            n += cur.rowcount
+    prune_past(city, today)
+    return n
+
+
 def source_counts(city: str) -> dict[str, int]:
     """{source: stored rows} for the city (live eval's fallback previous count)."""
     init_db()

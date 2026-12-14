@@ -1,20 +1,35 @@
 from pydantic import BaseModel, field_validator, model_validator
 from datetime import date
-from typing import Optional, Literal
+from typing import NamedTuple, Optional, Literal
 import hashlib
 import re
 
-Category = Literal["concert", "theatre", "exhibition", "talk", "workshop", "tour", "film", "comedy", "festival", "other"]
+Category = Literal["concert", "theatre", "exhibition", "talk", "workshop", "tour", "film", "comedy", "festival",
+                   "activity", "other"]
 Kind = Literal["one_off", "run", "recurring"]
 Audience = Literal["kids", "family", "adult", "all"]
 
-CATEGORIES = ("concert", "theatre", "exhibition", "talk", "workshop", "tour", "film", "comedy", "festival", "other")
+# activity: play sessions, soft play, clubs, drop-ins, trails, fun days (not a show, not a class)
+CATEGORIES = ("concert", "theatre", "exhibition", "talk", "workshop", "tour", "film", "comedy", "festival",
+              "activity", "other")
+
+# Field provenance (pipeline v4 §2.4): where a resolved category/audience/min_age/time came from.
+# Precedence (classify): stated > structured > title_kw > llm > venue_default.
+#   stated        the source states it for this event (card/detail label, "Ages 5-11", "18+", "7.30pm")
+#   structured    machine-readable source data (JSON-LD, Spektrix, JSON APIs, ICS)
+#   title_kw      our phrase rules on title/description ("Family Fun Day", "soft play", "workshop")
+#   llm           the extraction model's label
+#   venue_default the venue config (category_hint, children's venue, fix.time_default)
+Origin = Literal["stated", "structured", "title_kw", "llm", "venue_default"]
+ORIGINS = ("stated", "structured", "title_kw", "llm", "venue_default")
+ORIGIN_CONFIDENCE = {"stated": 0.95, "structured": 0.85, "title_kw": 0.7, "llm": 0.6, "venue_default": 0.3}
+PROV_FIELDS = ("category", "audience", "min_age", "time")
 _CAT_ALIASES = {
     "lecture": "talk", "talks": "talk", "gallery": "exhibition", "exhibitions": "exhibition",
     "music": "concert", "gig": "concert", "concerts": "concert", "performance": "theatre",
     "play": "theatre", "dance": "theatre", "cinema": "film", "screening": "film",
     "workshops": "workshop", "class": "workshop", "tours": "tour", "festivals": "festival",
-    "stand-up": "comedy", "standup": "comedy",
+    "stand-up": "comedy", "standup": "comedy", "activities": "activity",
 }
 
 
@@ -31,6 +46,7 @@ _CAT_WORDS = [
     ("comedy", r"comedy|stand-?up"),
     ("talk", r"talks?|lectures?|in conversation|debate|panel"),
     ("workshop", r"workshops?|masterclass(?:es)?|classes"),
+    ("activity", r"activit(?:y|ies)|play sessions?|soft play|drop-?ins?|trails?"),
     ("tour", r"tours?"),
     ("exhibition", r"exhibitions?|visual arts?|installation"),
     ("concert", r"concerts?|classical|orchestral|orchestra|choral|choir|chamber|recital|jazz|"
@@ -102,6 +118,12 @@ def parse_time(v):
     return f"{h:02d}:{mi:02d}"
 
 
+class FieldProv(NamedTuple):
+    value: object
+    origin: Optional[str]       # None: default value, or set before provenance was recorded
+    confidence: Optional[float]
+
+
 def is_series(e: "Event") -> bool:
     """A weekly programme: kind recurring with weekdays, bounded or open (normalize.series_kind).
     Query/rank treat series like runs (no seen-history filter, untimed kept, no one-off seat)."""
@@ -140,6 +162,19 @@ class Event(BaseModel):
     raw_date: Optional[str] = None      # date text as found on the page (debug/eval)
     date_inconsistent: bool = False     # written weekday disagrees with the date (eval only; not shown)
     exdates: Optional[list[date]] = None   # run/series days excluded ("closed 25 Dec"); never sessions
+    # media/newsletter leads (src/media): a lead not matched to a venue/organiser row is shown
+    # flagged; any row merged by tidy keeps the other sources' links as "also covered by"
+    unconfirmed: bool = False
+    also_in: list[dict] = []            # [{source, url}] from merged duplicates, best first
+    flags: list[str] = []               # src/validate.py: time_implausible, range_inverted, run_too_long, ...
+    # {field: origin} for category/audience/min_age/time (ORIGINS); a field without an entry has its
+    # default value or predates provenance. The field itself stays the resolved value.
+    prov: dict[str, str] = {}
+
+    def field_prov(self, name: str) -> FieldProv:
+        """(value, origin, confidence) of a provenance-tracked field."""
+        o = self.prov.get(name)
+        return FieldProv(getattr(self, name), o, ORIGIN_CONFIDENCE.get(o) if o else None)
 
     # Derived, read-only compat views (old code/cached JSON used these as fields)
     @property
@@ -183,6 +218,10 @@ class Event(BaseModel):
             d["category"] = "other"
         else:
             d["category"] = norm_category(d.get("category"))
+        pv = d.get("prov")
+        if pv is not None:
+            d["prov"] = ({k: v for k, v in pv.items() if k in PROV_FIELDS and v in ORIGINS}
+                         if isinstance(pv, dict) else {})
         ma = d.get("min_age")
         if ma is not None:
             try:

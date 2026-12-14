@@ -8,6 +8,8 @@ ordered `extract` sources (pipeline v3 §1.2).
     parse_sites(...)  — the same over stored pages only (offline), events only
 """
 import asyncio
+import dataclasses
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
@@ -98,7 +100,7 @@ def source_plan(cfg, fr: FetchResult, ctx: SourceCtx | None = None) -> list[str]
     for k in kinds:
         if k == "adapter" and (not cfg.adapter or akind == "spektrix"):
             continue
-        if k in BODY_SOURCES and not fr.body:
+        if k in BODY_SOURCES and not fr.body and not (k == "follow_links" and ctx is not None and ctx.frontier):
             continue
         out.append(k)
     if ctx is not None and "spektrix" not in out and fr.body and _spektrix_client(cfg, fr) is not None:
@@ -106,14 +108,10 @@ def source_plan(cfg, fr: FetchResult, ctx: SourceCtx | None = None) -> list[str]
     return out
 
 
-async def parse_venue(cfg, fr: FetchResult, ctx: SourceCtx) -> tuple[list[Event], dict]:
-    """(events, stats) for one venue: ordered sources, first non-empty wins (all with
-    `merge: true`), then build_events, the enrich pass (`cfg.enrich`) and the post_enrich
-    hook. `ctx` is this venue's own context."""
+async def _run_sources(cfg, fr: FetchResult, ctx: SourceCtx, kinds: list[str]) -> tuple[list, list[str]]:
+    """Ordered sources over one page: first non-empty wins (all with `merge: true`)."""
     raws, won = [], []
-    if fr.body and not fr.ok:
-        ctx.errors.append(f"{cfg.name}: stale page ({fr.note or fr.status.value})")
-    for kind in source_plan(cfg, fr, ctx):
+    for kind in kinds:
         try:
             src = get_source(kind)
         except KeyError:
@@ -125,6 +123,74 @@ async def parse_venue(cfg, fr: FetchResult, ctx: SourceCtx) -> tuple[list[Event]
             won.append(kind)
             if not cfg.merge:
                 break
+    return raws, won
+
+
+def _page_cfg(cfg, page):
+    """The venue config one discovered page is parsed with: own URL, own (cache) name,
+    the page's hint / adapter / extract / category_hint overrides."""
+    from ..discover import page_name
+    upd = {"name": page_name(cfg.name, page.key), "url": page.url, **page.overrides}
+    return cfg.model_copy(update=upd)
+
+
+def _raw_key(r) -> tuple:
+    sq = lambda s: re.sub(r"[\W_]+", "", (s or "").casefold())
+    return sq(r.title), sq(r.date_text), sq(r.end_text), sq(r.time_text)
+
+
+async def _parse_pages(cfg, pages: list, ctx: SourceCtx, raws: list, won: list[str]) -> list[dict]:
+    """Union the discovered pages' records into `raws` (in place): sources per page with the
+    page's config, page venue applied, exact repeats of earlier pages' records dropped
+    (stat discover.dup_raws), sitemap pages whose URL an earlier record already links skipped
+    (discover.covered). Per-page stats rows returned."""
+    pctx = dataclasses.replace(ctx, frontier=[])        # shares stats / errors with ctx
+    seen = {_raw_key(r) for r in raws}
+    rows = []
+    for page in pages:
+        row = {"key": page.key, "url": page.url, "via": page.via, "fetch": page.fr.status.value, "raws": 0}
+        rows.append(row)
+        if not page.fr.body:
+            if page.required and not ctx.offline:
+                ctx.errors.append(f"{cfg.name}: page {page.url} unavailable ({page.fr.note or page.fr.status.value})")
+            continue
+        if page.via == "sitemap":
+            covered = {(r.url or "").rstrip("/") for r in raws}
+            if page.url.rstrip("/") in covered:
+                ctx.stats["discover.covered"] = ctx.stats.get("discover.covered", 0) + 1
+                row["covered"] = True
+                continue
+        if not page.fr.ok:
+            ctx.errors.append(f"{cfg.name}: stale page {page.url} ({page.fr.note or page.fr.status.value})")
+        pcfg = _page_cfg(cfg, page)
+        kinds = [k for k in source_plan(pcfg, page.fr) if k in BODY_SOURCES]
+        got, w = await _run_sources(pcfg, page.fr, pctx, kinds)
+        for r in got:
+            k = _raw_key(r)
+            if k in seen:
+                ctx.stats["discover.dup_raws"] = ctx.stats.get("discover.dup_raws", 0) + 1
+                continue
+            seen.add(k)
+            if page.via == "sitemap" and (not r.url or r.url.rstrip("/") in (cfg.url.rstrip("/"), page.url.rstrip("/"))):
+                from ..discover import page_canonical     # use: pages — the page is the event's own page
+                r = r.model_copy(update={"url": page_canonical(page.fr.body, page.url)})
+            if page.venue and not r.venue:
+                r = r.model_copy(update={"venue": page.venue})
+            raws.append(r)
+            row["raws"] += 1
+        won.extend(x for x in w if x not in won)
+    return rows
+
+
+async def parse_venue(cfg, fr: FetchResult, ctx: SourceCtx, pages: list | None = None) -> tuple[list[Event], dict]:
+    """(events, stats) for one venue: ordered sources, first non-empty wins (all with
+    `merge: true`), over the entry page and then each discovered page (`pages`, src/discover.py),
+    then build_events, the enrich pass (`cfg.enrich`) and the post_enrich hook. `ctx` is this
+    venue's own context (`ctx.frontier`: discovered detail URLs for follow_links)."""
+    if fr.body and not fr.ok:
+        ctx.errors.append(f"{cfg.name}: stale page ({fr.note or fr.status.value})")
+    raws, won = await _run_sources(cfg, fr, ctx, source_plan(cfg, fr, ctx))
+    page_rows = await _parse_pages(cfg, pages, ctx, raws, won) if pages else []
     events = build_events(raws, cfg, ctx)
     if cfg.enrich and cfg.enrich.fields and events:
         from .enrich import enrich_events
@@ -134,6 +200,8 @@ async def parse_venue(cfg, fr: FetchResult, ctx: SourceCtx) -> tuple[list[Event]
              "fetch": fr.status.value, "build.failed": ctx.stats.get("build.failed", 0),
              "dropped_past": ctx.stats.get("build.dropped_past", 0),
              "stats": dict(ctx.stats), "errors": list(ctx.errors)}
+    if page_rows:
+        stats["pages"] = page_rows
     return events, stats
 
 
@@ -150,6 +218,7 @@ def _enrich_flag(stats: dict) -> str:
 class SitesResult:
     events: list[Event] = field(default_factory=list)
     frs: dict[str, FetchResult] = field(default_factory=dict)    # venue -> fetch result
+    discovered: dict = field(default_factory=dict)               # venue -> discover.Discovery
 
 
 async def crawl_sites(
@@ -195,6 +264,10 @@ async def crawl_sites(
                 counts[fr.status.value] = counts.get(fr.status.value, 0) + 1
             print(f"  [fetch] {len(res.frs)} venues in {timing.now() - t:.0f}s: "
                   + " ".join(f"{k}={v}" for k, v in sorted(counts.items())), flush=True)
+        if frs is None and any(v.discover is not None and v.discover.active for v in venues):
+            from ..discover import discover_all
+            res.discovered = await discover_all(venues, res.frs, client=client, force=force_download,
+                                                today=today, offline=offline)
         if fetch_only:
             return res
         sem = asyncio.Semaphore(VENUE_CONCURRENCY)
@@ -205,7 +278,17 @@ async def crawl_sites(
                 vctx = ctxs[cfg.name]
                 fr = run_hook("pre_source", cfg, fr, vctx) or FetchResult(
                     FetchStatus.ERROR, url=cfg.url, note="dropped by venue hook")
+                disc = res.discovered.get(cfg.name)
+                if disc is not None:
+                    vctx.frontier = list(disc.frontier)
+                    for k, n in disc.stats.items():
+                        vctx.stats[k] = vctx.stats.get(k, 0) + n
+                    if not offline:
+                        vctx.errors.extend(f"{cfg.name}: {e}" for e in disc.errors
+                                           if not e.startswith("page "))   # page failures: _parse_pages
                 try:
+                    if disc is not None and disc.pages:
+                        return await parse_venue(cfg, fr, vctx, disc.pages)
                     return await parse_venue(cfg, fr, vctx)
                 except Exception as ex:   # noqa: BLE001 — a build bug must not sink the crawl
                     return [], {"events": 0, "source": None, "raws": 0, "fetch": fr.status.value,
@@ -227,6 +310,8 @@ async def crawl_sites(
         extra = "".join(f" {k}={st[k]}" for k in ("build.failed", "dropped_past") if st[k])
         flags = "".join(f" {k}" for k in st["stats"] if k.endswith(("thin", "detected_unlisted", "offline")))
         flags += _enrich_flag(st["stats"])
+        if st.get("pages"):
+            flags += " pages=" + ",".join(f"{r['key']}:{r['raws']}" for r in st["pages"])
         print(f"  [parse] {cfg.name}: {st['events']} events [{st['source'] or '-'}] raws={st['raws']} "
               f"fetch={st['fetch']}{extra}{flags}", flush=True)
         for er in st["errors"][:3]:

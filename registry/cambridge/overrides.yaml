@@ -1,0 +1,4 @@
+# HAND-EDITED. Same format as registry/london/overrides.yaml; merged by scripts/build_registry.py.
+areas:
+  - Ely
+  - Cambridge City Centre

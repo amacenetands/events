@@ -137,11 +137,15 @@ def test_parse_at_fetch_date(text, today, kind, start, end, byday, times, sk):
     assert not s.inconsistent
 
 
-def test_weekday_never_picks_long_past_year():
-    s = parse_date_text("Wed 24 Jun at 7.30pm", T)        # Wed in 2026, but that is 144 days ago
-    assert s.start == D(2027, 6, 24) and s.inconsistent
-    s = parse_date_text("Sat 3 Jan", T)
-    assert s.start == D(2027, 1, 3) and s.inconsistent
+def test_weekday_picks_this_years_past_date():
+    # date-phrase corpus (§2.7): a weekday that only fits this year's already-past date is a stale
+    # listing (last season's page), not next year's event with a wrong weekday -> past, dropped in build
+    s = parse_date_text("Wed 24 Jun at 7.30pm", T)        # Wed in 2026 (144 days ago); 2027-06-24 is a Thu
+    assert s.start == D(2026, 6, 24) and not s.inconsistent
+    s = parse_date_text("Sat 3 Jan", T)                   # Sat in 2026
+    assert s.start == D(2026, 1, 3) and not s.inconsistent
+    s = parse_date_text("Sat 7 Sep", T)                   # Sat only in 2024: too old, stays next year
+    assert s.start == D(2027, 9, 7) and s.inconsistent
 
 
 UNTIL = [
@@ -557,3 +561,18 @@ def test_exclusion_list_stops_before_a_range():
     [s] = parse_date_specs("Open daily except 25 Dec, 17 Nov – 10 Jan", T)
     assert (s.kind, s.start, s.end) == ("run", D(2026, 11, 17), D(2027, 1, 10))
     assert [(d.month, d.day) for d in s.exdates] == [(12, 25)]
+
+
+def test_dash_until_is_a_range():
+    import datetime as dt
+    from src.normalize import parse_date_specs
+    (s,) = parse_date_specs("Opens 31 May 2027 – Until 23 April 2028", dt.date(2026, 12, 12))   # Design Museum
+    assert (s.kind, s.start, s.end, s.instances) == ("run", dt.date(2027, 5, 31), dt.date(2028, 4, 23), ())
+
+
+def test_now_until_dash_is_open_run():
+    import datetime as dt
+    from src.normalize import parse_date_specs
+    for s in ("Now until – 23 Dec 2026", "Now – 23 Dec 2026"):      # London Museum cards
+        (sp,) = parse_date_specs(s, dt.date(2026, 12, 12))
+        assert (sp.kind, sp.start, sp.end) == ("run", None, dt.date(2026, 12, 23)), s

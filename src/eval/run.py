@@ -432,7 +432,11 @@ def offline(replies: dict[str, dict] | None, stale: list[str] | None = None) -> 
         st.enter_context(_patched(fetch_browser_mod, fetch_browser=no_render))
         st.enter_context(_patched(fetch_pkg, HostThrottle=NoThrottle))
         if replies is not None:
-            st.enter_context(_patched(ex, cached_records=recorded, extract_raw_batch_async=no_network))
+            from ..sources import llm_source
+            st.enter_context(_patched(ex, cached_records=recorded, extract_raw_batch_async=no_network,
+                                      extract_segments_async=no_network))
+            # recorded replies are whole-page extractions: replay them on the whole-page path
+            st.enter_context(_patched(llm_source, SEGMENT_MODE="off"))
         yield
 
 

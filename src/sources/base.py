@@ -32,6 +32,10 @@ class SourceCtx:
     force: bool = False                                    # bypass cached detail pages (re-download)
     force_parse: bool = False                              # bypass the LLM extraction cache
     offline: bool = False                                  # --parse-only: no network except the LLM
+    # discovery (src/discover.py): detail URLs follow_links adds to the listing's own links
+    frontier: list[str] = field(default_factory=list)
+    # {venue name: text the LLM saw} (llm_source._remember) for validate.py grounding
+    page_text: dict[str, str] = field(default_factory=dict)
 
 @runtime_checkable
 class Source(Protocol):

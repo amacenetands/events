@@ -1,0 +1,82 @@
+# Candidate non-venue sources for London family events. Research 2026-12-12 (subagents, curl probes).
+# NOT loaded by the pipeline. Promote entries to sites/london.yaml per docs/PLAN-media-sources.md.
+# verified = URL fetched and the structure checked; otherwise it came from search only.
+# tier: A structured listing | B organiser | C council/civic | D media RSS | E listicle | F per-perf aggregator | G newsletter | H API
+outlets:
+# --- A: structured listings (Event JSON-LD) ---
+- {name: Eventbrite London kids, url: "https://www.eventbrite.co.uk/d/united-kingdom--london/kids-events/", tier: A, access: "200, 40 Event JSON-LD/page, ?page=N", niche: 5, verified: true}
+- {name: Eventbrite London kids science, url: "https://www.eventbrite.co.uk/d/united-kingdom--london/kids-science/", tier: A, access: "event pages JSON-LD; search URL not probed", niche: 4, verified: false}
+- {name: Skiddle London, url: "https://www.skiddle.com/whats-on/London/", tier: A, access: "200, 136 Event JSON-LD; API skiddle.com/api/v1/events needs key", niche: 3, verified: true, note: nightlife-heavy, filter family}
+- {name: AllEvents London kids, url: "https://allevents.in/london/kids", tier: A, access: "200, 13 Event JSON-LD, partly JS", niche: 4, verified: true, note: "re-hosts FB/Eventbrite; indirect Facebook coverage; dedup heavy"}
+- {name: Meetup London family, url: "https://www.meetup.com/find/?location=gb--london&keywords=family", tier: A, access: "200, 17 Event JSON-LD", niche: 3, verified: true, note: mostly recurring groups}
+- {name: Fever London, url: "https://feverup.com/en/london", tier: A, access: "200, ItemList JSON-LD -> follow detail", niche: 2, verified: true}
+- {name: Billetto UK, url: "https://billetto.co.uk/", tier: A, access: "200; kids category path unknown", niche: 4, verified: false}
+# --- B: organisers ---
+- {name: Big Fish Little Fish, url: "https://bigfishlittlefishevents.com/events-region/uk/", tier: B, access: open, niche: 5, verified: true, covers_seed: rave, note: "family raves at museums (Docklands, Horniman, V&A, Museum of the Home); links to venue page"}
+# --- C: council / civic ---
+- {name: Tower Hamlets Arts family, url: "https://www.towerhamletsarts.org.uk/?cat=44&guide=Events", tier: C, access: open, niche: 5, verified: true, covers_seed: [snow_queen, rave], note: "already crawled via ?guide=Events; add family cat"}
+- {name: Royal Parks what's on, url: "https://www.royalparks.org.uk/whats-on", tier: C, access: "200, HTML cards", niche: 3, verified: true, note: "check vs existing royalparks entries"}
+- {name: GLA events, url: "https://www.london.gov.uk/events", tier: C, access: "200, HTML", niche: 3, verified: true}
+- {name: City of London events, url: "https://www.cityoflondon.gov.uk/things-to-do/events", tier: C, access: "404, path wrong", niche: 3, verified: false}
+- {name: Borough councils (Camden etc), url: "https://www.camden.gov.uk/events", tier: C, access: "Camden 403 Cloudflare", niche: 4, verified: false, note: per-borough survey needed}
+# --- D: media with RSS (leads -> resolve canonical) ---
+- {name: Secret London, url: "https://secretldn.com/feed/", tier: D, access: "200 RSS", niche: 5, verified: true, note: general audience, family filter}
+- {name: Londonist, url: "https://londonist.com/feed", tier: D, access: "HTML CF 403, feed 200", niche: 4, verified: true, note: "existing london.yaml entry skipped; use feed"}
+- {name: IanVisits, url: "https://www.ianvisits.co.uk/feed/", tier: D, access: "200 RSS", niche: 4, verified: true}
+- {name: London Mums Magazine, url: "https://www.londonmumsmagazine.com/feed/", tier: D, access: "200 RSS", niche: 4, verified: true}
+- {name: Hackney Citizen, url: "https://hackneycitizen.co.uk/latest/rss/", tier: D, access: "200 RSS", niche: 4, verified: true}
+- {name: MyLondon family, url: "https://www.mylondon.news/rss.xml", tier: D, access: "200 RSS (site-wide)", niche: 3, verified: true}
+- {name: Families Online, url: "https://familiesonline.co.uk/feed/", tier: D, access: "200 RSS", niche: 3, verified: true}
+- {name: Mini Travellers, url: "https://minitravellers.co.uk/feed/", tier: D, access: "200 RSS", niche: 3, verified: true}
+- {name: Evening Standard Going Out, url: "https://www.standard.co.uk/going-out/rss", tier: D, access: "200 RSS", niche: 2, verified: true}
+- {name: Parents News, url: "https://parents-news.co.uk/", tier: D, access: "probe /feed; links via Vuelio trackers", niche: 4, verified: false, covers_seed: rave, note: press-release fed = early notice}
+- {name: London x London, url: "https://www.londonxlondon.com/", tier: D, access: "WordPress, probe /feed", niche: 3, verified: false, covers_seed: rave, note: price claims unreliable}
+- {name: Netmums, url: "https://www.netmums.com/feed", tier: D, access: "200 RSS", niche: 2, verified: true, note: low value}
+# --- E: listicles, no RSS ---
+- {name: Time Out London Kids, url: "https://www.timeout.com/london/kids", tier: E, access: "200, no Event JSON-LD, no RSS", niche: 3, verified: true, note: "covers RI family fun days historically"}
+- {name: DesignMyNight family, url: "https://www.designmynight.com/london/family-friendly-events-in-london", tier: E, access: unprobed, niche: 3, verified: false}
+- {name: Kidrated seasonal guides, url: "https://www.kidrated.com/", tier: E, access: 200, niche: 3, verified: true, note: "roundup page skipped (evergreen); seasonal guides only"}
+- {name: bablands, url: "https://bablands.com/", tier: E, access: "unprobed, likely WP feed", niche: 3, verified: false}
+- {name: Citizen Femme weekend kids, url: "https://citizen-femme.com/", tier: E, access: unprobed, niche: 3, verified: false}
+- {name: LouReviews Christmas guides, url: "https://loureviews.blog/", tier: E, access: "WordPress, seasonal", niche: 3, verified: true, covers_seed: snow_queen}
+# --- F: per-performance aggregators (gap-finder / QA) ---
+- {name: Oazis London kids, url: "https://oazis.app/en/whats-on/london/kids/venues", tier: F, access: "open, maybe JS", niche: 4, verified: true, covers_seed: snow_queen, note: "per-performance pages, links official"}
+- {name: Huddlepin London weekend, url: "https://huddlepin.com/", tier: F, access: open, niche: 3, verified: true, covers_seed: rave, note: "no official link (Tiqets affiliate); low priority"}
+# --- G: newsletters (dedicated inbox) ---
+- {name: The London Scoop, url: "https://inboxreads.co/n/the-london-scoop", tier: G, niche: 4, verified: false, note: weekly family events}
+- {name: Time Out Kids newsletter, url: "https://timeout.com/london/kids/activities/sign-up-for-the-time-out-kids-newsletter", tier: G, niche: 2, verified: false}
+- {name: Venue newsletters, url: "RI, London Museum, Half Moon, Horniman, Unicorn, Little Angel", tier: G, niche: 4, verified: false}
+# --- H: APIs to evaluate ---
+- {name: Data Thistle, url: "https://api.datathistle.com/", tier: H, access: "paid, quote", niche: 4, verified: true, note: best UK feed candidate}
+- {name: Ticketmaster Discovery, url: "https://developer.ticketmaster.com/", tier: H, access: free key, niche: 2, verified: false}
+- {name: SerpApi google_events, url: "https://serpapi.com/google-events-api", tier: H, access: "100 free/mo", niche: 4, verified: true, note: weekly gap report}
+
+science_venues:   # kids science; RI fix in plan §1
+- {name: Royal Institution, url: "https://www.rigb.org/sitemap.xml", status: "in sites, 3 events only -> sitemap follow + labeled_dates", kids: 5}
+- {name: Francis Crick Institute, url: "https://www.crick.ac.uk/whats-on", status: "NEW, 403 curl", kids: 3}
+- {name: ZSL London Zoo, url: "https://www.zsl.org/whats-on", status: "NEW, 403 curl", kids: 4}
+- {name: Grant Museum of Zoology, url: "https://www.ucl.ac.uk/culture/grant-museum-zoology/events", status: "NEW, CF challenge", kids: 3}
+- {name: STEMettes, url: "https://www.stemettes.org/events/", status: "NEW, conn failed", kids: 4}
+- {name: "Wellcome, Horniman, NHM, RMG, Science Museum, Royal Society, Kew, Imperial", status: in sites already}
+
+skip:
+- {name: "Facebook / Instagram / TikTok / X / Nextdoor / WhatsApp", why: "no public API, ToS risk; FB coverage via AllEvents indirectly"}
+- {name: "Extra Chill, Techno Airlines, Resident Advisor", why: "scraped noise, wrong venues"}
+- {name: "Visit London", why: "Cloudflare wontfix (existing health record)"}
+- {name: "littlelondonmagazine, childfriendlylondon, families-online.co.uk, whatsonlondon.co.uk", why: dead/stub}
+
+organisers:   # multi-venue kids series (BFLF-like). Research 2026-12-12; probes with plain UA.
+- {name: Raver Tots, url: "https://dice.fm/promoters/raver-tots-82pa5", cat: rave, venues: "Ministry of Sound, Boxpark Wembley/Croydon, Danson Park", access: "Dice inline JSON (needs dice adapter); ravertots.co.uk /feed", priority: 1}
+- {name: Fly-Kid Family Rave (Supa Dupa Fly), url: "https://flykidparties.com", cat: rave, venues: "Pop Brixton (2nd Sun monthly), UNDR, Outernet, Brixton House", access: "200 + WP feed; also Eventbrite/Fever", priority: 1}
+- {name: Comedy Club 4 Kids, url: "https://www.comedyclub4kids.co.uk/gigs/", cat: comedy, venues: "Park Theatre, Blackheath Halls, RAH, The Exchange Twickenham, The Vaults", access: "200 static gig list; filter non-London", priority: 1}
+- {name: Fun Kids Live events, url: "https://www.funkidslive.com/events/", cat: directory, venues: UK-wide, access: "200, 56 Event JSON-LD, ics + feed; filter London", priority: 1}
+- {name: Bach to Baby, url: "https://www.bachtobaby.com", cat: baby concerts, venues: "~13 London churches/halls weekly", access: "403; council mirrors (royalgreenwich, southwark presents, fis.wandsworth) easier; check existing 2 entries", priority: 2}
+- {name: Hotsy Totsy Family Raves, url: "https://www.tickettailor.com/events/hotsytotsyraves", cat: rave, venues: Walthamstow, access: "Ticket Tailor 200; few dates", priority: 3}
+- {name: Mark Thompson's Spectacular Science Show, url: "https://mark-thompson.co.uk", cat: science, venues: "The Arts at Marble Arch", access: "200 + rss", priority: 3}
+- {name: Mini Genius Lab, url: "https://feverup.com/m/674657", cat: science, venues: "Tottenham Ct Rd", access: Fever only, priority: 3}
+- {name: Brainiac Live, url: "https://brainiaclive.com", cat: science, venues: "touring; no London 2027 date yet", access: "200 + feed", priority: 3}
+- {name: London Children's Literature Festival, url: "https://londonkidslitfest.org", cat: books, venues: "Barnes/Richmond, late June", access: "403; council mirrors", priority: 3}
+- {name: Kino Kids Cinema Club, url: "https://uppcinema.com/kino-kids-cinema-club/", cat: film, venues: Regent Street Cinema, access: "200 + feed", priority: 3}
+- {name: Waterstones kids events, url: "https://www.waterstones.com/events/search/region/6", cat: books, venues: London branches, access: "403; try Eventbrite", priority: 4}
+- {name: "Tiny Dancers, Gem's Jams, Lanaland, Luna Kids Cinema, New Scientist Live, IWM Big Story Festival", cat: misc, access: "low volume / single venue / unverified", priority: 4}
+- {name: "Unchecked leads", note: "Little Mudlarks, Boppin' Bunnies, Kitchen Jam Tiny Headliners, Everybody Dance Family Disco, Little Disco Company, Lollibops, Nimble Tots, Pop-Up Screens, Invention Rooms (Imperial)"}

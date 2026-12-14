@@ -119,14 +119,9 @@ venues:
   url: https://www.oxfordbachchoir.org/concerts-and-activities/
   tags: [concerts]
   category_hint: concert
-  fetch: {mode: browser}
-  disabled: true
-  health:
-    issue: no_dates
-    verdict: open
-    symptom: disabled
-    note: "No dates on list; RSS feed links /concerts/ pages that carry dates"
-    checked: 2026-11-18
+  extract:
+  - follow_links
+  follow: {link_pattern: '/concerts/[a-z0-9-]+/$', detail: text_range}   # listing has no dates; concert pages carry 'Sunday 21 June 2026, 5:00 pm' text
 - name: Oxford Folk Festival
   url: https://oxfordfolkfestival.com/
   tags: [concerts]
@@ -182,32 +177,26 @@ venues:
   category_hint: concert
   fetch: {mode: browser}
 - name: Oxford Brookes Events
-  url: https://www.oxfordbrookes.ac.uk/events
+  url: https://www.brookes.ac.uk/about-brookes/events
   tags: [talks]
   category_hint: lecture
-  disabled: true
-  health:
-    issue: other
-    verdict: open
-    symptom: disabled
-    note: "oxfordbrookes.ac.uk TLS broken; use brookes.ac.uk/about-brookes/events (dated list)"
-    checked: 2026-11-18
 - name: The Bullingdon
   url: https://www.thebullingdon.co.uk/
   tags: [concerts]
   category_hint: concert
   fetch: {mode: browser}
 - name: New Theatre Oxford
-  url: https://www.atgtickets.com/venues/new-theatre-oxford/
+  url: https://www.atgtickets.com/venues/new-theatre-oxford/whats-on/
   tags: [theatres]
   category_hint: theatre
   disabled: true
   health:
-    issue: other
-    verdict: open
+    issue: bot_wall
+    verdict: wontfix
     symptom: disabled
-    note: "Plain GET of .../new-theatre-oxford/whats-on/ gives 85 dated shows; re-enable with that URL"
+    note: "atgtickets Cloudflare 403s our client (curl gets 200); no bypass; no other dated source found"
     checked: 2026-11-18
+    tried: [alt_url, ticketing]
 - name: Blenheim Palace
   url: https://www.blenheimpalace.com/whats-on/
   tags: [family]
@@ -244,16 +233,9 @@ venues:
     checked: 2026-11-18
     tried: [feed, alt_url]
 - name: Oxford Town Hall
-  url: https://www.oxfordtownhall.co.uk/whats-on/
+  url: https://www.oxfordtownhall.co.uk/whats-on/upcoming-events/
   tags: [concerts]
   category_hint: concert
-  disabled: true
-  health:
-    issue: other
-    verdict: open
-    symptom: disabled
-    note: "Use /whats-on/upcoming-events/ (dated list, plain GET) instead of /whats-on/"
-    checked: 2026-11-18
 - name: University Church of St Mary the Virgin
   url: https://www.universitychurch.ox.ac.uk/events
   tags: [concerts]

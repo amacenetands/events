@@ -30,6 +30,44 @@ _NUMERIC_DATE = re.compile(r"(?<!\d)\d{4}-\d\d-\d\d(?!\d)|(?<![\d.:])\d{1,2}(?P<
 _RANGE_TO_MER = re.compile(r"\s*(?:[–—-]|to)\s*(?:1[0-2]|0?\d)(?:[.:][0-5]\d)?\s?[ap]\.?m\b", re.I)
 # dedicated time field: bare "19.30", "19:30", "19", "19h", "19 ч"
 _FIELD = re.compile(r"^\s*(?P<h>[01]?\d|2[0-3])(?:[.:h](?P<m>[0-5]\d))?\s*(?:h|hrs?|ч\.?)?\s*$", re.I)
+# dedicated time field, whole-string grammar: optional lead word ("с", "в", "from", "until", "начало в"),
+# time(s) joined by a range dash / "to" / "до" or a list separator, optional tz or "часов" tail.
+# A time is "18.30", "18:30", "18 30", "18h", "18", "7pm", or bare "1830" (field only, minutes % 5 == 0).
+_FT = (r"(?:(?P<noon>полуночи|полночи|noon|midnight)|(?P<hh>2[0-3]|[01]\d)(?P<mm>[0-5][05])(?!\d)|(?P<h>2[0-3]|[01]?\d)(?:[.:h ](?P<m>[0-5]\d)(?!\d))?"
+       r"(?:\s?(?P<ap>[ap])\.?m\b\.?)?)")
+_FSEP = r"(?:\s*(?:[–—-]|to|до|,|&|and|и|/)\s*)"
+_FLEAD = r"(?:(?:начало\s+в|начало|from|at|until|till|doors|с|в|от|до|c)\s+)?"
+_FTAIL = r"(?:\s*(?:GMT|BST|UTC|PST|EST|CET|MSK|мск|часов|часа|час|ч\.?|hrs?|h))?"
+_FT_ONE = re.compile(_FT, re.I)
+_FT_ANON = re.sub(r"\?P<\w+>", "", _FT)
+_FIELD_FULL = re.compile(r"^\s*" + _FLEAD + _FT_ANON + r"(?:" + _FSEP + _FT_ANON + r")*" + _FTAIL + r"\s*$", re.I)
+
+
+def _field_times(text: str) -> list[str]:
+    """All times of a dedicated time field written in the whole-string grammar above; [] if it doesn't fit."""
+    text = text.strip()
+    fm = _FIELD_FULL.fullmatch(text)
+    if not fm:
+        return []
+    out: list[str] = []
+    body = re.sub(_FLEAD, "", text, count=1, flags=re.I)
+    for mt in re.finditer(_FT, body, re.I):
+        if mt["noon"]:
+            out.append("00:00" if mt["noon"].lower() in ("полуночи", "полночи", "midnight") else "12:00")
+            continue
+        if mt["hh"]:
+            h, mi, ap = int(mt["hh"]), int(mt["mm"]), None
+        else:
+            h, mi, ap = int(mt["h"]), int(mt["m"] or 0), mt["ap"]
+            if h > 12:
+                ap = None                                  # "13.15pm", "19:30pm": the 24h hour wins
+            if ap:
+                return []                                  # 12h with meridiem (shared "4.30 - 8.30pm"): _scan's job
+        t = to_24h(h, mi, ap)
+        if t is None:
+            return []
+        out.append(t)
+    return out
 
 
 def to_24h(h: int, m: int, ap: str | None) -> str | None:
@@ -52,6 +90,7 @@ def _scan(text: str) -> list[tuple[int, str]]:
         return []
     text = _NUMERIC_DATE.sub(lambda mm: " " * len(mm.group(0)), str(text))
     out: list[tuple[int, str]] = []
+    pm: list[tuple[int, int, str]] = []                  # explicit-pm tokens: (start, end, HH:MM)
     for mt in _TOKEN.finditer(text):
         g = mt.groupdict()
         if g["noon"]:
@@ -82,11 +121,33 @@ def _scan(text: str) -> list[tuple[int, str]]:
                 if st:
                     out.append((mt.start() - 1, st))
         out.append((mt.start(), t))
-    return out
+        if ap and ap.lower().startswith("p"):
+            pm.append((mt.start(), mt.end(), t))
+    return _fix_pm_typo(text, out, pm)
 
 
-def all_times(text: str) -> list[str]:
-    """Every start/end time in text as HH:MM, in order, de-duplicated."""
+# sessions listed in order: "11.30pm and 1.30pm" (RMG family show) is 11:30 then 13:30
+_LIST_SEP = re.compile(r"\s*(?:,|&|and|/)\s*$", re.I)
+
+
+def _fix_pm_typo(text: str, out: list[tuple[int, str]], pm: list[tuple[int, int, str]]) -> list[tuple[int, str]]:
+    """A listed pm session later than the next listed pm session is an am typo when the am reading
+    puts them in order (10–11pm only; a range "10pm–1am" or a pm/am pair is left alone)."""
+    fix: dict[int, str] = {}
+    for (s1, e1, t1), (s2, _e2, t2) in zip(pm, pm[1:]):
+        h = int(t1[:2])
+        if t1 > t2 and 22 <= h <= 23 and f"{h - 12:02d}{t1[2:]}" < t2 and _LIST_SEP.fullmatch(text[e1:s2]):
+            fix[s1] = f"{h - 12:02d}{t1[2:]}"
+    return [(p, fix.get(p, t)) for p, t in out] if fix else out
+
+
+def all_times(text: str, field: bool = False) -> list[str]:
+    """Every start/end time in text as HH:MM, in order, de-duplicated.
+    field=True: text is a dedicated time field, so "18.30 - 19.15", "с 14.00 до 17.00", "в 19.00" also parse."""
+    if field and isinstance(text, str):
+        ft = _field_times(text)
+        if ft:
+            return list(dict.fromkeys(ft))
     return list(dict.fromkeys(t for _, t in sorted(_scan(text))))
 
 
@@ -97,5 +158,5 @@ def parse_time_text(text: str, field: bool = False) -> str | None:
         fm = _FIELD.match(text)
         if fm:
             return to_24h(int(fm["h"]), int(fm["m"] or 0), None)
-    ts = all_times(text)
+    ts = all_times(text, field=field)
     return ts[0] if ts else None

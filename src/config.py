@@ -14,6 +14,7 @@ CLI:  python -m src.config --check [--city london]
 from __future__ import annotations
 
 import copy
+import os
 import warnings
 from datetime import date, timedelta
 from functools import lru_cache
@@ -35,7 +36,7 @@ SourceKind = Literal["jsonld", "microdata", "time_tags", "next_data", "adapter",
                      "follow_links", "spektrix", "ics", "llm"]
 # Values present in the venue files (2026-11-15) + "other". classify maps them to categories.
 CategoryHint = Literal["theatre", "concert", "exhibition", "lecture", "gallery", "kids",
-                       "festival", "comedy", "other"]
+                       "festival", "comedy", "activity", "other"]
 
 
 # ── cities ───────────────────────────────────────────────────────────────────
@@ -155,7 +156,7 @@ class FollowCfg(_Strict):
     """`follow_links` source: the listing hides dates, detail pages ARE the extraction."""
     link_pattern: Optional[str] = None         # None → crawler default (r"/event/")
     max: int = LEGACY_MAX_LINKS
-    detail: Optional[Literal["delfont"]] = None   # named detail parser (src/sources/detail_parsers.py); None = <time datetime>
+    detail: Optional[Literal["delfont", "text_range", "text_date", "num_range", "labeled_dates", "info_labels", "time_text", "multi_session", "green_space"]] = None   # named detail parser (src/sources/detail_parsers.py); None = <time datetime>
 
     _re = field_validator("link_pattern")(_check_regex)
 
@@ -167,6 +168,100 @@ class EnrichCfg(_Strict):
     link_pattern: Optional[str] = None         # only event URLs matching (re.search) are fetched
 
     _re = field_validator("link_pattern")(_check_regex)
+
+
+# ── discovery (src/discover.py): extra entry pages, pagination, sitemap frontier ──
+
+MAX_DISCOVER_PAGES = 20         # hard cap on pages discovered by one rule (paginate / next / load_more)
+FetchModeName = Literal["http", "browser", "browser_stealth"]
+
+
+class PageCfg(_Strict):
+    """One extra entry page of the same source. Fields left out inherit the venue's; an explicit
+    `adapter: null` turns the venue adapter off for this page."""
+    url: str                                    # may contain {YEAR}
+    venue: Optional[str] = None                 # venue of this page's events (multi-venue sites)
+    hint: Optional[str] = None
+    category_hint: Optional[CategoryHint] = None
+    adapter: Optional[dict[str, Any]] = None
+    extract: Optional[list[SourceKind]] = None
+
+
+class PaginateCfg(_Strict):
+    """`?<param>=N` for N = start, start+step, … (max_pages pages); stops on an empty or duplicate page."""
+    param: str = "page"
+    start: int = 2
+    step: int = Field(1, ge=1)
+    max_pages: int = Field(5, ge=1, le=MAX_DISCOVER_PAGES)
+    template: Optional[str] = None             # path-style instead of ?param=: "{url}/page:{n}", "{url}/page/{n}/" ({url} = entry URL minus query/trailing slash)
+
+    @field_validator("template")
+    @classmethod
+    def _tpl(cls, v):
+        if v is not None and "{n}" not in v:
+            raise ValueError("paginate.template must contain {n}")
+        return v
+
+
+class LoadMoreCfg(_Strict):
+    """'Load more' button: the page number sits in `attr` (data-next-page="2"); `url_template`
+    builds the request ({n} page number, {url} entry URL). The next number comes from the fetched
+    page's own `attr`, else n+1; stops on an empty or duplicate page."""
+    attr: str = "data-next-page"
+    url_template: str
+    max_pages: int = Field(5, ge=1, le=MAX_DISCOVER_PAGES)
+
+    @field_validator("url_template")
+    @classmethod
+    def _n(cls, v: str) -> str:
+        if "{n}" not in v:
+            raise ValueError("load_more.url_template must contain {n}")
+        return v
+
+
+class SitemapCfg(_Strict):
+    """sitemap.xml → URL frontier: <loc>s matching `pattern` (re.search), lastmod within
+    `since_days` (entries without lastmod kept), newest lastmod first, at most `max`.
+    `use: links` feeds follow_links (detail pages are the extraction); `use: pages` runs each
+    page through the page sources (`extract`; default [adapter] with `adapter`, else [llm]) with
+    `hint` (+ the page's own title) and `venue`."""
+    url: str
+    pattern: str
+    max: int = Field(100, ge=1, le=1000)
+    since_days: Optional[int] = Field(None, ge=1)
+    index_pattern: Optional[str] = None         # sitemap index: child sitemaps to read (default all, ≤10)
+    use: Literal["links", "pages"] = "links"
+    hint: Optional[str] = None                  # use: pages
+    extract: Optional[list[SourceKind]] = None  # use: pages
+    adapter: Optional[dict[str, Any]] = None    # use: pages — page adapter (e.g. cards over the detail page)
+    venue: Optional[str] = None                 # use: pages — venue of these pages' events
+
+    _re = field_validator("pattern", "index_pattern")(_check_regex)
+
+
+class DiscoverCfg(_Strict):
+    """Optional discovery stage of a venue (pipeline v4 §2.2): more entry pages for the same source."""
+    pages: list[PageCfg] = []
+    paginate: Optional[PaginateCfg] = None
+    next: Optional[str] = None                  # CSS selector of the next-page link (<a>/<link> href)
+    max_pages: int = Field(5, ge=1, le=MAX_DISCOVER_PAGES)   # cap for `next`
+    load_more: Optional[LoadMoreCfg] = None
+    sitemap: list[SitemapCfg] = []
+    mode: Optional[FetchModeName] = None        # fetch mode for discovered pages (default: the venue's)
+
+    @field_validator("pages", mode="before")
+    @classmethod
+    def _pages(cls, v):
+        return [{"url": p} if isinstance(p, str) else p for p in (v or [])]
+
+    @field_validator("sitemap", mode="before")
+    @classmethod
+    def _sitemaps(cls, v):
+        return [] if v is None else [v] if isinstance(v, dict) else v
+
+    @property
+    def active(self) -> bool:
+        return bool(self.pages or self.paginate or self.next or self.load_more or self.sitemap)
 
 
 def _check_days(v: Optional[list[int]]) -> Optional[list[int]]:
@@ -198,6 +293,9 @@ class FixCfg(_Strict):
     keep_title_re: Optional[str] = None        # keep only events whose title matches (case-insensitive)
     byday: Optional[list[int]] = None          # force these weekdays (0=Mon) on every run/series
     weekly: Optional[dict[str, list[int]]] = None   # title regex → weekdays, e.g. {"WordPlay": [4]}
+    # JSON-LD times marked "Z"/"+00:00" are really local wall-clock (Boxpark: "T18:00:00.000Z" for a
+    # 6pm event): drop the zone instead of converting to the city tz (which would add 1h in BST)
+    jsonld_local_time: bool = False
 
     _re = field_validator("url_pattern", "drop_title_re", "keep_title_re")(_check_regex)
     _days = field_validator("byday")(_check_days)
@@ -218,10 +316,10 @@ class FixCfg(_Strict):
 # ── venue health (why a venue yields 0 events; see src/health.py) ─────────────
 
 ISSUES = ("bot_wall", "http_403", "conn_error", "dead_site", "js_rendered", "hub_page", "no_dates",
-          "llm_zero", "adapter_broken", "off_topic", "off_season", "other")
+          "llm_zero", "adapter_broken", "off_topic", "off_season", "no_listing", "other")
 VERDICTS = ("wontfix", "open", "seasonal", "watch")
 TRIED = ("feed", "api", "xhr", "alt_url", "browser", "sitemap", "ticketing", "adapter")
-WONTFIX_ISSUES = ("bot_wall", "http_403", "conn_error", "dead_site", "off_topic")
+WONTFIX_ISSUES = ("bot_wall", "http_403", "conn_error", "dead_site", "off_topic", "no_listing")
 SYMPTOMS = ("blocked", "error", "empty", "zero_events", "disabled")
 
 
@@ -271,6 +369,10 @@ class VenueConfig(_Strict):
     adapter: Optional[dict[str, Any]] = None
     follow: Optional[FollowCfg] = None
     enrich: Optional[EnrichCfg] = None
+    # per-segment LLM path (pipeline v4 §2.3): true forces it, false turns it off, None = env LLM_SEGMENT
+    # (legacy spelling `adapter: {segment: …}` is still read by llm_source.segment_mode)
+    segment: Optional[bool] = None
+    discover: Optional[DiscoverCfg] = None      # extra pages / pagination / sitemap (src/discover.py)
     fix: FixCfg = Field(default_factory=FixCfg)
     disabled: bool = False
     health: Optional[Health] = None
@@ -278,6 +380,22 @@ class VenueConfig(_Strict):
     category_hint: CategoryHint = "other"
     must_determine_venue: bool = False
     cache_version: Optional[str | int] = None
+    venue_id: Optional[str] = None              # registry venue (registry/<city>/venues.yaml); None → derived
+
+    @field_validator("venue_id")
+    @classmethod
+    def _venue_id(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and not re.fullmatch(r"[a-z0-9][a-z0-9-]*", v):
+            raise ValueError(f"venue_id must be a slug [a-z0-9-], got {v!r}")
+        return v
+
+    def registry_venue_id(self) -> Optional[str]:
+        """Compat shim (pipeline v4 §2.1): explicit `venue_id`, else the registry's binding for this
+        source name (scripts/build_registry.py), else None (aggregators, or registry not built)."""
+        if self.venue_id:
+            return self.venue_id
+        from .registry import source_venue_id
+        return source_venue_id(self.name)
 
     @field_validator("hook")
     @classmethod
@@ -297,7 +415,7 @@ class VenueConfig(_Strict):
         """Inverse of from_legacy: the plain dict today's crawler consumes.
         Optional keys are emitted only when set, so `.get(k, default)` behaves as before.
         `hint` (LLM-facing) and `about` (human) are passed as is; `notes` is never emitted.
-        Not emitted (no legacy consumer): city, hook, enrich, fix, health."""
+        Not emitted (no legacy consumer): city, hook, enrich, discover, fix, health, venue_id."""
         d: dict[str, Any] = {"name": self.name, "url": self.url, "category_hint": self.category_hint}
         mode = self.fetch.mode
         d["js_required"] = mode in ("browser", "browser_stealth")
@@ -349,7 +467,7 @@ LEGACY_KEYS = frozenset({
 })
 # v3-native keys accepted as-is (so a partly migrated file still loads).
 NATIVE_KEYS = frozenset({"city", "tags", "about", "hint", "hook", "fetch", "extract", "merge", "follow",
-                         "enrich", "fix", "health"})
+                         "enrich", "discover", "fix", "health", "venue_id", "segment"})
 
 
 def from_legacy(d: dict[str, Any]) -> VenueConfig:
@@ -456,7 +574,12 @@ def load_venues(city: str, *, include_disabled: bool = False,
     want = set(tags or ())
     parked = set(c.parked_tags) - want
     out = []
-    for v in _load_file(str(c.sites_path)):
+    entries = list(_load_file(str(c.sites_path)))
+    extra = os.environ.get("EXTRA_SITES")    # staging file(s) for venue onboarding: "a.yaml:b.yaml"
+    for p in (extra.split(os.pathsep) if extra else ()):
+        if p and Path(p).exists():
+            entries.extend(_load_file(str(Path(p).resolve())))
+    for v in entries:
         if v.skip or (v.disabled and not include_disabled) or not _in_city(v, c):
             continue
         if parked & set(v.tags):

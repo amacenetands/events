@@ -152,3 +152,32 @@ def test_cards_price_and_title_time(price_sel):
 def test_cards_title_time(title, want):
     from src.sources.adapters.cards import _title_time
     assert _title_time(title) == want
+
+
+def test_cards_audience_selector_fulham_palace():
+    # Fulham Palace: tag list per card; the LLM had titled this card from its blurb ("Santa experience")
+    ad = {"kind": "cards", "card": "article", "title": "h1", "date": ".dt", "desc": ".b", "audience": ".tags"}
+    html = ('<article><h1>Santa\'s Winter Garden</h1><ul class="tags"><li>Christmas</li><li>families</li></ul>'
+            '<div class="dt"><time>Friday 20 November 2026</time> - <time>Wednesday 23 December 2026</time>'
+            ' | Fulham Palace</div><div class="b">A truly magical Santa experience</div></article>'
+            '<article><h1>Wreath making</h1><ul class="tags"><li>adults</li></ul>'
+            '<div class="dt">Tuesday 1 December 2026 | 9:45 - 12:15</div></article>')
+    cfg = VenueConfig(name="Cards", url="https://cards.example.org/whatson", adapter=ad)
+    evs = {e.title: e for e in build_events(raws_from_html(html, cfg, _ctx()), cfg, _ctx())}
+    assert set(evs) == {"Santa's Winter Garden", "Wreath making"}
+    santa = evs["Santa's Winter Garden"]
+    assert (santa.kind, santa.date, santa.end_date, santa.audience) == ("run", date(2026, 11, 20), date(2026, 12, 23), "family")
+    assert (evs["Wreath making"].time, evs["Wreath making"].audience) == ("09:45", "adult")
+
+
+def test_json_adapter_raw_body_epoch_ms():
+    import json as _json
+    from src.sources.adapters import get_adapter
+    body = _json.dumps({"upcoming": [], "past": [
+        {"title": "A Christmas Carol", "startDate": 1797170400727, "fullUrl": "/events/a-christmas-carol"},
+        {"title": "Adult Art Showcase", "startDate": "1796403600054", "fullUrl": "/events/adult-art-showcase"}]})
+    site = {"adapter": {"kind": "json", "path": "past.*", "title": "title", "date": "startDate", "url": "fullUrl"}}
+    recs = get_adapter(site).records(body, site)
+    assert [(r.title, r.date, r.url) for r in recs] == [
+        ("A Christmas Carol", "2026-12-13 14:00", "/events/a-christmas-carol"),
+        ("Adult Art Showcase", "2026-12-04 17:00", "/events/adult-art-showcase")]

@@ -236,3 +236,77 @@ def scrape_status_rows(site_names: list[str]) -> list[dict]:
             d["fetched_at"] = None          # placeholder row: never had a good scrape
         out.setdefault(r["site_name"], d)
     return [out[n] for n in names if n in out]
+
+
+# ── per-segment LLM extractions (pipeline v4 §2.3) ────────────────────────────
+# Rows in `extractions` keyed site_name = "<venue>#seg:<key>", content_hash = <key> (hash of
+# the segment text + prompt/logic versions + venue header): an unchanged card is re-used across
+# crawls, whatever else changed on the page. `segment_cache_prune` drops a venue's rows that
+# were not re-used for `days`.
+SEG_SEP = "#seg:"
+
+
+def segment_row_name(venue: str, key: str) -> str:
+    return f"{venue}{SEG_SEP}{key}"
+
+
+def segment_cache_get(venue: str, keys: list[str], prefer: str | None = None,
+                      trusted_empty: tuple[str, ...] = ("haiku", "claude", "deepseek", "claude-api")
+                      ) -> dict[str, tuple[list[dict], str]]:
+    """{key: (event dicts, model)} for the cached segments among `keys` (content hash must match).
+    A non-empty row beats an empty one; `prefer` model first; an empty from an untrusted (weak)
+    model is not a hit."""
+    import json
+    keys = list(dict.fromkeys(keys))
+    out: dict[str, tuple[list[dict], str]] = {}
+    for i in range(0, len(keys), 400):
+        part = keys[i:i + 400]
+        names = [segment_row_name(venue, k) for k in part]
+        q = ",".join("?" * len(names))
+        rows = _conn.execute(f"SELECT site_name, model, content_hash, events_json FROM extractions "
+                             f"WHERE site_name IN ({q})", names).fetchall()
+        for r in sorted(rows, key=lambda r: 0 if r["model"] == prefer else 1):
+            key = r["site_name"].rsplit(SEG_SEP, 1)[1]
+            if r["content_hash"] != key:
+                continue
+            try:
+                evs = json.loads(r["events_json"])
+            except ValueError:
+                continue
+            if not isinstance(evs, list) or (not evs and r["model"] not in trusted_empty):
+                continue
+            if key not in out or (evs and not out[key][0]):
+                out[key] = (evs, r["model"])
+    return out
+
+
+def segment_cache_put(venue: str, results: dict[str, list[dict]], model: str) -> None:
+    """Store one LLM result per segment key (empties too: a card with no event)."""
+    import json
+    now = _now()
+    with _conn:
+        _conn.executemany(
+            """INSERT OR REPLACE INTO extractions(site_name, model, content_hash, events_json, extracted_at, event_count)
+               VALUES(?,?,?,?,?,?)""",
+            [(segment_row_name(venue, k), model, k, json.dumps(v), now, len(v)) for k, v in results.items()])
+
+
+def segment_cache_touch(venue: str, keys: list[str]) -> None:
+    """Mark re-used segment rows as fresh (extracted_at = now) so pruning keeps them."""
+    if not keys:
+        return
+    now = _now()
+    with _conn:
+        _conn.executemany("UPDATE extractions SET extracted_at=? WHERE site_name=?",
+                          [(now, segment_row_name(venue, k)) for k in dict.fromkeys(keys)])
+
+
+def segment_cache_prune(venue: str, days: int = 30) -> int:
+    """Delete this venue's segment rows not written or re-used in the last `days`."""
+    from datetime import timedelta
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    like = venue.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + SEG_SEP + "%"
+    with _conn:
+        cur = _conn.execute("DELETE FROM extractions WHERE site_name LIKE ? ESCAPE '\\' AND extracted_at < ?",
+                            (like, cutoff))
+    return cur.rowcount

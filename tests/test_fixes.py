@@ -219,3 +219,17 @@ def test_keep_title_re():
                  RawEvent(title="Film + Q&A", date_text="21 Nov 2026"),
                  RawEvent(title="Grease Sing-along", date_text="22 Nov 2026"), ctx=ctx)
     assert [e.title for e in evs] == ["Film + Q&A", "Grease Sing-along"] and ctx.stats["fix.keep_title_re"] == 1
+
+
+def test_time_default_is_a_venue_default():
+    from src.config import VenueConfig
+    from src.models import Event
+    from src.venues.fixes import apply_fixes
+    from src.sources.base import SourceCtx
+    from src.config import get_city
+    from datetime import date
+    cfg = VenueConfig(name="TD", url="https://td.example/", fix={"time_default": "19:30"})
+    ctx = SourceCtx(http=None, today=date(2026, 11, 15), window_days=90, city=get_city("london"))
+    e = Event(title="Show", venue="TD", date="2026-11-20", url="https://td.example/x", source="TD", category="theatre")
+    (out,) = apply_fixes(cfg, [e], ctx)
+    assert out.time == "19:30" and out.prov["time"] == "venue_default"
