@@ -399,7 +399,20 @@ async def run_query(
 # CLI
 # ---------------------------------------------------------------------------
 
+class _NoChrome(argparse.Action):
+    """--no-chrome: sets EVENTS_CHROME=0 (chrome-mode venues are skipped, cached body served)."""
+    def __init__(self, option_strings, dest, **kw):
+        super().__init__(option_strings, dest, nargs=0, **kw)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        import os
+        os.environ["EVENTS_CHROME"] = "0"
+        setattr(namespace, self.dest, True)
+
+
 def _add_crawl_flags(p):
+    p.add_argument("--no-chrome", action=_NoChrome, default=False,
+                   help="skip `fetch: {mode: chrome}` venues (no visible Chrome window; same as EVENTS_CHROME=0)")
     p.add_argument("--force-download", action="store_true")
     p.add_argument("--force-parse", action="store_true")
     p.add_argument("--fetch-only", action="store_true", help="fetch HTML to cache only")

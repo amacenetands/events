@@ -29,6 +29,7 @@ from datetime import timedelta
 from ..config import VenueConfig
 from ..models import Event
 from ..normalize import series_kind, weekday_of
+from .collapse import collapse_events
 from ..normalize.urls import is_map_url, is_non_event_url
 
 __all__ = ["apply_fixes", "apply_fixes_stored"]
@@ -145,13 +146,14 @@ def unmap_urls(cfg: VenueConfig, events: list[Event], ctx) -> list[Event]:
     return out
 
 
-def apply_fixes(cfg: VenueConfig, events: list[Event], ctx) -> list[Event]:
-    """Events with the venue's `fix:` block applied (dropped ones removed). Never raises:
-    a failing fix leaves that event as built and logs one error line per venue."""
+def apply_fixes(cfg: VenueConfig, events: list[Event], ctx, collapse: bool = True) -> list[Event]:
+    """Events with the venue's `fix:` block applied (dropped ones removed), then `fix.collapse` over the
+    whole list (collapse=False: per-event fixes only). Never raises: a failing fix leaves that
+    event as built and logs one error line per venue."""
     events = unmap_urls(cfg, events, ctx)
     fx = cfg.fix
     if not (fx.drop_title_re or fx.keep_title_re or fx.url_pattern or fx.time_default or fx.weekly or fx.byday
-            or fx.range_means_weekly):
+            or fx.range_means_weekly or fx.collapse):
         return events
     listing = cfg.resolved_url(ctx.today.year)
     out: list[Event] = []
@@ -166,7 +168,16 @@ def apply_fixes(cfg: VenueConfig, events: list[Event], ctx) -> list[Event]:
             f = e
         if f is not None:
             out.append(f)
-    return out
+    return _collapse(cfg, out, ctx) if collapse else out
+
+
+def _collapse(cfg: VenueConfig, events: list[Event], ctx) -> list[Event]:
+    try:
+        return collapse_events(events, cfg.fix.collapse, ctx)
+    except Exception as ex:   # noqa: BLE001
+        _bump(ctx, "fix.failed")
+        ctx.errors.append(f"{cfg.name}: collapse failed ({type(ex).__name__}: {str(ex)[:80]})")
+        return events
 
 
 
@@ -175,19 +186,26 @@ def apply_fixes_stored(events: list[Event], venues, today, crawl_ids: list[str] 
     """Query-load pass: the `fix:` blocks over stored rows the latest crawl did not rebuild
     (venue disabled, or the row's crawl id is not the city's latest), so kept rows follow the
     current config. Freshly built rows already went through fixes → hooks → enrich and are
-    returned untouched. Order is preserved. Without crawl ids every row counts as not rebuilt."""
+    returned untouched. Order is preserved, except that a venue's collapsed rows sit at its first row. Without crawl ids every row counts as not rebuilt."""
     from types import SimpleNamespace
     by_name = {v.name: v for v in venues}
     ctx = SimpleNamespace(today=today, stats={}, errors=[])
-    out: list[Event] = []
+    out: list[tuple[Event, str | None]] = []    # (event, venue name when it went through fixes)
     for i, e in enumerate(events):
         cfg = by_name.get(e.source)
         fresh = (crawl_ids is not None and latest_crawl is not None and crawl_ids[i] == latest_crawl
                  and cfg is not None and not cfg.disabled)
         if cfg is None:
-            out.append(e)
+            out.append((e, None))
         elif fresh:
-            out.extend(unmap_urls(cfg, [e], ctx))
+            out.extend((x, None) for x in unmap_urls(cfg, [e], ctx))
         else:
-            out.extend(apply_fixes(cfg, [e], ctx))
-    return out
+            out.extend((x, cfg.name) for x in apply_fixes(cfg, [e], ctx, collapse=False))
+    for name in sorted({v for _, v in out if v and by_name[v].fix.collapse}):   # collapse across re-fixed rows
+        pos = [j for j, (_, v) in enumerate(out) if v == name]
+        merged = _collapse(by_name[name], [out[j][0] for j in pos], ctx)
+        if len(merged) != len(pos):             # the venue's rows now sit together at its first row
+            drop = set(pos[1:])
+            out = [x for j, x in enumerate(out) if j not in drop]
+            out[pos[0]:pos[0] + 1] = [(m, name) for m in merged]
+    return [e for e, _ in out]

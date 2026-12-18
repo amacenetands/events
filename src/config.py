@@ -145,11 +145,13 @@ def _check_regex(v: Optional[str]) -> Optional[str]:
 
 class FetchCfg(_Strict):
     """How to fetch the listing page."""
-    mode: Literal["http", "browser", "browser_stealth", "api"] = "http"
-    delay: Optional[float] = None              # seconds to let JS render (browser modes)
+    mode: Literal["http", "browser", "browser_stealth", "chrome", "api"] = "http"
+    delay: Optional[float] = None              # seconds to let JS render (browser modes; chrome = visible real Chrome, src/fetch/chrome.py)
     wait_for: Optional[str] = None             # CSS selector to await (browser modes)
     remove_selectors: list[str] = []           # stripped before reduction/extraction
     gap: Optional[float] = None                # s between fetch starts on this host (fetch layer default 1.0)
+    light: Optional[bool] = None               # chrome mode: abort image/media/font/ping (None = EVENTS_CHROME_LIGHT / global default; false = opt out)
+    settle: Optional[Literal["fixed", "adaptive"]] = None  # chrome mode: how to wait for the DOM (None = EVENTS_CHROME_SETTLE / adaptive; fixed = legacy networkidle + fixed settle)
 
 
 class FollowCfg(_Strict):
@@ -173,7 +175,7 @@ class EnrichCfg(_Strict):
 # ── discovery (src/discover.py): extra entry pages, pagination, sitemap frontier ──
 
 MAX_DISCOVER_PAGES = 20         # hard cap on pages discovered by one rule (paginate / next / load_more)
-FetchModeName = Literal["http", "browser", "browser_stealth"]
+FetchModeName = Literal["http", "browser", "browser_stealth", "chrome"]
 
 
 class PageCfg(_Strict):
@@ -278,6 +280,42 @@ class RangeWeeklyCfg(_Strict):
     _re = field_validator("title_re")(_check_regex)
 
 
+class CollapseRule(_Strict):
+    """Merge repeated dated sessions of one programme into one event (src/venues/collapse.py)."""
+    title_re: Optional[str] = None             # events this rule applies to (re.search, i); None = all
+    key_re: Optional[str] = None               # group 1 (or (?P<key>)) = grouping key; default normalized title
+    into: str = "auto"                         # registered strategy: run | weekly | auto | <plugin>
+    min_dates: int = Field(2, ge=2)            # distinct dates needed to merge
+    max_span_days: Optional[int] = Field(None, ge=1)   # longer spans stay unmerged (None = no cap)
+    title: Optional[str] = None                # merged title template: {title} {key}; default key / earliest title
+
+    _re = field_validator("title_re", "key_re")(_check_regex)
+
+    @field_validator("into")
+    @classmethod
+    def _into(cls, v: str) -> str:
+        from .venues.collapse import COLLAPSERS
+        if v not in COLLAPSERS:
+            raise ValueError(f"unknown collapse strategy {v!r}; registered: {sorted(COLLAPSERS)}")
+        return v
+
+    @field_validator("title")
+    @classmethod
+    def _tpl(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None:
+            try:
+                v.format(title="t", key="k")
+            except (KeyError, IndexError, ValueError) as e:
+                raise ValueError(f"invalid title template {v!r}: {e!r}; use {{title}} / {{key}}") from e
+        return v
+
+    @model_validator(mode="after")
+    def _key_group(self) -> "CollapseRule":
+        if self.key_re and re.compile(self.key_re).groups == 0:
+            raise ValueError(f"key_re {self.key_re!r} needs a capture group (group 1 or (?P<key>...))")
+        return self
+
+
 class FixCfg(_Strict):
     """Declarative post-build fixes, applied by src/venues/fixes.apply_fixes (date_order: in build).
     `weekly` keys are regexes matched with re.search (case-insensitive) — anchor with ^ for a
@@ -296,6 +334,9 @@ class FixCfg(_Strict):
     # JSON-LD times marked "Z"/"+00:00" are really local wall-clock (Boxpark: "T18:00:00.000Z" for a
     # 6pm event): drop the zone instead of converting to the city tz (which would add 1h in BST)
     jsonld_local_time: bool = False
+    # merge repeated dated sessions into one event, per venue; first matching rule claims an event
+    # (src/venues/collapse.py). Runs after every per-event fix above.
+    collapse: list[CollapseRule] = []
 
     _re = field_validator("url_pattern", "drop_title_re", "keep_title_re")(_check_regex)
     _days = field_validator("byday")(_check_days)
@@ -318,7 +359,7 @@ class FixCfg(_Strict):
 ISSUES = ("bot_wall", "http_403", "conn_error", "dead_site", "js_rendered", "hub_page", "no_dates",
           "llm_zero", "adapter_broken", "off_topic", "off_season", "no_listing", "other")
 VERDICTS = ("wontfix", "open", "seasonal", "watch")
-TRIED = ("feed", "api", "xhr", "alt_url", "browser", "sitemap", "ticketing", "adapter")
+TRIED = ("feed", "api", "xhr", "alt_url", "browser", "chrome", "sitemap", "ticketing", "adapter")
 WONTFIX_ISSUES = ("bot_wall", "http_403", "conn_error", "dead_site", "off_topic", "no_listing")
 SYMPTOMS = ("blocked", "error", "empty", "zero_events", "disabled")
 
@@ -418,9 +459,11 @@ class VenueConfig(_Strict):
         Not emitted (no legacy consumer): city, hook, enrich, discover, fix, health, venue_id."""
         d: dict[str, Any] = {"name": self.name, "url": self.url, "category_hint": self.category_hint}
         mode = self.fetch.mode
-        d["js_required"] = mode in ("browser", "browser_stealth")
+        d["js_required"] = mode in ("browser", "browser_stealth", "chrome")
         if mode == "browser_stealth":
             d["stealth"] = True
+        elif mode == "chrome":
+            d["chrome"] = True          # no legacy consumer reads it; from_legacy ignores it too
         if self.fetch.remove_selectors:
             d["remove_selectors"] = list(self.fetch.remove_selectors)
         if self.fetch.delay is not None:
@@ -461,7 +504,7 @@ def derived_map(name: str, city_display: str) -> str:
 # the crawler reads but no entry sets yet (delay, wait_for, cache_version).
 LEGACY_KEYS = frozenset({
     "name", "url", "map", "type", "must_determine_venue", "category_hint", "js_required",
-    "stealth", "skip", "disabled", "pipeline", "notes", "remove_selectors", "weight",
+    "stealth", "chrome", "skip", "disabled", "pipeline", "notes", "remove_selectors", "weight",
     "follow_event_links", "link_pattern", "max_links", "adapter",
     "delay", "wait_for", "cache_version",
 })
@@ -488,7 +531,9 @@ def from_legacy(d: dict[str, Any]) -> VenueConfig:
             out[k] = bool(d[k])
 
     fetch = dict(out.get("fetch") or {})
-    if d.get("stealth"):
+    if d.get("chrome"):
+        fetch["mode"] = "chrome"
+    elif d.get("stealth"):
         fetch["mode"] = "browser_stealth"
     elif d.get("js_required"):
         fetch["mode"] = "browser"

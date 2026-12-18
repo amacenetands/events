@@ -24,25 +24,27 @@ venues:
 - name: Arts Theatre Cambridge
   url: https://www.artstheatre.co.uk/whats-on
   category_hint: theatre
-  disabled: true
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: 'Cloudflare ''Just a moment'' challenge on whats-on; no feed found'
-    checked: 2026-11-18
-    tried: [feed, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, alt_url, chrome]
 - name: Fitzwilliam Museum Events
-  url: https://fitzmuseum.cam.ac.uk/events
+  url: https://tickets.museums.cam.ac.uk/events
   category_hint: exhibition
-  disabled: true
+  fetch:
+    mode: chrome
+    wait_for: .tn-prod-list-item
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: 'Hub page only; events on tickets.museums.cam.ac.uk (Incapsula wall)'
-    checked: 2026-11-18
-    tried: [ticketing, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Real listing is TNEW ticketing site; JS-loaded so wait_for list items; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [ticketing, alt_url, chrome]
 - name: Fitzwilliam Museum Exhibitions
   url: https://fitzmuseum.cam.ac.uk/plan-your-visit/exhibitions
   category_hint: exhibition
@@ -217,18 +219,18 @@ venues:
   hint: 'Public events only: skip alumni dinners, reunions, gatherings, donor/legacy events, admissions and schools visit
     days, and members-only events.'
 - name: Wimpole Estate (National Trust)
-  url: https://www.nationaltrust.org.uk/visit/cambridgeshire/wimpole-estate/whats-on
+  url: https://www.nationaltrust.org.uk/visit/cambridgeshire/wimpole-estate/events
   tags:
   - family
   category_hint: other
-  disabled: true
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: 'whats-on 404s, parent page behind Radware challenge; no NT feed'
-    checked: 2026-11-18
-    tried: [alt_url, feed]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders /events listing (old /whats-on 404s); live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, feed, chrome]
 - name: Anglesey Abbey (National Trust)
   url: https://www.nationaltrust.org.uk/visit/cambridgeshire/anglesey-abbey-gardens-and-lordship-of-bottisham/whats-on
   tags:
@@ -237,11 +239,11 @@ venues:
   disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
+    verdict: open
     symptom: disabled
-    note: 'Radware ''verifying your browser'' challenge; no NT feed/API'
-    checked: 2026-11-18
-    tried: [alt_url, feed]
+    note: Chrome loads /events but 0 events extracted (thin page); old /whats-on 404s
+    checked: 2026-12-17
+    tried: [alt_url, feed, chrome]
 - name: Visit Cambridge What's On
   url: https://www.visitcambridge.org/whats-on/
   category_hint: other

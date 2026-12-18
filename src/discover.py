@@ -383,16 +383,17 @@ async def discover_all(venues: list, entries: dict[str, FetchResult], *, client,
     vsem = asyncio.Semaphore(CONCURRENCY)
     todo = [v for v in venues if v.discover is not None and v.discover.active and v.name in entries]
     out: dict[str, Discovery] = {}
-    browser = False
+    browser = chrome = False
 
     async def one(cfg) -> None:
-        nonlocal browser
+        nonlocal browser, chrome
 
         async def get(url: str, mode: str) -> FetchResult:
-            nonlocal browser
+            nonlocal browser, chrome
             if offline:
                 return cached_result(cfg, today, url=url)
             browser = browser or mode in ("browser", "browser_stealth")
+            chrome = chrome or mode == "chrome"
             try:
                 return await fetch_venue(cfg, client=client, force=force, throttle=th, today=today,
                                          _slot=slot, url=url, mode=mode)
@@ -415,6 +416,9 @@ async def discover_all(venues: list, entries: dict[str, FetchResult], *, client,
         if browser:
             from .fetch.browser import close_browser
             await close_browser()
+        if chrome:
+            from .fetch.chrome import close_chrome
+            await close_chrome()
     return out
 
 

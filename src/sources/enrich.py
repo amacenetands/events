@@ -41,7 +41,7 @@ PRICE_LINES = 60            # lines after the title searched for a price without
 WEEKLY_MIN = 0.75           # share of a weekday pattern's dates the page must list
 SPARSE_MAX = 12             # sparse sessions up to this many become dated instances
 FIELDS = ("time", "price", "sessions")
-BROWSER_MODES = ("browser", "browser_stealth")
+BROWSER_MODES = ("browser", "browser_stealth", "chrome")
 _WD = re.compile(r"\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?(?![a-z])"
                  r"|(?<![а-яё])(?:пн|вт|ср|чт|пт|сб|вс|понедельник|вторник|сред[аыу]|четверг|"
                  r"пятниц[аыу]|суббот[аыу]|воскресень[еяю])(?![а-яё])", re.I)

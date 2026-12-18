@@ -48,7 +48,7 @@ Edit `/Users/dtonkonog/code/london_events/sites/london.yaml` (or `sites/moscow.y
   url: https://venue.co.uk/whats-on/
   tags: [family]             # optional: family, museums, theatres, evening, daytime
   category_hint: concert     # theatre | concert | exhibition | lecture | gallery | kids | festival | comedy | other
-  fetch: {mode: browser}     # omit for plain http; browser / browser_stealth for JS sites
+  fetch: {mode: browser}     # omit for plain http; browser / browser_stealth for JS sites; chrome = visible real Chrome for bot walls (needs a person once; skipped by --no-chrome / EVENTS_CHROME=0)
   hint: "Times are on the detail page"   # optional, sent to the LLM: format/what to skip only
   about: "Brief human description"       # never sent to the LLM
 ```

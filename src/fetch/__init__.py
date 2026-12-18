@@ -17,7 +17,10 @@ Consumer wiring contract:
 - `fr.url` (final URL after redirects) is the base for resolving links.
 
 Behaviour:
-- `cfg.fetch.mode` picks the fetcher in FETCHERS (http | browser | browser_stealth | api).
+- `cfg.fetch.mode` picks the fetcher in FETCHERS (http | browser | browser_stealth | chrome | api).
+  `chrome` renders in a visible real Google Chrome with a persistent profile (src/fetch/chrome.py);
+  `EVENTS_CHROME=0` / `crawl --no-chrome` disables it (ERROR, no network, cached fallback applies).
+  `cfg.fetch.light` (None = on; EVENTS_CHROME_LIGHT=0/1) aborts image/media/font/ping requests per page.
   `api` returns OK with body "" and no network (status 'api' recorded for the report).
 - Cache = `scrapes` table. A stored good body younger than `ttl_hours` (default
   DOWNLOAD_TTL_DAYS) is returned as NOT_MODIFIED (note "cache fresh") unless `force`.
@@ -28,9 +31,9 @@ Behaviour:
 - Status of every fetch is written to scrapes.status/status_at/note (see report.py).
 - Per-host politeness: fetch starts on one host are >= `cfg.fetch.gap` (default
   HOST_GAP) apart; throttle waits happen before taking a concurrency slot.
-  `cfg.fetch.delay` is only the browser post-load settle time.
-- Asyncio state is per call: a throttle per fetch_all, and the shared browser is closed
-  at the end of fetch_all when any browser venue ran — safe across asyncio.run calls.
+  `cfg.fetch.delay` is only the browser post-load settle time. chrome venues default to a 5s gap.
+- Asyncio state is per call: a throttle per fetch_all, and the shared browser / chrome context
+  is closed at the end of fetch_all when any browser / chrome venue ran — safe across asyncio.run calls.
 """
 from __future__ import annotations
 
@@ -77,16 +80,25 @@ async def _f_browser_stealth(cfg, url, **_) -> FetchResult:
     return await _browser(cfg, url, True)
 
 
+async def _f_chrome(cfg, url, **_) -> FetchResult:
+    from .chrome import fetch_chrome
+    f = cfg.fetch
+    return await fetch_chrome(url, wait_for=f.wait_for, remove_selectors=list(f.remove_selectors),
+                              delay=f.delay, light=f.light, settle=f.settle)
+
+
 async def _f_api(cfg, url, **_) -> FetchResult:
     return FetchResult(FetchStatus.OK, body="", url=url, note="api")
 
 _BROWSER_MODES = ("browser", "browser_stealth")
+CHROME_GAP = 5.0                   # s per-host gap default for chrome venues
 
 
 FETCHERS: dict[str, Fetcher] = {
     "http": _f_http,
     "browser": _f_browser,
     "browser_stealth": _f_browser_stealth,
+    "chrome": _f_chrome,
     "api": _f_api,
 }
 
@@ -156,12 +168,14 @@ async def fetch_venue(cfg, *, client: httpx.AsyncClient | None, force: bool = Fa
                 note=f"cache fresh ({age:.1f}h <= {ttl:g}h)",
             )
 
-    gap = cfg.fetch.gap if cfg.fetch.gap is not None else HOST_GAP
-    await (throttle or HostThrottle()).wait(url, gap)
+    gap = cfg.fetch.gap if cfg.fetch.gap is not None else (CHROME_GAP if mode == "chrome" else HOST_GAP)
+    from .chrome import chrome_enabled
+    if not (mode == "chrome" and not chrome_enabled()):   # disabled chrome: no network, no wait
+        await (throttle or HostThrottle()).wait(url, gap)
     cond = dict(etag=row.get("etag"), last_modified=row.get("last_modified")) if good and not force else {}
 
     async def do_fetch() -> FetchResult:
-        if mode in _BROWSER_MODES:           # fetch_browser times itself inside its page slot
+        if mode in _BROWSER_MODES or mode == "chrome":   # these time themselves inside their page slot
             return await fetcher(cfg, url, client=client, **cond)
         try:
             return await asyncio.wait_for(fetcher(cfg, url, client=client, **cond), VENUE_TIMEOUT)
@@ -247,6 +261,9 @@ async def fetch_all(venues: list, *, client: httpx.AsyncClient | None, force: bo
         if any(v.fetch.mode in _BROWSER_MODES for v in uniq):
             from .browser import close_browser
             await close_browser()
+        if any(v.fetch.mode == "chrome" for v in uniq):
+            from .chrome import close_chrome
+            await close_chrome()
     return {v.name: out[v.name] for v in uniq if v.name in out}
 
 

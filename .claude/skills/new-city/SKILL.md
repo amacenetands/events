@@ -133,7 +133,7 @@ Accept: `OK` (≥ 3 records, ≥ 80% with a parseable date). Only then add the `
 to the venue, and re-run `main.py crawl --city <city> --test-site "<venue name>" --parse-only`.
 Inline JSON blobs: `{kind: json, script: …, path: …, title: …, date: …}` (src/sources/adapters/README.md).
 Systematic date/time quirks go in `fix:` (`date_order`, `time_default`, `range_means_weekly`,
-`weekly`, `drop_title_re`, `url_pattern`), not in code.
+`weekly`, `drop_title_re`, `url_pattern`, `collapse` for one-row-per-day listings: docs/venue-hooks.md), not in code.
 
 ## 5. Mini gold set (at least 5 venues, up to 10)
 

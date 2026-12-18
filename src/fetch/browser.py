@@ -134,9 +134,11 @@ async def render(page, url: str, *, wait_for: str | None, remove_selectors: list
     return html, code, page.url, "; ".join(notes)
 
 
-def classify_rendered(html: str, code: int | None, final_url: str, note: str = "") -> FetchResult:
-    """Status for a rendered page: walls first (any status), then HTTP errors, then EMPTY."""
-    pre = f"browser HTTP {code}" if code is not None else "browser"
+def classify_rendered(html: str, code: int | None, final_url: str, note: str = "",
+                      label: str = "browser") -> FetchResult:
+    """Status for a rendered page: walls first (any status), then HTTP errors, then EMPTY.
+    `label` prefixes the note (the chrome fetcher passes "chrome")."""
+    pre = f"{label} HTTP {code}" if code is not None else label
     note = f"{pre}; {note}" if note else pre
     base = dict(url=final_url, content_type="text/html", fetched_at=datetime.now(timezone.utc),
                 http_code=code)

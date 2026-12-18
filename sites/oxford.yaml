@@ -189,26 +189,26 @@ venues:
   url: https://www.atgtickets.com/venues/new-theatre-oxford/whats-on/
   tags: [theatres]
   category_hint: theatre
-  disabled: true
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: "atgtickets Cloudflare 403s our client (curl gets 200); no bypass; no other dated source found"
-    checked: 2026-11-18
-    tried: [alt_url, ticketing]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, ticketing, chrome]
 - name: Blenheim Palace
   url: https://www.blenheimpalace.com/whats-on/
   tags: [family]
   category_hint: other
-  disabled: true
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: "Cloudflare challenge on page, feed and sitemap; no alt found"
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Bot wall blocks headless; real Chrome loads listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Curzon Oxford
   url: https://www.curzon.com/venues/oxford/
   tags: [cinema]
@@ -216,22 +216,22 @@ venues:
   disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
+    verdict: open
     symptom: disabled
-    note: "Cloudflare challenge on page and sitemap; no alt found"
-    checked: 2026-11-18
-    tried: [sitemap, alt_url, api]
+    note: Chrome loads; date-pinned URL yields 1 film only; not worth enabling
+    checked: 2026-12-17
+    tried: [sitemap, alt_url, api, chrome]
 - name: Oxford Mail What's On
   url: https://www.oxfordmail.co.uk/whats-on/
   category_hint: other
   disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
+    verdict: open
     symptom: disabled
-    note: "Azure WAF 403 on page and RSS; no alt found"
-    checked: 2026-11-18
-    tried: [feed, alt_url]
+    note: Chrome loads site root but /whats-on/ 404; no listing URL found
+    checked: 2026-12-17
+    tried: [feed, alt_url, chrome]
 - name: Oxford Town Hall
   url: https://www.oxfordtownhall.co.uk/whats-on/upcoming-events/
   tags: [concerts]
@@ -311,8 +311,8 @@ venues:
   disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
+    verdict: open
     symptom: disabled
-    note: "Cloudflare block on page and /feed/; no alt found"
-    checked: 2026-11-18
-    tried: [feed, alt_url]
+    note: Chrome loads pub homepage; no events listing on the page
+    checked: 2026-12-17
+    tried: [feed, alt_url, chrome]

@@ -225,11 +225,11 @@ venues:
   disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
+    verdict: open
     symptom: disabled
-    note: "Cloudflare challenge ('Just a moment'); sitemap 403, no feed/API"
-    checked: 2026-11-18
-    tried: [feed, api, alt_url]
+    note: Chrome loads page but film tiles have no dates or times; 0 events
+    checked: 2026-12-17
+    tried: [feed, api, alt_url, chrome]
 - name: Odeon Bournemouth
   url: https://www.odeon.co.uk/cinemas/bournemouth-bh2/
   type: cinema
@@ -237,11 +237,11 @@ venues:
   disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
+    verdict: open
     symptom: disabled
-    note: "403 with challenge page; sitemap/RSS also 403; no feed/API"
-    checked: 2026-11-18
-    tried: [feed, api, alt_url]
+    note: Chrome loads; day-specific showtimes yield only 1 event; not worth enabling
+    checked: 2026-12-17
+    tried: [feed, api, alt_url, chrome]
 - name: Museum of East Dorset
   url: https://www.museumofeastdorset.co.uk/
   tags: [museums]

@@ -46,7 +46,7 @@ async def fetch_detail(url: str, cfg: "VenueConfig", ctx, sem: asyncio.Semaphore
                        throttle: "HostThrottle | None" = None, gap: float = 0.0,
                        browser: str | None = None) -> tuple[str, str] | None:
     """(html, final url) from the page cache, else fetched via `ctx.http` — or rendered when
-    `browser` is "browser"/"browser_stealth" — and cached when it is a real page; None on
+    `browser` is "browser"/"browser_stealth"/"chrome" — and cached when it is a real page; None on
     any failure. `ctx.force` re-downloads unless offline. The caller closes the browser."""
     get, put = get or cache_get, put or cache_put
     cached = get(url, ctx.force and not ctx.offline)
@@ -59,7 +59,8 @@ async def fetch_detail(url: str, cfg: "VenueConfig", ctx, sem: asyncio.Semaphore
     if throttle is not None:
         await throttle.wait(url, gap)
     if browser:
-        return await _rendered(url, cfg, ctx, sem, prefix, put, browser == "browser_stealth")
+        return await _rendered(url, cfg, ctx, sem, prefix, put, browser == "browser_stealth",
+                               browser == "chrome")
     r = None
     async with sem:
         for hdrs in (HEADERS, MINIMAL_HEADERS):     # plain-UA retry on disconnect / 5xx / bare 403 (as fetch_http)
@@ -84,13 +85,19 @@ async def fetch_detail(url: str, cfg: "VenueConfig", ctx, sem: asyncio.Semaphore
     return r.text, str(r.url)
 
 
-async def _rendered(url, cfg, ctx, sem, prefix: str, put: CachePut, stealth: bool) -> tuple[str, str] | None:
-    from .browser import fetch_browser
+async def _rendered(url, cfg, ctx, sem, prefix: str, put: CachePut, stealth: bool,
+                    chrome: bool = False) -> tuple[str, str] | None:
     from .types import FetchStatus
     async with sem:
         f = cfg.fetch
-        fr = await fetch_browser(url, stealth=stealth, wait_for=f.wait_for,
-                                 remove_selectors=list(f.remove_selectors), delay=f.delay)
+        if chrome:
+            from .chrome import fetch_chrome
+            fr = await fetch_chrome(url, wait_for=f.wait_for, remove_selectors=list(f.remove_selectors),
+                                    delay=f.delay, settle=f.settle)
+        else:
+            from .browser import fetch_browser
+            fr = await fetch_browser(url, stealth=stealth, wait_for=f.wait_for,
+                                     remove_selectors=list(f.remove_selectors), delay=f.delay)
     if fr.status is FetchStatus.BLOCKED:
         _bump(ctx, f"{prefix}.blocked")
         return None

@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 __all__ = ["VenueHook", "VENUE_HOOKS", "venue_hook", "load_venue_hooks", "hook_for", "run_hook", "STAGES"]
 
 STAGES = ("pre_fetch", "pre_source", "post_raw", "post_build", "post_enrich")
-_NOT_HOOKS = frozenset({"fixes"})          # modules in this package that are not venue hooks
+_NOT_HOOKS = frozenset({"fixes", "collapse"})          # modules in this package that are not venue hooks
 
 
 class VenueHook:

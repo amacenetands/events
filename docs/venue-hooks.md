@@ -8,9 +8,26 @@ Pick the first that works:
 2. **`fix:`** — a deterministic rule on built events (src/venues/fixes.py, one place):
    `drop_title_re`, `url_pattern`, `time_default`, `date_order`, `byday`, `weekly`
    (`{"^WordPlay": [4]}`), `range_means_weekly` (`true`, or `{min_days, title_re}` to accept bare
-   same-weekday range ends). Only encode facts you have verified (page or user), with a YAML comment
+   same-weekday range ends), `collapse` (list of rules merging a venue's one-row-per-day listings
+   into one event; see below). Only encode facts you have verified (page or user), with a YAML comment
    saying where they came from. A guess (e.g. inferring Thursdays from a Thu–Thu range) is worse
    than `sessions_known=False`, which the digest shows as "check days".
+   `collapse` (src/venues/collapse.py; runs after the per-event fixes, and in `apply_fixes_stored`):
+   ```yaml
+   fix:
+     collapse:                      # in order; an event goes to the first rule whose title_re matches
+     - title_re: ^Bubble            # optional scope (re.search, case-insensitive); default all events
+       key_re: ^(.*?)\s*[-–]\s*\d    # optional grouping key = group 1 / (?P<key>); default normalized title
+       into: auto                   # run | weekly | auto (weekly if <= 2 weekdays at a 7-day cadence, else run)
+       min_dates: 2                 # distinct dates needed (default 2)
+       max_span_days: 120           # longer spans stay as listed (default: no cap)
+       title: "{key}"               # optional merged-title template ({title}, {key})
+   ```
+   Only one-off / expanded single-date rows merge; runs and real series are never touched. Merged
+   rows carry flag `collapsed:N`; counter `fix.collapsed`. The default global rule (tidy.collapse_series:
+   >= 3 dates of one title, not strictly weekly) still runs on everything left. A new strategy is one
+   function in src/venues/collapse.py: `@collapser("name") def _x(group: list[Event], rule) -> Event`
+   (then `into: name` validates at config load).
 3. **A parser** — the page has structure the generic sources miss: write an adapter
    (src/sources/adapters/venues/, `adapter: {kind: ...}`), not a hook.
 4. **A hook** — only when 1–3 cannot express it and you have a fixture proving the need:

@@ -9,14 +9,14 @@ venues:
   category_hint: kids
   must_determine_venue: true
   about: Official London events aggregator — curated family picks, craft workshops, festivals
-  skip: true
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Cloudflare challenge on page, feed and sitemap; no feed/API found
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Primary Times London
   url: https://www.primarytimes.co.uk/south_london/listings/
   tags:
@@ -82,11 +82,11 @@ venues:
   about: HTML is behind a Cloudflare challenge (403) - not bypassed. https://londonist.com/feed is fetchable RSS but is a general news/article feed (no event dates or venues, no kids category feed) and no rss source kind exists, so not crawled.
   health:
     issue: bot_wall
-    verdict: wontfix
+    verdict: open
     symptom: disabled
-    note: Cloudflare on pages; /feed is generic news RSS without event dates
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    note: Chrome loads site root but /london/kids 404; no kids listing URL found
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Southbank Centre
   url: https://www.southbankcentre.co.uk/whats-on
   tags:
@@ -94,8 +94,14 @@ venues:
   weight: 3
   type: arts-centre
   category_hint: concert
+  fix:
+    weekly:              # user-verified Fridays, 2026-11-15 (page not crawlable)
+      ^WordPlay:
+      - 4
+  hint: Flag family/kids events.
+  about: Covers Royal Festival Hall, Queen Elizabeth Hall, Purcell Room.
   fetch:
-    mode: browser
+    mode: chrome
     remove_selectors:
     - header.c-global-header
     - nav.c-global-nav
@@ -104,20 +110,13 @@ venues:
     - '#onetrust-consent-sdk'
     - .onetrust-pc-dark-filter
     - a.c-btn.c-btn--skip-link
-  fix:
-    weekly:              # user-verified Fridays, 2026-11-15 (page not crawlable)
-      ^WordPlay:
-      - 4
-  hint: Flag family/kids events.
-  about: Covers Royal Festival Hall, Queen Elizabeth Hall, Purcell Room.
-  disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Cloudflare challenge on page, feed, sitemap; no alt found
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Cloudflare walls headless; real Chrome loads listing, 23 events live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Barbican
   adapter: {kind: spektrix, client: barbicancentre, domain: spektrix.barbican.org.uk, search_url: 'https://www.barbican.org.uk/search?search={query}'}   # v3: Spektrix API replaces llm (was spektrix.detected_unlisted)
   url: https://www.barbican.org.uk/whats-on
@@ -599,8 +598,9 @@ venues:
     issue: hub_page
     verdict: open
     symptom: zero_events
-    note: "/whats-on now 404; listing moved to /exhibitions-events (plain GET CF-challenged, use browser)"
-    checked: 2026-11-18
+    note: Chrome loads site but /whats-on and /whats-on/events 404 (restructure); find new URL
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Wallace Collection
   url: https://www.wallacecollection.org/whats-on/events/
   tags:
@@ -714,16 +714,10 @@ venues:
   type: museum
   category_hint: exhibition
   fetch:
-    mode: browser
-    remove_selectors:
-    - .wt-cli-cookie-bar-container
-    - '#cookie-law-info-bar'
-    - '#cliSettingsPopup'
-    - .cli-modal-backdrop
-    - '#parallax-guide'
-    - .page-heading-background
-    - .site-section-about
-    - .footer
+    mode: chrome
+    remove_selectors: [.wt-cli-cookie-bar-container, '#cookie-law-info-bar', '#cliSettingsPopup',
+      .cli-modal-backdrop, '#parallax-guide', .page-heading-background, .site-section-about,
+      .footer]
   hint: Always flag family/kids.
   about: Great for family events — gardens + aquarium + music collection.
   # 2026-12-12: 'Load more' (data-next-page=2) GETs admin-ajax.php?action=getEvents&page=N (theme JS);
@@ -731,6 +725,13 @@ venues:
   discover:
     mode: http
     load_more: {attr: data-next-page, url_template: 'https://www.horniman.ac.uk/wp-admin/admin-ajax.php?action=getEvents&page={n}', max_pages: 5}
+  health:
+    issue: js_rendered
+    verdict: watch
+    symptom: empty
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Wellcome Collection
   url: https://wellcomecollection.org/whats-on
   tags:
@@ -853,23 +854,19 @@ venues:
   type: museum
   category_hint: exhibition
   fetch:
-    mode: browser
-    remove_selectors:
-    - ._cookie-banner_w8dtt_1
-    - header
-    - footer
-    - ._body-overlay_w8dtt_79
+    mode: chrome
+    remove_selectors: [._cookie-banner_w8dtt_1, header, footer, ._body-overlay_w8dtt_79]
   hint: Flag family/kids.
   about: Has lates events, special exhibitions, kids events — distinguish all three.
-  disabled: true
   health:
     issue: js_rendered
-    verdict: open
-    symptom: disabled
-    note: Plain GET ok but event grid shows 'Loading...'; find AEM JSON endpoint
-    checked: 2026-11-18
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Science Museum
-  url: https://my.sciencemuseum.org.uk/events?view=calendar
+  url: https://my.sciencemuseum.org.uk/events?view=list
   tags:
   - family
   - museums
@@ -877,20 +874,24 @@ venues:
   type: museum
   category_hint: exhibition
   must_determine_venue: true
-  fetch:
-    mode: browser
-    remove_selectors:
-    - .banner
   hint: Flag family/kids events.
   about: Ticketing calendar subdomain (main site Imperva-blocked).
-  disabled: true
+  fetch:
+    mode: chrome
+    delay: 8
+    remove_selectors:
+    - .banner
+  fix:
+    collapse:
+    - into: auto      # one row per session day -> one run (or weekly series) per programme
+      min_dates: 2
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Incapsula block page on my.sciencemuseum.org.uk incl. feed/sitemap
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Imperva walls headless; real Chrome renders list view after delay; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: V&A
   url: https://www.vam.ac.uk/whatson
   tags:
@@ -1140,6 +1141,13 @@ venues:
     - .footer-text
     - .header-text
   about: Tower of London — lunchtime concerts and special events
+  health:
+    issue: js_rendered
+    verdict: open
+    symptom: empty
+    note: Chrome loads calendar page but listing is empty (430 chars of intro)
+    checked: 2026-12-17
+    tried: [chrome]
 - name: St Botolph without Aldgate
   url: https://www.stbotolphs.org.uk/church-life/lunchtime-recitals
   tags:
@@ -1199,8 +1207,9 @@ venues:
     issue: js_rendered
     verdict: open
     symptom: blocked
-    note: "Bot-wall flag likely false positive (ally.ac script); plain GET 200 is nav only, events JS-loaded"
-    checked: 2026-11-18
+    note: Interactive bot wall persisted 20s in real Chrome; needs a human click
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Trinity Laban
   url: https://www.trinitylaban.ac.uk/whats-on-performance/
   tags:
@@ -1276,22 +1285,21 @@ venues:
   - daytime
   type: gallery
   category_hint: concert
+  about: Leicester Square — lunchtime talks, gallery events, occasional concerts
   fetch:
-    mode: browser
+    mode: chrome
     remove_selectors:
     - '#cookie-alert'
     - .cf-cookie-error
     - .cf-header
     - .cf-error-footer
-  about: Leicester Square — lunchtime talks, gallery events, occasional concerts
-  disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Cloudflare challenge on page, feed, sitemap; no alt found
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Cloudflare blocks headless; real Chrome loads listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Handel & Hendrix in London
   url: https://handelhendrix.org/whats-on
   tags:
@@ -1487,14 +1495,14 @@ venues:
   category_hint: theatre
   about: Chiswick (near Turnham Green) — 95-seat studio above Tabard pub, new writing, musicals, comedy previews,
     regular year-round programme
-  skip: true
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Vercel Security Checkpoint (429) on page, feed, sitemap
-    checked: 2026-11-18
-    tried: [feed, sitemap]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, chrome]
 - name: Hogarth's House
   url: https://hogarthshouse.org/events-exhibitions/
   tags:
@@ -1611,21 +1619,21 @@ venues:
   - family
   type: garden
   category_hint: kids
+  about: Seasonal events, family activities — often worth picking even if not strictly one-off
   fetch:
+    mode: chrome
     remove_selectors:
     - .site-header
     - nav#block-mainnavigation-2
     - '#block-announcementblock'
     - .footer
-  about: Seasonal events, family activities — often worth picking even if not strictly one-off
-  disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Cloudflare challenge on page, feed, sitemap; no alt found
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Bot wall blocks headless; real Chrome loads listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Tower Hamlets Arts
   url: https://www.towerhamletsarts.org.uk/?guide=Events
   tags:
@@ -1933,23 +1941,22 @@ venues:
   - museums
   type: museum
   category_hint: exhibition
+  about: ltmuseum.co.uk uses Cloudflare, blocks all scrapers. Covent Garden — weekly under-5 sessions, half-term
+    programmes, Depot open days.
   fetch:
-    mode: browser
+    mode: chrome
     remove_selectors:
     - '#unsupported-browser-alert'
     - .GlobalNav-module__main___jfEt2
     - .eds-structure__header
     - .eds-structure__drawer
-  about: ltmuseum.co.uk uses Cloudflare, blocks all scrapers. Covent Garden — weekly under-5 sessions, half-term
-    programmes, Depot open days.
-  disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: 403 anti-bot (captcha) on page, feed, sitemap
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Bot wall blocks headless; real Chrome loads listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Sir John Soane's Museum
   url: https://www.soane.org/whats-on
   tags:
@@ -2144,29 +2151,23 @@ venues:
     note: "whats-on is overview; events at iwm.org.uk/events (plain GET 403) need browser mode"
     checked: 2026-11-18
 - name: UCL Events
-  url: https://www.ucl.ac.uk/events
+  url: https://www.ucl.ac.uk/events/all-events
   tags:
   - family
   type: university
   fetch:
-    remove_selectors:
-    - .header
-    - .breadcrumb
-    - '#block-heroblock'
-    - '#block-views-block-banner-alerts-block-1'
-    - .pre-footer
-    - .footer
-    - noscript
+    mode: chrome
+    remove_selectors: [.header, .breadcrumb, '#block-heroblock', '#block-views-block-banner-alerts-block-1',
+      .pre-footer, .footer, noscript]
   about: University College London — public talks, seminars, exhibitions, performances across all disciplines. Free,
     open to public.
-  disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Cloudflare challenge on page, feed, sitemap; no alt found
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Goldsmiths Events
   url: https://www.gold.ac.uk/events/
   tags:
@@ -2402,24 +2403,19 @@ venues:
   type: church
   category_hint: concert
   fetch:
-    remove_selectors:
-    - .elementor-location-header
-    - .elementor-location-footer
-    - .skip-link
-    - .elementor-widget-search-form
-    - .elementor-widget-posts
-    - .elementor-nav-menu--burger
+    mode: chrome
+    remove_selectors: [.elementor-location-header, .elementor-location-footer, .skip-link,
+      .elementor-widget-search-form, .elementor-widget-posts, .elementor-nav-menu--burger]
   hint: 'Poppy McGhee''s ''Music for the Community: In the Moment'' (welcoming families with young children and
     those with dementia). is_family=true, is_kids=true.'
   about: Bedford Park W4 — community concerts incl.
-  disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Security verification page (401); feed and sitemap same
-    checked: 2026-11-18
-    tried: [feed, sitemap]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, chrome]
 - name: 21 Soho
   url: https://www.21-soho.com/whats-on
   tags:
@@ -2477,17 +2473,15 @@ venues:
   tags:
   - evening
   category_hint: concert
-  fetch:
-    mode: browser
+  fetch: {mode: chrome}
   about: 'Iconic Soho jazz club since 1959 — 2 shows nightly [test: no]'
-  disabled: true
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Cloudflare challenge on page, feed, sitemap; no alt found
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Vortex Jazz Club
   url: https://www.vortexjazz.co.uk/venue/vortex-jazz-club/1000/
   tags:
@@ -2548,13 +2542,21 @@ venues:
   about: 'Shoreditch warehouse — indie + electronic [test: no]'
 - name: The Lexington
   url: https://thelexington.co.uk/events.php
-  adapter: {kind: cards, card: div.grid-item, title: .event-title, date: .event-date, link: a.link-box, desc: .gig-label}
+  adapter: {kind: cards, card: article.event-card, title: .event-title, date: .event-date, link: .event-title a, desc: .event-label}
   extract:
   - adapter
   tags:
   - evening
   category_hint: concert
   about: 'Islington pub with upstairs venue — indie, rock, folk [test: no]'
+  fetch: {mode: chrome}
+  health:
+    issue: js_rendered
+    verdict: watch
+    symptom: empty
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Shacklewell Arms
   url: https://dice.fm/venue/the-shacklewell-arms-z82z
   tags:
@@ -2612,20 +2614,19 @@ venues:
   category_hint: theatre
   about: 'Iconic LGBTQ+ cabaret venue Vauxhall — drag, burlesque, Sunday cabaret [test: no]'
 - name: Bethnal Green Working Men's Club
-  url: https://www.bgwmc.com/whats-on
+  url: https://workersplaytime.net/THISWEEK.htm
   tags:
   - evening
   category_hint: theatre
-  fetch:
-    mode: browser
+  fetch: {mode: chrome}
   about: 'East End queer cabaret/drag/burlesque — eclectic, inclusive [test: no]'
   health:
     issue: bot_wall
-    verdict: wontfix
+    verdict: watch
     symptom: error
-    note: "bgwmc.com/whats-on 404; domain now redirects to workersplaytime.net (401 Security Verification)"
-    checked: 2026-11-18
-    tried: [alt_url, feed, sitemap]
+    note: Site moved to workersplaytime.net; THISWEEK.htm lists upcoming events; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, feed, sitemap, chrome]
 - name: Underbelly Boulevard
   url: https://underbellyboulevard.com/tickets
   tags:
@@ -2663,27 +2664,29 @@ venues:
   tags:
   - theatres
   category_hint: theatre
-  fetch:
-    mode: browser
+  fetch: {mode: chrome}
   about: '122-seat Victorian music hall Highgate — musicals & new writing [test: no]'
   health:
     issue: bot_wall
-    verdict: open
+    verdict: watch
     symptom: blocked
-    note: "Ticketsolve behind Queue-it/403; venue homepage upstairsatthegatehouse.com lists dated shows"
-    checked: 2026-11-18
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Hen and Chickens Theatre
   url: https://unrestrictedview.co.uk/events
   tags:
   - theatres
   category_hint: theatre
   about: '54-seat above pub Highbury Corner — Pub Theatre of the Year 2024 [test: yes]'
+  fetch: {mode: chrome}
   health:
     issue: js_rendered
-    verdict: open
-    symptom: empty
-    note: "React/Lovable SPA with Supabase backend; query public REST endpoint from bundle"
-    checked: 2026-11-18
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Rosemary Branch Theatre
   url: https://www.rosemarybranchtheatre.co.uk/theatre
   tags:
@@ -2735,8 +2738,9 @@ venues:
     issue: js_rendered
     verdict: open
     symptom: blocked
-    note: "Plain GET 200 (no wall); listing via LineUpNow calendar-loader plugin; find JSON"
-    checked: 2026-11-18
+    note: Chrome loads page but listing has no event text (images); 0 events
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Theatro Technis
   url: https://www.theatrotechnis.com/whatson
   tags:
@@ -2756,14 +2760,14 @@ venues:
   - theatres
   category_hint: theatre
   about: '150-seat Hoxton/Islington — versatile studio & main house [test: no]'
-  disabled: true
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Security verification page (401); feed and sitemap same
-    checked: 2026-11-18
-    tried: [feed, sitemap]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, chrome]
 - name: Bridewell Theatre
   url: https://sbf.org.uk/whats-on/category/theatre
   tags:
@@ -2840,80 +2844,84 @@ venues:
   discover:
     sitemap: {url: 'https://jkcomedyclub.co.uk/sitemap-index.xml', pattern: '/comedy-show/[^/?#]+/?$', max: 150, use: pages, extract: [jsonld]}
   about: '4 West End pub-venues (Soho/Covent Garden/Leicester Sq/Piccadilly) — daily shows from £7 [test: yes]'
+  fetch: {mode: chrome}
+  health:
+    issue: js_rendered
+    verdict: watch
+    symptom: empty
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Camden Comedy Club
   url: https://camdencomedyclub.com/whats-on/
   tags:
   - evening
   category_hint: comedy
-  fetch:
-    mode: browser
+  fetch: {mode: chrome}
   about: 'Camden High Street dedicated comedy club — 7 nights a week [test: yes]'
   health:
     issue: js_rendered
     verdict: watch
-    symptom: empty
-    note: "Plain GET 285 chars; browser render yields 16 dated events; last run flagged empty"
-    checked: 2026-11-18
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Adelphi Theatre
   url: https://lwtheatres.co.uk/theatres/adelphi/whats-on/
   tags:
   - theatres
   category_hint: theatre
-  fetch:
-    mode: browser
+  fetch: {mode: chrome}
   about: 'LW West End theatre — Back to the Future, Comedy About Spies [test: yes]'
   health:
     issue: http_403
-    verdict: wontfix
+    verdict: watch
     symptom: error
-    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Cambridge Theatre
   url: https://lwtheatres.co.uk/theatres/cambridge/whats-on/
   tags:
   - theatres
   category_hint: theatre
-  fetch:
-    mode: browser
+  fetch: {mode: chrome}
   about: 'LW West End theatre — home of Matilda The Musical [test: yes]'
   health:
     issue: http_403
-    verdict: wontfix
+    verdict: watch
     symptom: error
-    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Gillian Lynne Theatre
   url: https://lwtheatres.co.uk/theatres/gillian-lynne/whats-on/
   tags:
   - theatres
   category_hint: theatre
-  fetch:
-    mode: browser
+  fetch: {mode: chrome}
   about: 'LW West End theatre Covent Garden [test: yes]'
   health:
     issue: http_403
-    verdict: wontfix
+    verdict: watch
     symptom: error
-    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: His Majesty's Theatre
   url: https://lwtheatres.co.uk/theatres/his-majestys/whats-on/
   tags:
   - theatres
   category_hint: theatre
-  fetch:
-    mode: browser
+  fetch: {mode: chrome}
   about: 'LW West End theatre Haymarket — Phantom of the Opera [test: yes]'
   health:
     issue: http_403
-    verdict: wontfix
+    verdict: watch
     symptom: error
-    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: London Palladium
   url: https://lwtheatres.co.uk/theatres/london-palladium/whats-on/
   tags:
@@ -2923,27 +2931,26 @@ venues:
     mode: browser
   about: 'LW iconic 2,286-seat West End venue — concerts, musicals, variety [test: yes]'
   health:
-    issue: http_403
-    verdict: wontfix
+    issue: other
+    verdict: open
     symptom: error
-    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    note: Chrome loads lwtheatres but /london-palladium and /palladium whats-on 404
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Theatre Royal Drury Lane
   url: https://lwtheatres.co.uk/theatres/theatre-royal-drury-lane/whats-on/
   tags:
   - theatres
   category_hint: theatre
-  fetch:
-    mode: browser
+  fetch: {mode: chrome}
   about: 'LW historic West End theatre [test: yes]'
   health:
     issue: http_403
-    verdict: wontfix
+    verdict: watch
     symptom: error
-    note: "CloudFront WAF 403 on plain+browser; sitemap/feed also 403; earlier cache had events"
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Gielgud Theatre
   url: https://www.delfontmackintosh.co.uk/theatres/gielgud-theatre
   tags:
@@ -3189,14 +3196,14 @@ venues:
   - theatres
   category_hint: theatre
   about: 'Independent 550-seat West End — home of The Mousetrap since 1974 [test: yes]'
-  disabled: true
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Cloudflare challenge on themousetrap.com page, feed, sitemap
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Shaftesbury Theatre
   url: https://www.shaftesburytheatre.com/
   tags:
@@ -3215,16 +3222,15 @@ venues:
   - theatres
   weight: 3
   category_hint: theatre
-  fetch:
-    mode: browser
+  fetch: {mode: chrome}
   about: 'Three auditoria (Olivier/Lyttelton/Dorfman) South Bank — major producing house [test: yes]'
   health:
     issue: http_403
-    verdict: wontfix
+    verdict: watch
     symptom: error
-    note: "CloudFront WAF 403 on plain+browser; sitemap also 403; earlier cache had events"
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Old Vic
   url: https://www.oldvictheatre.com/
   tags:
@@ -3245,17 +3251,15 @@ venues:
   tags:
   - theatres
   category_hint: theatre
-  fetch:
-    mode: browser
   about: 'Major subsidised theatre — The Cut, Waterloo [test: yes]'
-  disabled: true
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Cloudflare challenge on page, feed, sitemap; no alt found
-    checked: 2026-11-18
-    tried: [feed, sitemap, alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Bot wall blocks headless; real Chrome loads listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, alt_url, chrome]
 - name: Royal Court Theatre
   adapter: {kind: spektrix, client: royalcourt, domain: tickets.royalcourttheatre.com, window_days: 365}   # v3: Spektrix API replaces llm (was spektrix.detected_unlisted)
   url: https://royalcourttheatre.com/whats-on/
@@ -3445,14 +3449,14 @@ venues:
   - theatres
   category_hint: theatre
   about: 'Multi-award-winning 50-seat pub theatre — Earl''s Court [test: yes]'
-  disabled: true
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Vercel Security Checkpoint (429) on page, feed, sitemap
-    checked: 2026-11-18
-    tried: [feed, sitemap]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [feed, sitemap, chrome]
 - name: The Yard Theatre
   url: https://theyardtheatre.co.uk/
   tags:
@@ -3666,11 +3670,11 @@ venues:
   about: 'Immersive/fringe venue under Waterloo — theatre, club nights [test: yes]'
   health:
     issue: bot_wall
-    verdict: wontfix
+    verdict: open
     symptom: empty
-    note: Wix page, only ticket links; booking.clubnvrlnd.com has security check
-    checked: 2026-11-18
-    tried: [alt_url, ticketing]
+    note: Chrome loads whats-on but only image/ticket tiles (781 chars); no event text
+    checked: 2026-12-17
+    tried: [alt_url, ticketing, chrome]
 - name: Half Moon Theatre
   url: https://www.halfmoon.org.uk/whats-on/
   tags:
@@ -4142,6 +4146,13 @@ venues:
   type: cultural-venue
   category_hint: concert
   about: Camden jazz/soul/hip-hop live venue; server-rendered, very large list (date block Wed|18|Nov + Tickets and Info), ~250+ upcoming; JSON-LD BarOrPub only; includes DJ club nights
+  health:
+    issue: bot_wall
+    verdict: open
+    symptom: blocked
+    note: Chrome loads Nuxt page but listing is not in DOM; 0 events; alt URL no better
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Cecil Sharp House (EFDSS)
   url: https://www.folkengland.org/whats-on
   tags:
@@ -4463,27 +4474,36 @@ venues:
     tried: [alt_url]
 # london_batch_2.yaml
 - name: The Postal Museum
-  skip: true
   health: {issue: bot_wall, verdict: open, symptom: blocked, note: 'plain UA 403 on page and sitemap.xml; browser mode also 403', checked: 2026-12-13, tried: [browser, sitemap]}
   url: https://www.postalmuseum.org/whats-on/
   venue_id: the-postal-museum
   tags: [family, museums]
   type: museum
   category_hint: exhibition
-  fetch:
-    mode: browser
   about: Postal Museum and Mail Rail, Phoenix Place WC1
+  fetch: {mode: chrome}
+  health:
+    issue: bot_wall
+    verdict: watch
+    symptom: blocked
+    note: Bot wall blocks headless; real Chrome loads listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Dulwich Picture Gallery
-  skip: true
-  health: {issue: bot_wall, verdict: open, symptom: blocked, note: 'plain UA 403 on page and sitemap.xml; browser mode also 403', checked: 2026-12-13, tried: [browser, sitemap]}
-  url: https://dulwichpicturegallery.org.uk/whats-on/
+  url: https://www.dulwichpicturegallery.org.uk/whats-on/
   venue_id: dulwich-picture-gallery
   tags: [family, museums]
   type: museum
   category_hint: gallery
-  fetch:
-    mode: browser
+  fetch: {mode: chrome}
   about: Dulwich Picture Gallery, Gallery Road SE21
+  health:
+    issue: bot_wall
+    verdict: watch
+    symptom: blocked
+    note: www host serves whats-on in real Chrome; bare host gets CF 1014; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [browser, sitemap, chrome]
 - name: Quentin Blake Centre for Illustration
   url: https://qbcentre.org.uk/whats-on/categories/events
   venue_id: quentin-blake-centre-for-illustration
@@ -4529,6 +4549,14 @@ venues:
   type: theatre
   category_hint: theatre
   about: Peckham theatre/cultural venue — festive family show, youth shows, workshops
+  fetch: {mode: chrome}
+  health:
+    issue: js_rendered
+    verdict: watch
+    symptom: empty
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [chrome]
 - name: Peckhamplex
   venue_id: peckhamplex
   url: https://www.peckhamplex.london/
@@ -4588,15 +4616,15 @@ venues:
   - music
   type: church
   category_hint: concert
-  skip: true
   about: St Paul's Church Covent Garden (the Actors' Church) — carol sing-alongs, concerts
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
-    symptom: disabled
-    note: Vercel security checkpoint on actorschurch.org, no content for plain bot UA
-    checked: 2026-12-14
-    tried: [alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, chrome]
 - name: Quaker Centre
   url: https://www.quaker.org.uk/news-and-events/events
   venue_id: quaker-centre
@@ -4621,15 +4649,15 @@ venues:
   - classical
   type: church
   category_hint: concert
-  skip: true
   about: Priory church EC1; free Thursday lunchtime concerts are listed via City Music Society (already crawled). Own site /diary and /events are JS weekly calendar; only seasonal static pages (/christmas-2026).
+  fetch: {mode: chrome}
   health:
     issue: js_rendered
-    verdict: open
-    symptom: disabled
-    note: /diary is a JS calendar (empty HTML); /events past only; concerts via City Music Society
-    checked: 2026-12-13
-    tried: [alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, chrome]
 # london_batch_5.yaml
 - name: Bloomsbury Theatre
   url: https://www.bloomsburytheatre.com/events
@@ -4662,21 +4690,21 @@ venues:
     max: 30
   about: Royal Opera House, Covent Garden (roh.org.uk now redirects to rbo.org.uk) — opera, ballet, family Sundays, cinema relays
 - name: Royal Albert Hall
-  url: https://www.royalalberthall.com/tickets/
+  url: https://www.royalalberthall.com/tickets/series/children-and-families
   venue_id: royal-albert-hall
   tags:
   - family
   type: concert-hall
   category_hint: concert
-  skip: true
+  fetch: {mode: chrome}
   about: South Kensington concert hall — Cirque du Soleil, classical, Christmas shows, family events
   health:
     issue: bot_wall
-    verdict: open
+    verdict: watch
     symptom: blocked
-    note: Imperva/Incapsula; honest-UA GET returns 302 redirect loop to itself with visid_incap cookie, no...
-    checked: 2026-12-13
-    tried: [alt_url]
+    note: Imperva wall; fixed by fetch mode chrome (visible real Chrome), live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, chrome]
 # london_batch_6.yaml
 - name: BOXPARK Wembley
   url: https://www.boxpark.co.uk/venues/wembley/events
@@ -4715,6 +4743,14 @@ venues:
       use: pages
       extract: [jsonld]
       since_days: 30
+  fetch: {mode: chrome}
+  health:
+    issue: js_rendered
+    verdict: watch
+    symptom: empty
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [chrome]
 - name: London Eye Pier
   url: https://www.thamesrockets.com/
   venue_id: london-eye-pier
@@ -4775,37 +4811,37 @@ venues:
     max: 20
   about: Barnes SW13 — wetland nature reserve; family fun days, Friday Froglets, bird walks, workshops.
 - name: Morden Hall Park
-  url: https://www.nationaltrust.org.uk/visit/london/morden-hall-park/whats-on
+  url: https://www.nationaltrust.org.uk/visit/london/morden-hall-park/events
   venue_id: morden-hall-park
   tags:
   - family
   type: park
   category_hint: kids
-  skip: true
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
+    verdict: watch
     symptom: blocked
-    note: NT site serves Radware challenge to plain UA and browser mode
-    checked: 2026-12-13
-    tried: [alt_url]
+    note: Real Chrome renders /events listing (old /whats-on 404s); live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, chrome]
   about: National Trust parkland, Morden SM4 — seasonal family trails, Father Christmas, walks.
 - name: London Zoo
-  url: https://www.zsl.org/zsl-london-zoo/whats-on
+  url: https://www.londonzoo.org/plan-your-visit/events
   venue_id: london-zoo
   tags:
   - family
   type: park
   category_hint: kids
-  skip: true
+  about: Regent's Park NW1 — ZSL zoo; seasonal Christmas / Santa / holiday events.
+  fetch: {mode: chrome}
   health:
     issue: bot_wall
-    verdict: wontfix
+    verdict: watch
     symptom: blocked
-    note: zsl.org returns 403 to honest UA on every path
-    checked: 2026-12-13
-    tried: [alt_url]
-  about: Regent's Park NW1 — ZSL zoo; seasonal Christmas / Santa / holiday events.
+    note: Bot wall blocks headless; real Chrome loads listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, chrome]
 - name: Battersea Park
   url: https://batterseapark.org/activities/
   venue_id: battersea-park
@@ -4818,9 +4854,9 @@ venues:
     issue: no_dates
     verdict: open
     symptom: empty
-    note: Park site has no events page; Children's Zoo etc. are separate operators
-    checked: 2026-12-13
-    tried: [alt_url]
+    note: Chrome loads page but it is static park info; no dated events
+    checked: 2026-12-17
+    tried: [alt_url, chrome]
   about: Wandsworth/Battersea SW11 — council park; events run by third parties (Children's Zoo, fairs).
 # london_batch_8.yaml
 - name: Old Royal Naval College

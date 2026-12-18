@@ -17,7 +17,7 @@ Steps when user asks to add a new venue to the events pipeline:
   url: https://venue.co.uk/whats-on/
   tags: [family]             # optional: family, museums, theatres, evening, daytime
   category_hint: concert     # theatre | concert | exhibition | lecture | gallery | kids | festival | comedy | other
-  fetch: {mode: browser}     # omit for plain http; browser / browser_stealth for JS sites
+  fetch: {mode: browser}     # omit for plain http; browser / browser_stealth for JS sites; chrome = real Chrome (off-screen window, 4 parallel pages) for bot walls (may need a person once: EVENTS_CHROME_WINDOW=visible; skipped by --no-chrome / EVENTS_CHROME=0; images/media/fonts are aborted by default, `fetch: {mode: chrome, light: false}` opts a venue out, EVENTS_CHROME_LIGHT=0 turns it off globally; settle is adaptive, `settle: fixed` opts a venue out; EVENTS_CHROME_PAGES=N, EVENTS_CHROME_WINDOW=visible|offscreen)
   hint: "Times are on the detail page"   # optional, sent to the LLM: format/what to skip only
   about: "Brief human description"       # never sent to the LLM
 ```
@@ -31,7 +31,7 @@ venv/bin/python scripts/validate_venues.py --city <city> --venue "Venue Name" --
 
 `--probe` also prints the ticketing platform, JSON-LD event count, feeds and a fetch/extract
 suggestion (`--url URL` probes a page before it has an entry). If 403 / bot wall: look for a
-feed or platform API first; `fetch: {mode: browser}` only helps JS-rendered pages, not walls.
+feed or platform API first; `fetch: {mode: browser}` only helps JS-rendered pages, not walls; as a last resort `fetch: {mode: chrome}` (real Chrome, persistent profile, a person passes the challenge once with EVENTS_CHROME_WINDOW=visible).
 
 ## 3. Generate remove_selectors
 

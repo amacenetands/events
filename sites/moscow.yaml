@@ -35,14 +35,15 @@ venues:
   category_hint: concert
   about: Modern hall near Kremlin, Varvarka St. RU. Jazz sub-filter /events/?genre=jazz.
 - name: Дом союзов (Колонный зал)
-  url: https://domsojuzov.ru/afisha/
+  url: https://domsojuzov.ru/events
+  fetch: {mode: chrome}
   health:
     issue: other
-    verdict: open
-    symptom: error
-    note: 'unreachable from crawl host 2026-11-18; fix idea: find current afisha (old 404)'
-    checked: 2026-11-18
-    tried: [alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, chrome]
   tags:
   - moscow
   type: concert-hall
@@ -412,12 +413,12 @@ venues:
 - name: Галерея «Электрозавод»
   url: https://elektrozavod.org/
   health:
-    issue: conn_error
-    verdict: wontfix
-    symptom: error
-    note: 'ERR_CONNECTION_RESET via browser fallback; page empty; no alt found'
-    checked: 2026-11-18
-    tried: [alt_url, browser]
+    issue: js_rendered
+    verdict: open
+    symptom: empty
+    note: Chrome gets HTTP 200 with empty body; no content to extract
+    checked: 2026-12-17
+    tried: [alt_url, browser, chrome]
   tags:
   - moscow
   type: venue
@@ -595,13 +596,14 @@ venues:
   about: Lectures on Russian/Soviet art, Lavrushinsky. RU. Nuxt SPA shell confirmed.
 - name: Курилка Гутенберга
   url: https://kurilka-gutenberga-events.timepad.ru/events/
+  fetch: {mode: chrome}
   health:
-    issue: conn_error
+    issue: bot_wall
     verdict: watch
-    symptom: error
-    note: 'ConnectError only on 09-13; Timepad HTML cached with events; recrawl'
-    checked: 2026-11-18
-    tried: [alt_url]
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, chrome]
   tags:
   - moscow
   type: venue
@@ -626,13 +628,14 @@ venues:
   about: Largest public library; lectures on history/literature/music. RU. Afisha w/ dates+rooms.
 - name: Библиотека №19 им. Достоевского
   url: https://biblioteka-im-f-m-dostoev.timepad.ru/events/
+  fetch: {mode: chrome}
   health:
-    issue: conn_error
+    issue: bot_wall
     verdict: watch
-    symptom: error
-    note: 'ConnectError only on 09-13; Timepad HTML cached with events; recrawl'
-    checked: 2026-11-18
-    tried: [alt_url]
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, chrome]
   tags:
   - moscow
   type: library
@@ -706,12 +709,12 @@ venues:
 - name: Книжный фестиваль «Красная площадь»
   url: https://events.bookfestival.ru/2026/
   health:
-    issue: conn_error
-    verdict: seasonal
-    symptom: error
-    note: 'ConnectError on /2026/ subdomain; June festival; recheck for 2027 URL'
-    checked: 2026-11-18
-    tried: [alt_url]
+    issue: js_rendered
+    verdict: open
+    symptom: empty
+    note: Chrome gets HTTP 200 with empty body on program page; festival off-season
+    checked: 2026-12-17
+    tried: [alt_url, chrome]
   tags:
   - moscow
   type: venue
@@ -720,13 +723,14 @@ venues:
   about: Book fest on Red Square, runs early June. RU. 800+ events w/ DD.MM.YYYY timestamps. Year in URL.
 - name: Фестиваль «Интермузей»
   url: https://intermuseum.culture.ru/public_program
+  fetch: {mode: chrome}
   health:
     issue: js_rendered
-    verdict: open
-    symptom: empty
-    note: '403 from crawl host 2026-11-18; fix idea: culture.ru JSON XHR'
-    checked: 2026-11-18
-    tried: [alt_url]
+    verdict: watch
+    symptom: blocked
+    note: Real Chrome renders listing; live-tested 2026-12-17
+    checked: 2026-12-17
+    tried: [alt_url, chrome]
   tags:
   - moscow
   type: museum
@@ -774,12 +778,12 @@ venues:
 - name: Ночь музеев в Москве
   url: https://museumnight.culture.ru/
   health:
-    issue: bot_wall
-    verdict: wontfix
+    issue: conn_error
+    verdict: open
     symptom: disabled
-    note: 'culture.ru anti-bot timeout; yearly one-night event; no feed found'
-    checked: 2026-11-18
-    tried: [alt_url, browser]
+    note: culture.ru connection times out in real Chrome (likely geo-block)
+    checked: 2026-12-17
+    tried: [alt_url, browser, chrome]
   tags:
   - moscow
   type: museum
@@ -793,12 +797,12 @@ venues:
 - name: Ночь искусств в Москве
   url: https://artnight.culture.ru/
   health:
-    issue: bot_wall
-    verdict: wontfix
+    issue: conn_error
+    verdict: open
     symptom: disabled
-    note: 'culture.ru anti-bot timeout; yearly one-night event; no feed found'
-    checked: 2026-11-18
-    tried: [alt_url, browser]
+    note: culture.ru connection times out in real Chrome (likely geo-block)
+    checked: 2026-12-17
+    tried: [alt_url, browser, chrome]
   tags:
   - moscow
   type: venue

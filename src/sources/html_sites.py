@@ -302,6 +302,9 @@ async def crawl_sites(
                                    for v in venues):
                 from ..fetch.browser import close_browser      # enrich rendered detail pages
                 await close_browser()
+            if not offline and any(v.enrich and v.enrich.fields and v.fetch.mode == "chrome" for v in venues):
+                from ..fetch.chrome import close_chrome
+                await close_chrome()
 
     for cfg, (evs, st) in zip(venues, results):
         res.events.extend(evs)

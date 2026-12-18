@@ -11,13 +11,13 @@ health:
   symptom: disabled        # disabled/skip venues: always `disabled`; active: blocked|error|empty|zero_events (stale is not recordable)
   note: Cloudflare JS challenge; no feed/API found   # <=100 chars
   checked: 2026-11-18      # date assessed (YYYY-MM-DD)
-  tried: [feed, api, xhr, alt_url, browser]          # required when verdict=wontfix
+  tried: [feed, api, xhr, alt_url, browser, chrome]          # required when verdict=wontfix
   recheck: 2027-05-18      # optional; default checked + {wontfix:180, open:30, seasonal:90, watch:30} days
 ```
 ISSUES: bot_wall, http_403, conn_error, dead_site, js_rendered, hub_page, no_dates, llm_zero,
 adapter_broken, off_topic, off_season, other.
 VERDICTS: wontfix, open, seasonal, watch.
-TRIED vocab: feed, api, xhr, alt_url, browser, sitemap, ticketing, adapter (free extra strings allowed but warn).
+TRIED vocab: feed, api, xhr, alt_url, browser, chrome, sitemap, ticketing, adapter (free extra strings allowed but warn).
 Loader rules (config.py, pydantic): unknown issue/verdict -> error; wontfix requires non-empty tried;
 wontfix allowed only for issue in {bot_wall, http_403, conn_error, dead_site, off_topic}; note <=100 chars;
 
@@ -54,3 +54,9 @@ Exit 1 if NEW or FIXED? non-empty, else 0.
 2. `venv/bin/python scripts/validate_venues.py --triage --city all --probe-disabled` → only NEW / FIXED? / RECHECK / INVALID rows; KNOWN is a count.
 3. `--triage --agent --city <c>` → YAML worklist; hand to Sonnet agents to fix or re-diagnose (update `health`, `checked` = today).
 Symptom matching is coarse: fetch_fail={blocked,error}, no_yield={empty,zero_events}, disabled; `stale` matches any active symptom.
+
+## Fetch mode: chrome
+`fetch: {mode: chrome}` renders in the user's real, headful Google Chrome (src/fetch/chrome.py; real Chrome in headless mode is blocked by these walls). Launch: `open -g -n -a "Google Chrome"` with an off-screen window + `--remote-debugging-port`, then CDP; persistent profile `~/.cache/london_events/chrome-profile`. We quit only the Chrome we launched (by pid, only if it uses our profile). A closed browser is relaunched once and the fetch retried.
+Knobs (env): `EVENTS_CHROME_WINDOW=offscreen|visible` (visible when a person must pass a challenge), `EVENTS_CHROME_PAGES=N` concurrent pages (default 4; never two on one host), `EVENTS_CHROME_PROFILE`, `EVENTS_CHROME_CDP=<url>` (attach to your own Chrome, never closed), `EVENTS_CHROME_CHALLENGE_WAIT`, `EVENTS_CHROME_LIGHT`, `EVENTS_CHROME_SETTLE=adaptive|fixed`, `EVENTS_CHROME=0` (off).
+Light mode is on by default: per-page `page.route` aborts image/media/font/ping only (never document/xhr/fetch/script/stylesheet; walls need their scripts). Opt out per venue with `fetch: {mode: chrome, light: false}`, globally with `EVENTS_CHROME_LIGHT=0`.
+Settle is adaptive by default: poll text length / link count / height every 0.3 s until stable 1 s with nothing in flight (min 0.5 s, max 13 s). `fetch.delay` or `fetch: {mode: chrome, settle: fixed}` restores the legacy networkidle + fixed 3 s.

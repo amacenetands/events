@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 from . import registry
 from .classify import _norm_title
 from .models import Event
+from .venues.collapse import merge_run
 
 _GENERIC = {"performance", "performances", "event", "events", "matinee", "evening performance",
             "matinee performance", "show", "evening show", "matinee show", "evening", "tickets", "ticket"}
@@ -78,12 +79,8 @@ def collapse_series(events: list[Event]) -> list[Event]:
         if len(ds) < 3 or _weekly(ds) or (ds[-1] - ds[0]).days > 150:
             continue
         g.sort(key=lambda e: (e.date, e.time or ""))
-        base = g[0]
         drop.update(id(e) for e in g)
-        times = sorted({e.time for e in g if e.time})      # keep the session time(s): "from 10:30"
-        add.append(base.model_copy(update={
-            "kind": "run", "date": ds[0], "end_date": ds[-1], "time": times[0] if times else None,
-            "times_vary": len(times) > 1, "recurrence": None}))
+        add.append(merge_run(g, rich=False))
     return [e for e in events if id(e) not in drop] + add
 
 
