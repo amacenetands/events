@@ -120,6 +120,12 @@ def prune_past(city: str, today: date | None = None) -> int:
     return len(dead)
 
 
+def _key_rank(e: Event) -> tuple[int, int]:
+    """Lower wins an event_key collision: non-media first, then the venue's own source."""
+    from .cluster import _is_media, _name_own
+    return (int(_is_media(e)), int(not _name_own(e.source, e.venue)))
+
+
 def save_crawl(city: str, events: list[Event], tags_by_source: dict[str, list[str]],
                errors: list[str] | None = None, oldest_fetched_at: str | None = None,
                stats: dict | None = None, today: date | None = None) -> str:
@@ -144,12 +150,22 @@ def save_crawl(city: str, events: list[Event], tags_by_source: dict[str, list[st
     with _conn:
         for s in replace_sources:
             _conn.execute("DELETE FROM events WHERE city=? AND source=?", (city, s))
-        seen: set[str] = set()
+        # event_key is source-free (title|venue|date|time): an aggregator naming the venue collides
+        # with the venue's own row. One row per key; the venue's own source wins over others.
+        best: dict[str, Event] = {}
         for e in events:
             k = e.event_key()
-            if k in seen:
-                continue
-            seen.add(k)
+            if k not in best or _key_rank(e) < _key_rank(best[k]):
+                best[k] = e
+        for k, e in best.items():
+            prev = _conn.execute("SELECT source, event_json FROM events WHERE city=? AND event_key=?",
+                                 (city, k)).fetchone()
+            if prev is not None and prev["source"] not in replace_sources and prev["source"] != e.source:
+                try:                          # kept row (source not recrawled) outranks this one
+                    if _key_rank(Event(**json.loads(prev["event_json"]))) < _key_rank(e):
+                        continue
+                except Exception:
+                    pass
             fp = e.fingerprint()
             _conn.execute(
                 "INSERT OR REPLACE INTO events(city,event_key,fingerprint,source,event_json,tags,first_seen,"

@@ -75,13 +75,19 @@ def _tags_by_source() -> dict[str, list[str]]:
 
 def _dedup_by_fingerprint(events: list[Event]) -> list[Event]:
     """Within-run dedup by event_key (title|venue|date|time) so matinee + evening both survive.
-    (Name kept for callers; seen-history still uses Event.fingerprint().)"""
-    seen, out = set(), []
+    (Name kept for callers; seen-history still uses Event.fingerprint().)
+    On a collision the venue's own source wins over an aggregator/media row (events_db._key_rank)."""
+    from src.events_db import _key_rank
+    best: dict[str, int] = {}
+    out: list[Event] = []
     for e in events:
         k = e.event_key()
-        if k not in seen:
-            seen.add(k)
+        i = best.get(k)
+        if i is None:
+            best[k] = len(out)
             out.append(e)
+        elif _key_rank(e) < _key_rank(out[i]):
+            out[i] = e
     return out
 
 

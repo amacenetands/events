@@ -95,3 +95,24 @@ def test_disabled_venue_rows_not_loaded(db, monkeypatch):
     monkeypatch.setattr(events_db, "_switched_off_venues", lambda: {"Off"})
     events_db.save_crawl("london", [ev("live"), ev("frozen", source="Off", url="https://x.test/b")], {})
     assert set(by_title()) == {"live"}
+
+
+def _src(city="london"):
+    return {e.title: e.source for e in events_db.load_events(city).events}
+
+
+def test_key_collision_prefers_venue_own_source(db):
+    d = TODAY + timedelta(days=5)
+    agg = ev("Dragon in Concert", d, venue="Royal Albert Hall", source="Primary Times West London")
+    own = ev("Dragon in Concert", d, venue="Royal Albert Hall", source="Royal Albert Hall")
+    events_db.save_crawl("london", [agg, own], {})
+    assert _src()["Dragon in Concert"] == "Royal Albert Hall"
+
+
+def test_key_collision_kept_own_row_not_overwritten(db):
+    d = TODAY + timedelta(days=5)
+    own = ev("Dragon in Concert", d, venue="Royal Albert Hall", source="Royal Albert Hall")
+    events_db.save_crawl("london", [own], {})
+    agg = ev("Dragon in Concert", d, venue="Royal Albert Hall", source="Primary Times West London")
+    events_db.save_crawl("london", [agg], {})          # own source not recrawled: its row stays
+    assert _src()["Dragon in Concert"] == "Royal Albert Hall"

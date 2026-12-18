@@ -151,3 +151,11 @@ def test_dead_code_removed():
               "get_digest_generator", "_RU"):
         assert not hasattr(d, n), n
     assert not hasattr(Event, "is_weekday_daytime")
+
+
+def test_dedup_by_event_key_prefers_venue_own_source():
+    import main
+    agg = ev("Dragon", venue="Royal Albert Hall", source="Primary Times West London")
+    own = ev("Dragon", venue="Royal Albert Hall", source="Royal Albert Hall")
+    out = main._dedup_by_fingerprint([agg, own])
+    assert [e.source for e in out] == ["Royal Albert Hall"]
