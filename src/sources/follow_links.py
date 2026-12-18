@@ -7,6 +7,7 @@ from datetime import date, datetime
 from urllib.parse import urldefrag, urljoin
 from zoneinfo import ZoneInfo
 
+from ..consent import strip_consent, strip_consent_html
 from ..config import LEGACY_MAX_LINKS, VenueConfig
 from ..fetch.detail import cache_get, cache_put, fetch_detail
 from ..fetch.types import FetchResult
@@ -136,6 +137,7 @@ def raw_from_detail(html: str, url: str, ctx: SourceCtx, link_pattern: str = DEF
     """One RawEvent from a detail page (og:title + first upcoming <time datetime>); `url` is post-redirect."""
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(html, "html.parser")
+    strip_consent(soup)
     title = _title(soup)
     if not title:
         return None
@@ -174,8 +176,12 @@ async def _detail_html(url: str, cfg: VenueConfig, ctx: SourceCtx,
                        sem: asyncio.Semaphore) -> tuple[str, str] | None:
     """(html, final url) via fetch.detail; failures only in `follow_links.*` stats."""
     # module-level lookups at call time so tests can stub _cache_get/_cache_put
-    return await fetch_detail(url, cfg, ctx, sem, prefix="follow_links",
+    got = await fetch_detail(url, cfg, ctx, sem, prefix="follow_links",
+                              browser="chrome" if cfg.fetch.mode == "chrome" else None,   # bot-walled: detail pages need the real browser too
                               get=lambda u, f: _cache_get(u, f), put=lambda u, h, n: _cache_put(u, h, n))
+    if got and not cfg.fetch.keep_consent:
+        got = (strip_consent_html(got[0], cfg.name), got[1])
+    return got
 
 
 class FollowLinksSource:

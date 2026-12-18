@@ -25,6 +25,7 @@ from datetime import date, timedelta
 from urllib.parse import urldefrag, urljoin, urlsplit
 
 from ..config import VenueConfig
+from ..consent import strip_consent
 from ..fetch.detail import fetch_detail
 from ..models import Event
 from ..normalize import parse_date_specs, parse_price_text, series_kind
@@ -307,6 +308,8 @@ def parse_detail(html: str, url: str, title: str, cfg: VenueConfig, ctx: SourceC
     d = Detail()
     ld = _jsonld(html, url, title, ctx, order, d)
     soup = BeautifulSoup(html, "html.parser")
+    if not cfg.fetch.keep_consent:
+        strip_consent(soup, cfg.name)
     og = soup.find("meta", attrs={"property": "og:title"})
     og_t = re.split(r"\s+[|–—]\s+", og.get("content", ""))[0] if og else ""
     tags = _time_tags(soup, url, ctx, order)

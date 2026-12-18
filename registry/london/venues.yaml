@@ -42,6 +42,16 @@ venues:
   - theatres
   sources:
   - '@sohoplace'
+- id: academy-of-st-martin-in-the-fields
+  name: Academy of St Martin in the Fields
+  kind: park
+  status: active
+  domains:
+  - asmf.org
+  tags:
+  - evening
+  sources:
+  - Academy of St Martin in the Fields
 - id: adelphi-theatre
   name: Adelphi Theatre
   kind: theatre
@@ -193,6 +203,16 @@ venues:
   - talks
   sources:
   - Asia House
+- id: aurora-orchestra
+  name: Aurora Orchestra
+  status: active
+  domains:
+  - auroraorchestra.com
+  tags:
+  - evening
+  - family
+  sources:
+  - Aurora Orchestra
 - id: austrian-cultural-forum-london
   name: Austrian Cultural Forum London
   kind: cultural-venue
@@ -224,6 +244,15 @@ venues:
   - family
   sources:
   - Bach to Baby Ealing
+- id: ballet-black
+  name: Ballet Black
+  status: active
+  domains:
+  - balletblack.co.uk
+  tags:
+  - family
+  sources:
+  - Ballet Black
 - id: bank-of-england-museum
   name: Bank of England Museum
   kind: museum
@@ -285,6 +314,15 @@ venues:
   - family
   sources:
   - Battersea Power Station
+- id: bbc-symphony-orchestra
+  name: BBC Symphony Orchestra
+  status: active
+  domains:
+  - bbc.co.uk
+  tags:
+  - evening
+  sources:
+  - BBC Symphony Orchestra
 - id: bedford-park-festival
   name: Bedford Park Festival
   kind: festival
@@ -323,7 +361,7 @@ venues:
   kind: venue
   status: active
   domains:
-  - bgwmc.com
+  - workersplaytime.net
   tags:
   - evening
   sources:
@@ -601,6 +639,15 @@ venues:
   - theatres
   sources:
   - Canal Cafe Theatre
+- id: canary-wharf
+  name: Canary Wharf
+  status: active
+  domains:
+  - canarywharf.com
+  tags:
+  - family
+  sources:
+  - Canary Wharf
 - id: cecil-sharp-house-efdss
   name: Cecil Sharp House (EFDSS)
   kind: cultural-venue
@@ -657,6 +704,16 @@ venues:
   - theatres
   sources:
   - Chickenshed Theatre
+- id: chiswick-book-festival
+  name: Chiswick Book Festival
+  kind: festival
+  status: active
+  domains:
+  - chiswickbookfestival.net
+  tags:
+  - family
+  sources:
+  - Chiswick Book Festival
 - id: chiswick-festival
   name: Chiswick Festival
   kind: festival
@@ -677,12 +734,18 @@ venues:
   - family
   sources:
   - Chiswick House & Gardens
+- id: chiswick-pier-trust
+  name: Chiswick Pier Trust
+  kind: venue
+  status: active
+  tags:
+  - family
+  sources:
+  - Chiswick Pier Trust
 - id: churchill-war-rooms
   name: Churchill War Rooms
   kind: museum
   status: active
-  domains:
-  - iwm.org.uk
   tags:
   - family
   - museums
@@ -711,12 +774,20 @@ venues:
   name: Circle & Star Theatre
   kind: theatre
   status: active
-  domains:
-  - tickettailor.com
   tags:
   - theatres
   sources:
   - Circle & Star Theatre
+- id: city-of-london-sinfonia
+  name: City of London Sinfonia
+  status: active
+  domains:
+  - cityoflondonsinfonia.co.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - City of London Sinfonia
 - id: comedy-carnival-covent-garden
   name: Comedy Carnival Covent Garden
   kind: garden
@@ -800,6 +871,16 @@ venues:
   - talks
   sources:
   - Daunt Books Events
+- id: deen-city-farm
+  name: Deen City Farm
+  kind: farm
+  status: active
+  domains:
+  - deencityfarm.co.uk
+  tags:
+  - family
+  sources:
+  - Deen City Farm
 - id: deptford-cinema
   name: Deptford Cinema
   kind: cinema
@@ -957,6 +1038,16 @@ venues:
   - family
   sources:
   - Ealing Summer Festivals
+- id: ealing-symphony-orchestra
+  name: Ealing Symphony Orchestra
+  status: active
+  domains:
+  - ealingso.org.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - Ealing Symphony Orchestra
 - id: earth-hackney
   name: EartH Hackney
   status: active
@@ -975,6 +1066,15 @@ venues:
   - evening
   sources:
   - Electric Ballroom
+- id: english-national-ballet
+  name: English National Ballet
+  status: active
+  domains:
+  - ballet.org.uk
+  tags:
+  - family
+  sources:
+  - English National Ballet
 - id: estorick-collection
   name: Estorick Collection
   kind: gallery
@@ -1011,6 +1111,17 @@ venues:
   - talks
   sources:
   - EUNIC London (European cultural institutes calendar)
+- id: eventim-apollo
+  name: Eventim Apollo
+  kind: concert-hall
+  status: active
+  domains:
+  - eventimapollo.com
+  tags:
+  - evening
+  - family
+  sources:
+  - Eventim Apollo
 - id: excel-london
   name: ExCeL London
   kind: venue
@@ -1021,6 +1132,17 @@ venues:
   - family
   sources:
   - ExCeL London
+- id: fairfield-halls
+  name: Fairfield Halls
+  kind: venue
+  status: active
+  domains:
+  - fairfield.co.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - Fairfield Halls
 - id: finborough-theatre
   name: Finborough Theatre
   kind: theatre
@@ -1158,6 +1280,17 @@ venues:
   - family
   sources:
   - Goldsmiths Events
+- id: grand-junction
+  name: Grand Junction
+  kind: arts-centre
+  status: active
+  domains:
+  - grandjunction.org.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - Grand Junction
 - id: green-note
   name: Green Note
   kind: park
@@ -1293,7 +1426,7 @@ venues:
   kind: festival
   status: active
   domains:
-  - visitsouthall.co.uk
+  - hanwellhootie.co.uk
   tags:
   - family
   sources:
@@ -1306,6 +1439,16 @@ venues:
   - theatres
   sources:
   - Harold Pinter Theatre
+- id: heath-hands
+  name: Heath Hands
+  kind: park
+  status: active
+  domains:
+  - heath-hands.org.uk
+  tags:
+  - family
+  sources:
+  - Heath Hands
 - id: hen-and-chickens-theatre
   name: Hen and Chickens Theatre
   kind: theatre
@@ -1324,6 +1467,16 @@ venues:
   - theatres
   sources:
   - His Majesty's Theatre
+- id: historic-royal-palaces
+  name: Historic Royal Palaces
+  status: active
+  domains:
+  - hrp.org.uk
+  tags:
+  - family
+  - museums
+  sources:
+  - Historic Royal Palaces
 - id: hogarths-house
   name: Hogarth's House
   kind: museum
@@ -1449,6 +1602,15 @@ venues:
   - family
   sources:
   - Imperial College Events
+- id: imperial-war-museum-london
+  name: Imperial War Museum London
+  kind: museum
+  status: active
+  tags:
+  - family
+  - museums
+  sources:
+  - Imperial War Museum London
 - id: institute-of-physics
   name: Institute of Physics
   kind: venue
@@ -1596,6 +1758,15 @@ venues:
   - theatres
   sources:
   - King's Head Theatre
+- id: kings-cross
+  name: Kings Cross
+  status: active
+  domains:
+  - kingscross.co.uk
+  tags:
+  - family
+  sources:
+  - Kings Cross
 - id: kings-place
   name: Kings Place
   kind: concert-hall
@@ -1607,6 +1778,16 @@ venues:
   - family
   sources:
   - Kings Place
+- id: lauderdale-house
+  name: Lauderdale House
+  kind: venue
+  status: active
+  domains:
+  - lauderdalehouse.org.uk
+  tags:
+  - family
+  sources:
+  - Lauderdale House
 - id: leicester-square-theatre
   name: Leicester Square Theatre
   kind: theatre
@@ -1673,6 +1854,27 @@ venues:
   - family
   sources:
   - London Eye Pier
+- id: london-handel-festival
+  name: London Handel Festival
+  kind: festival
+  status: active
+  domains:
+  - london-handel-festival.com
+  tags:
+  - evening
+  sources:
+  - London Handel Festival
+- id: london-irish-centre
+  name: London Irish Centre
+  kind: venue
+  status: active
+  domains:
+  - londonirishcentre.org
+  tags:
+  - evening
+  - family
+  sources:
+  - London Irish Centre
 - id: london-museum
   name: London Museum
   kind: museum
@@ -1693,6 +1895,17 @@ venues:
   - museums
   sources:
   - London Museum Docklands
+- id: london-museum-of-water-and-steam
+  name: London Museum of Water & Steam
+  kind: museum
+  status: active
+  domains:
+  - waterandsteam.org.uk
+  tags:
+  - family
+  - museums
+  sources:
+  - London Museum of Water & Steam
 - id: london-palladium
   name: London Palladium
   status: active
@@ -1700,6 +1913,16 @@ venues:
   - theatres
   sources:
   - London Palladium
+- id: london-philharmonic-orchestra
+  name: London Philharmonic Orchestra
+  status: active
+  domains:
+  - lpo.org.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - London Philharmonic Orchestra
 - id: london-transport-museum
   name: London Transport Museum
   kind: museum
@@ -1711,12 +1934,21 @@ venues:
   - museums
   sources:
   - London Transport Museum
+- id: london-wildlife-trust
+  name: London Wildlife Trust
+  status: active
+  domains:
+  - wildlondon.org.uk
+  tags:
+  - family
+  sources:
+  - London Wildlife Trust
 - id: london-zoo
   name: London Zoo
   kind: park
   status: active
   domains:
-  - zsl.org
+  - londonzoo.org
   tags:
   - family
   sources:
@@ -1849,6 +2081,26 @@ venues:
   - museums
   sources:
   - Museum of the Home
+- id: national-army-museum
+  name: National Army Museum
+  kind: museum
+  status: active
+  domains:
+  - nam.ac.uk
+  tags:
+  - family
+  - museums
+  sources:
+  - National Army Museum
+- id: national-centre-for-circus-arts
+  name: National Centre for Circus Arts
+  status: active
+  domains:
+  - nationalcircus.org.uk
+  tags:
+  - family
+  sources:
+  - National Centre for Circus Arts
 - id: national-gallery
   name: National Gallery
   kind: gallery
@@ -1864,8 +2116,6 @@ venues:
   name: National Maritime Museum
   kind: museum
   status: active
-  aliases:
-  - The Queen's House
   domains:
   - rmg.co.uk
   tags:
@@ -1893,6 +2143,16 @@ venues:
   - theatres
   sources:
   - National Theatre
+- id: national-youth-orchestra
+  name: National Youth Orchestra
+  status: active
+  domains:
+  - nyo.org.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - National Youth Orchestra
 - id: natural-history-museum
   name: Natural History Museum
   kind: museum
@@ -2045,6 +2305,26 @@ venues:
   - theatres
   sources:
   - Orange Tree Theatre
+- id: orchestra-of-the-age-of-enlightenment
+  name: Orchestra of the Age of Enlightenment
+  status: active
+  domains:
+  - oae.co.uk
+  tags:
+  - evening
+  sources:
+  - Orchestra of the Age of Enlightenment
+- id: orleans-house-gallery
+  name: Orleans House Gallery
+  kind: gallery
+  status: active
+  domains:
+  - orleanshousegallery.org
+  tags:
+  - family
+  - museums
+  sources:
+  - Orleans House Gallery
 - id: oso-arts-centre
   name: OSO Arts Centre
   status: active
@@ -2054,6 +2334,14 @@ venues:
   - theatres
   sources:
   - OSO Arts Centre
+- id: osterley-park-and-house
+  name: Osterley Park and House
+  kind: museum
+  status: active
+  tags:
+  - family
+  sources:
+  - Osterley Park and House
 - id: wembley-arena
   name: OVO Arena Wembley
   kind: venue
@@ -2109,6 +2397,16 @@ venues:
   - family
   sources:
   - Peckhamplex
+- id: philharmonia-orchestra
+  name: Philharmonia Orchestra
+  status: active
+  domains:
+  - philharmonia.co.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - Philharmonia Orchestra
 - id: phoenix-arts-club
   name: Phoenix Arts Club
   kind: venue
@@ -2354,6 +2652,27 @@ venues:
   - theatres
   sources:
   - Questors Theatre Ealing
+- id: raf-museum-london
+  name: RAF Museum London
+  kind: museum
+  status: active
+  domains:
+  - rafmuseum.org.uk
+  tags:
+  - family
+  - museums
+  sources:
+  - RAF Museum London
+- id: raymond-gubbay
+  name: Raymond Gubbay
+  status: active
+  domains:
+  - raymondgubbay.co.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - Raymond Gubbay
 - id: rich-mix
   name: Rich Mix
   kind: cultural-venue
@@ -2384,6 +2703,17 @@ venues:
   - film
   sources:
   - Rio Cinema
+- id: riverside-studios
+  name: Riverside Studios
+  kind: arts-centre
+  status: active
+  domains:
+  - riversidestudios.co.uk
+  tags:
+  - family
+  - theatres
+  sources:
+  - Riverside Studios
 - id: ronnie-scotts
   name: Ronnie Scott's
   status: active
@@ -2447,12 +2777,15 @@ venues:
   name: Royal Albert Hall
   kind: concert-hall
   status: active
+  aliases:
+  - Royal Albert Hall KURIOS
   domains:
   - royalalberthall.com
   tags:
   - family
   sources:
   - Royal Albert Hall
+  - Royal Albert Hall KURIOS
 - id: royal-astronomical-society
   name: Royal Astronomical Society
   kind: venue
@@ -2486,6 +2819,16 @@ venues:
   - talks
   sources:
   - Royal College of Art events
+- id: royal-college-of-music
+  name: Royal College of Music
+  status: active
+  domains:
+  - rcm.ac.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - Royal College of Music
 - id: royal-court-theatre
   name: Royal Court Theatre
   kind: theatre
@@ -2496,6 +2839,15 @@ venues:
   - theatres
   sources:
   - Royal Court Theatre
+- id: royal-docks
+  name: Royal Docks
+  status: active
+  domains:
+  - royaldocks.london
+  tags:
+  - family
+  sources:
+  - Royal Docks
 - id: royal-geographical-society
   name: Royal Geographical Society
   kind: venue
@@ -2527,6 +2879,16 @@ venues:
   - family
   sources:
   - Royal Parks Events
+- id: royal-philharmonic-orchestra
+  name: Royal Philharmonic Orchestra
+  status: active
+  domains:
+  - rpo.co.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - Royal Philharmonic Orchestra
 - id: royal-society-public
   name: Royal Society public
   kind: cultural-venue
@@ -2562,8 +2924,6 @@ venues:
   name: Sadler's Wells
   kind: theatre
   status: active
-  aliases:
-  - The Peacock Theatre
   domains:
   - sadlerswells.com
   tags:
@@ -2630,6 +2990,28 @@ venues:
   - theatres
   sources:
   - Shakespeare's Globe
+- id: shoreditch-town-hall
+  name: Shoreditch Town Hall
+  kind: venue
+  status: active
+  domains:
+  - shoreditchtownhall.com
+  tags:
+  - evening
+  - family
+  sources:
+  - Shoreditch Town Hall
+- id: st-johns-smith-square-london
+  name: Sinfonia Smith Square
+  kind: concert-hall
+  status: active
+  domains:
+  - sjss.org.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - Sinfonia Smith Square
 - id: sir-john-soanes-museum
   name: Sir John Soane's Museum
   kind: museum
@@ -2901,6 +3283,16 @@ venues:
   - family
   sources:
   - St Martin-in-the-Fields
+- id: st-marys-perivale
+  name: St Mary's Perivale
+  kind: church
+  status: active
+  domains:
+  - st-marys-perivale.org.uk
+  tags:
+  - evening
+  sources:
+  - St Mary's Perivale
 - id: st-mary-le-bow
   name: St Mary-le-Bow
   kind: church
@@ -3271,6 +3663,16 @@ venues:
   - walks
   sources:
   - The London Society
+- id: the-nest-collective
+  name: The Nest Collective
+  status: active
+  domains:
+  - thenestcollective.co.uk
+  tags:
+  - evening
+  - family
+  sources:
+  - The Nest Collective
 - id: the-other-palace
   name: The Other Palace
   status: active
@@ -3689,6 +4091,24 @@ venues:
   - museums
   sources:
   - Wellcome Collection
+- id: west-london-chorus
+  name: West London Chorus
+  status: active
+  domains:
+  - chiswickchoir.org.uk
+  tags:
+  - evening
+  sources:
+  - West London Chorus
+- id: west-london-sinfonia
+  name: West London Sinfonia
+  status: active
+  domains:
+  - westlondonsinfonia.org
+  tags:
+  - evening
+  sources:
+  - West London Sinfonia
 - id: westminster-abbey
   name: Westminster Abbey
   kind: church
@@ -3832,14 +4252,67 @@ venues:
   - family
   sources:
   - Rose House
-- id: the-conservatoire-london
-  name: The Conservatoire
+- id: prince-philip-maritime-collections-centre
+  name: Prince Philip Maritime Collections Centre
   status: candidate
-  seen: 5
+  seen: 27
   sources:
+  - National Maritime Museum
+- id: queens-house
+  name: Queen's House
+  status: candidate
+  seen: 19
+  sources:
+  - National Maritime Museum
   - Primary Times London
   near:
-  - the-conservatoire
+  - oxford-house
+- id: queens-theatre
+  name: Queen's Theatre
+  kind: theatre
+  status: candidate
+  seen: 3
+  sources:
+  - Primary Times East London
+  near:
+  - queen-elizabeth-olympic-park
+  - queen-mary
+- id: chickenshed
+  name: Chickenshed
+  status: candidate
+  seen: 2
+  sources:
+  - Primary Times North London
+  near:
+  - chickenshed-theatre
+- id: hampton-court-palace
+  name: Hampton Court Palace
+  status: candidate
+  seen: 2
+  sources:
+  - Primary Times West London
+  near:
+  - palace-theatre
+- id: headstone-manor-and-museum
+  name: Headstone Manor and Museum
+  kind: museum
+  status: candidate
+  seen: 2
+  sources:
+  - Primary Times West London
+- id: peacock-theatre
+  name: Peacock Theatre
+  kind: theatre
+  status: candidate
+  seen: 2
+  sources:
+  - Primary Times London
+- id: restauracja-owiczanka
+  name: Restauracja “Łowiczanka”
+  status: candidate
+  seen: 2
+  sources:
+  - Polish Social and Cultural Association (POSK)
 - id: royal-opera-house-london
   name: Royal Opera House
   kind: venue
@@ -3849,6 +4322,87 @@ venues:
   - silverspoon (media)
   near:
   - oxford-house
+- id: thames-chase-forest-centre
+  name: Thames Chase Forest Centre
+  kind: park
+  status: candidate
+  seen: 2
+  sources:
+  - Primary Times East London
+- id: walthamstow-town-square
+  name: Walthamstow Town Square
+  status: candidate
+  seen: 2
+  sources:
+  - Primary Times East London
+- id: 17-and-central
+  name: 17&Central
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+- id: 19-22-charlotte-road
+  name: 19-22 Charlotte Road
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: 54a-broadway
+  name: 54a Broadway
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+- id: 71-75-shelton-street
+  name: 71–75 Shelton Street
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+- id: 75-fulbourne-road
+  name: 75 Fulbourne Road
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+- id: amersham-arms
+  name: Amersham Arms
+  status: candidate
+  seen: 1
+  sources:
+  - Big Fish Little Fish
+- id: atrium
+  name: Atrium
+  status: candidate
+  seen: 1
+  sources:
+  - Polish Social and Cultural Association (POSK)
+- id: avenue-conference-and-events
+  name: Avenue Conference and Events
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+- id: beck-theatre
+  name: Beck Theatre
+  kind: theatre
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: blondin-park-community-pavilion
+  name: Blondin Park Community Pavilion
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: borehamwood
+  name: Borehamwood
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
 - id: broadway-theatre-london
   name: Broadway Theatre
   kind: theatre
@@ -3858,6 +4412,167 @@ venues:
   - Primary Times London
   near:
   - broadway-theatre
+- id: brookside-theatre
+  name: Brookside Theatre
+  kind: theatre
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+- id: chiswick-concerts
+  name: Chiswick Concerts
+  status: candidate
+  seen: 1
+  sources:
+  - St Paul's Church Grove Park
+- id: corfton-road-ealing-and-oaklands-school-hounslow
+  name: Corfton Road Ealing and Oaklands School Hounslow
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: corner-corner
+  name: Corner Corner
+  status: candidate
+  seen: 1
+  sources:
+  - Big Fish Little Fish
+- id: craven-college
+  name: Craven College
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: devonshire-day-nursery
+  name: Devonshire Day Nursery
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: empress-museum
+  name: Empress Museum
+  kind: museum
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: fabric
+  name: Fabric
+  status: candidate
+  seen: 1
+  sources:
+  - Big Fish Little Fish
+- id: forty-hall
+  name: Forty Hall
+  kind: concert-hall
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+- id: frampton-park-road
+  name: Frampton Park Road
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+- id: fulham-pier
+  name: Fulham Pier
+  status: candidate
+  seen: 1
+  sources:
+  - Big Fish Little Fish
+- id: galeria-posk
+  name: Galeria POSK
+  status: candidate
+  seen: 1
+  sources:
+  - Polish Social and Cultural Association (POSK)
+- id: guildhall-art-gallery
+  name: Guildhall Art Gallery
+  kind: gallery
+  status: candidate
+  seen: 1
+  sources:
+  - Fleet Street Quarter
+  near:
+  - guildhall-school-of-music-and-drama
+- id: harrow-arts-centre
+  name: Harrow Arts Centre
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+- id: harrow-lodge-park
+  name: Harrow Lodge Park
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+- id: hatch-end
+  name: Hatch End
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: haven-house-childrens-hospice
+  name: Haven House Children's Hospice
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+  near:
+  - oxford-house
+- id: heath-robinson-museum
+  name: Heath Robinson Museum
+  kind: museum
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: highbury-fields
+  name: Highbury Fields
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+- id: hobbledown-heath
+  name: Hobbledown Heath
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: islington-square
+  name: Islington Square
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+- id: kenwood
+  name: Kenwood
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+  near:
+  - kenwood-house
+- id: lakeside-shopping-centre
+  name: Lakeside Shopping Centre
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+- id: little-lyric
+  name: Little Lyric
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+  near:
+  - lyric-theatre
 - id: london-euston-london
   name: London Euston
   status: candidate
@@ -3866,6 +4581,146 @@ venues:
   - londonforkidz (media)
   near:
   - london-euston
+- id: london-mithraeum-bloomberg-space
+  name: London Mithraeum Bloomberg SPACE
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+  near:
+  - the-space
+- id: millfield-theatre
+  name: Millfield Theatre
+  kind: theatre
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+- id: museum-admission
+  name: Museum Admission
+  kind: museum
+  status: candidate
+  seen: 1
+  sources:
+  - Science Museum
+- id: north-wing
+  name: North Wing
+  status: candidate
+  seen: 1
+  sources:
+  - The London Society
+- id: pokemon-space-shop
+  name: Pokémon Space Shop
+  status: candidate
+  seen: 1
+  sources:
+  - Science Museum
+  near:
+  - the-space
+- id: queens-park
+  name: Queens Park
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+- id: rectory-park-football-facility
+  name: Rectory Park Football Facility
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: roald-dahl-museum
+  name: Roald Dahl Museum
+  kind: museum
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: sala-or-ow
+  name: Sala Orłów
+  status: candidate
+  seen: 1
+  sources:
+  - Polish Social and Cultural Association (POSK)
+- id: sir-james-hawkey-hall
+  name: Sir James Hawkey Hall
+  kind: concert-hall
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+- id: soho-theatre-walthamstow
+  name: Soho Theatre Walthamstow
+  kind: theatre
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+  near:
+  - soho-theatre
+- id: stratford-east
+  name: Stratford East
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+  near:
+  - theatre-royal-stratford-east
+- id: stratford-shopping-centre
+  name: Stratford Shopping Centre
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+- id: teatr-posk
+  name: Teatr POSK
+  status: candidate
+  seen: 1
+  sources:
+  - Polish Social and Cultural Association (POSK)
+- id: the-canal-museum
+  name: The Canal Museum
+  kind: museum
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+  near:
+  - canal-cafe-theatre
+- id: the-liberty-shopping-centre
+  name: The Liberty Shopping Centre
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times East London
+- id: the-playhouse
+  name: The Playhouse
+  kind: venue
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+- id: the-radlett-centre
+  name: The Radlett Centre
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times North London
+- id: the-ryan-theatre
+  name: The Ryan Theatre
+  kind: theatre
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: venues-in-brentford
+  name: Venues in Brentford
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
 - id: wembley-arena-london
   name: Wembley Arena
   kind: venue
@@ -3875,6 +4730,19 @@ venues:
   - londonist (media)
   near:
   - wembley-arena
+- id: wembly-park
+  name: Wembly Park
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Primary Times West London
+- id: wonderlab
+  name: Wonderlab
+  status: candidate
+  seen: 1
+  sources:
+  - Science Museum
 - id: hampstead-heath
   name: Hampstead Heath
   kind: park
@@ -3889,39 +4757,29 @@ venues:
 - id: jw3
   name: JW3
   status: dropped
-  seen: 6
+  seen: 8
   sources:
   - silverspoon (media)
+  - Primary Times North London
   - londonist (media)
   - citykids (media)
-- id: charlton-house
-  name: Charlton House
+- id: warner-bros-studio-tour-london
+  name: Warner Bros. Studio Tour London
+  status: dropped
+  seen: 4
+  sources:
+  - Visit London Family
+  - mummytravels (media)
+- id: shepherds-bush-green
+  name: Shepherd's Bush Green
+  kind: park
   status: dropped
   seen: 2
   sources:
-  - Primary Times London
+  - londonforkidz (media)
+  - Primary Times West London
   near:
-  - oxford-house
-- id: clipper-lounge-emb
-  name: Clipper Lounge EMB
-  status: dropped
-  seen: 2
-  sources:
-  - citykids (media)
-- id: gerald-moore-gallery
-  name: Gerald Moore Gallery
-  kind: gallery
-  status: dropped
-  seen: 2
-  sources:
-  - Primary Times London
-- id: imperial-war-museum
-  name: Imperial War Museum
-  kind: museum
-  status: dropped
-  seen: 2
-  sources:
-  - Primary Times London
+  - bush-theatre
 - id: walthamstow-wetlands
   name: Walthamstow Wetlands
   kind: park
@@ -3938,12 +4796,6 @@ venues:
   - Primary Times London
   near:
   - the-place
-- id: bell-ribeiro-addy-mp-constituency-office
-  name: Bell Ribeiro-Addy MP constituency office
-  status: dropped
-  seen: 1
-  sources:
-  - brixtonbuzz (media)
 - id: big-penny-social
   name: Big Penny Social
   status: dropped
@@ -3962,7 +4814,7 @@ venues:
   status: dropped
   seen: 1
   sources:
-  - londonforkidz (media)
+  - Primary Times North London
 - id: centrale-and-whitgift-shopping-centre
   name: Centrale and Whitgift Shopping Centre
   status: dropped
@@ -4009,12 +4861,6 @@ venues:
   seen: 1
   sources:
   - Primary Times London
-- id: fairfield-halls
-  name: Fairfield Halls
-  status: dropped
-  seen: 1
-  sources:
-  - Primary Times London
 - id: fazl-mosque
   name: Fazl Mosque
   status: dropped
@@ -4039,31 +4885,12 @@ venues:
   seen: 1
   sources:
   - Primary Times London
-- id: kohn-pedersen-fox-associates
-  name: Kohn Pedersen Fox Associates
-  status: dropped
-  seen: 1
-  sources:
-  - The London Society
-- id: lantern-arts
-  name: Lantern Arts
-  status: dropped
-  seen: 1
-  sources:
-  - Primary Times London
 - id: lightroom
   name: Lightroom
   status: dropped
   seen: 1
   sources:
   - silverspoon (media)
-- id: lloyd-park
-  name: Lloyd Park
-  kind: park
-  status: dropped
-  seen: 1
-  sources:
-  - walthamforestecho (media)
 - id: london-bridge-city
   name: London Bridge City
   status: dropped
@@ -4136,13 +4963,6 @@ venues:
   seen: 1
   sources:
   - Primary Times London
-- id: shaw-theatre
-  name: Shaw Theatre
-  kind: theatre
-  status: dropped
-  seen: 1
-  sources:
-  - londonist (media)
 - id: sheffield-park
   name: Sheffield Park
   kind: park
@@ -4150,15 +4970,6 @@ venues:
   seen: 1
   sources:
   - Primary Times London
-- id: shepherds-bush-green
-  name: Shepherd's Bush Green
-  kind: park
-  status: dropped
-  seen: 1
-  sources:
-  - londonforkidz (media)
-  near:
-  - bush-theatre
 - id: shreks-adventure
   name: Shrek's Adventure
   status: dropped
@@ -4178,12 +4989,6 @@ venues:
   seen: 1
   sources:
   - Primary Times London
-- id: warner-bros-studio-tour-london
-  name: Warner Bros Studio Tour London
-  status: dropped
-  seen: 1
-  sources:
-  - mummytravels (media)
 - id: west-hall
   name: West Hall
   kind: concert-hall

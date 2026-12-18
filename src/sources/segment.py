@@ -30,6 +30,7 @@ from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup, Comment
 
+from ..consent import strip_consent
 from .adapters.auto import GENERIC_UI, STRIP_TAGS, _ATOM, json_records, _compact_date
 from .adapters.textutil import DATE_RE, TIME, explicit_dates, future_dates, past_only, squash, strip_host
 
@@ -94,13 +95,15 @@ def seg_id(text: str, link: str = "") -> str:
 
 # ── cleaning ─────────────────────────────────────────────────────────────────
 
-def _clean(html, remove_selectors: list[str] | None) -> BeautifulSoup:
+def _clean(html, remove_selectors: list[str] | None, keep_consent: bool = False) -> BeautifulSoup:
     """Cleaned soup (`html` may be an already parsed soup: cleaned in place)."""
     soup = html if isinstance(html, BeautifulSoup) else BeautifulSoup(html, "html.parser")
     for t in soup.find_all(STRIP_TAGS + ["template"]):
         t.decompose()
     for c in soup.find_all(string=lambda x: isinstance(x, Comment)):
         c.extract()
+    if not keep_consent:
+        strip_consent(soup)
     for sel in remove_selectors or []:
         try:
             for t in soup.select(sel):
@@ -453,7 +456,7 @@ def segment_page(html: str, site: dict | None = None, today=None, with_json: boo
         for (title, url), ds in grp.items():
             text = f"{title} | {', '.join(dict.fromkeys(ds))}"
             json_segs.append(Segment(seg_id(text, url), text, url, "json"))
-    soup = _clean(soup, site.get("remove_selectors"))
+    soup = _clean(soup, site.get("remove_selectors"), keep_consent=bool(site.get("keep_consent")))
     _TXT_MEMO.clear()
     try:
         return _segment(soup, json_segs, today)

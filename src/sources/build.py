@@ -95,7 +95,10 @@ def _audience(raw: RawEvent, kids_label: bool, min_age: int | None, cfg: VenueCo
     if kids_label:
         return "kids", origin
     if cfg.category_hint == "kids":
-        return "kids", "venue_default"
+        from ..classify import venue_info_for
+        ctx = venue_info_for(cfg)
+        # a mixed venue (garden, park, farm…) hints "kids" as crawl focus: its default is family, not kids
+        return ("kids" if ctx is None or ctx.kids_only else "family"), "venue_default"
     return "all", None
 
 

@@ -11,6 +11,7 @@ import re
 import datetime as dt
 from collections import defaultdict
 from bs4 import BeautifulSoup, Comment
+from ...consent import strip_consent
 from .base import Adapter, Rec, register
 from .textutil import DATE_RE, TIME, R3, future_dates, past_only, squash, strip_host
 
@@ -230,6 +231,8 @@ class AutoAdapter(Adapter):
             t.decompose()
         for c in soup.find_all(string=lambda x: isinstance(x, Comment)):
             c.extract()
+        if not site_cfg.get("keep_consent"):
+            strip_consent(soup, site_cfg.get("name", "?"))
         for sel in site_cfg.get("remove_selectors") or []:
             try:
                 for t in soup.select(sel):

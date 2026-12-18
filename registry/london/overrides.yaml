@@ -94,6 +94,27 @@ merge:   # 2026-12-14 venue onboarding: candidate covered by an existing source
   the-queens-house: national-maritime-museum
 sources:
   Big Fish Little Fish: {kind: organiser}
+  London Philharmonic Orchestra: {kind: organiser}
+  Philharmonia Orchestra: {kind: organiser}
+  Aurora Orchestra: {kind: organiser}
+  Royal Philharmonic Orchestra: {kind: organiser}
+  English National Ballet: {kind: organiser}
+  The Nest Collective: {kind: organiser}
+  National Centre for Circus Arts: {kind: organiser}
+  London Wildlife Trust: {kind: organiser}
+  Historic Royal Palaces: {kind: organiser}
+  BBC Symphony Orchestra: {kind: organiser}
+  Raymond Gubbay: {kind: organiser}
+  Ballet Black: {kind: organiser}
+  City of London Sinfonia: {kind: organiser}
+  National Youth Orchestra: {kind: organiser}
+  Academy of St Martin in the Fields: {kind: organiser}
+  Orchestra of the Age of Enlightenment: {kind: organiser}
+  London Handel Festival: {kind: organiser}
+  Heath Hands: {kind: organiser}
+  Canary Wharf: {kind: organiser}
+  Kings Cross: {kind: organiser}
+  Royal Docks: {kind: organiser}
 nonplace:   # confirmed during onboarding: not a venue
   - rose-house   # Barnes Community Association office
   - howells      # architects' practice

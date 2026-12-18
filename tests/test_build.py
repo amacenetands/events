@@ -327,6 +327,12 @@ def test_provenance_venue_default_and_hint_echo():
     assert e.prov == {} and e.field_prov("category") == ("other", None, None)
 
 
+def test_mixed_venue_kids_hint_defaults_to_family():
+    # Kew: type garden + category_hint kids is a crawl focus; a pruning course is not a kids event
+    e = _one(RawEvent(title="Pruning", date_text="20 Nov 2026"), _cfg(category_hint="kids", type="garden"))
+    assert (e.audience, e.prov) == ("family", {"audience": "venue_default"})
+
+
 def test_mixed_audience_label_is_all():
     e = _one(RawEvent(title="Chemistry of a candle", date_text="20 Nov 2026",
                       audience_text="Adults, Children 12 and under, Families, Young people 13+"))

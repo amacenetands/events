@@ -577,7 +577,7 @@ venues:
   hint: high quality, always is_kids=true
   about: Dedicated kids creative centre in Stratford
 - name: British Museum
-  url: https://www.britishmuseum.org/whats-on
+  url: https://www.britishmuseum.org/exhibitions-events
   tags:
   - family
   - museums
@@ -586,12 +586,19 @@ venues:
   category_hint: exhibition
   must_determine_venue: true
   fetch:
-    mode: browser
+    mode: chrome
     remove_selectors:
     - '#unsupported-browser-alert'
+    - '#CybotCookiebotDialog'
+    - '#CookiebotWidget'
     - .eds-notification-bar
     - .eds-structure__header
     - .eds-structure__drawer
+  extract: [follow_links]
+  follow: {link_pattern: '/(events|exhibitions)/[a-z0-9-]+$', max: 60, detail: scheduled_dates}
+  discover:
+    pages:
+    - url: 'https://www.britishmuseum.org/exhibitions-events?whats_on_who=See%20everything'
   hint: Flag opening events, family Sunday sessions, evening lates.
   about: britishmuseum.org uses Cloudflare JS challenge, blocks all scrapers.
   health:
@@ -795,6 +802,8 @@ venues:
   about: Ealing — Soane's villa turned gallery, intimate scale, family events
 - name: Gunnersbury Museum
   url: https://www.visitgunnersbury.org/whats-on
+  extract: [adapter, llm]
+  adapter: {kind: js_array, var: jsonData, title: Name, date: StartDate, desc: Introduction, url: Url}   # full list is an inline JS array (no real Show More)
   tags:
   - family
   - museums
@@ -1467,7 +1476,7 @@ venues:
   adapter: {kind: cards, card: .e-loop-item.event, title: h3, date: 'li:first-child .elementor-post-info__item', desc: .elementor-widget-theme-post-excerpt, link: a}
   about: Ealing Borough arts aggregator — community events, family programming, local arts organisations
 - name: Hanwell Hootie
-  url: https://visitsouthall.co.uk/Events/Events.php
+  url: https://www.hanwellhootie.co.uk/
   tags:
   - family
   type: festival
@@ -1627,6 +1636,9 @@ venues:
     - nav#block-mainnavigation-2
     - '#block-announcementblock'
     - .footer
+  # 2026-12-18: Drupal pager ("Load More" = ?page=1..4, 12 cards each, ~50 events); page 0 alone missed 38
+  discover:
+    paginate: {param: page, start: 1, max_pages: 6}
   health:
     issue: bot_wall
     verdict: watch
@@ -1741,12 +1753,12 @@ venues:
     - .grecaptcha-badge
   about: 65-acre estate — summer outdoor theatre, circus, family festivals, playground. Events primarily May–September.
 - name: Ham House
-  url: https://www.nationaltrust.org.uk/visit/london/ham-house-and-garden
+  url: https://www.nationaltrust.org.uk/visit/london/ham-house-and-garden/events
   tags:
   - family
   type: museum
   fetch:
-    mode: browser
+    mode: chrome
     remove_selectors:
     - .cookie-preferences-forms
     - .nt-header
@@ -3238,7 +3250,7 @@ venues:
   category_hint: theatre
   extract:
   - follow_links
-  follow: {}
+  follow: {link_pattern: '/stage/[a-z0-9-]+/?$', max: 20, detail: abbr_range}
   about: 'Major independent not-for-profit — The Cut, Waterloo [test: yes]'
   health:
     issue: no_dates
@@ -4697,6 +4709,8 @@ venues:
   type: concert-hall
   category_hint: concert
   fetch: {mode: chrome}
+  discover:
+    pages: [https://www.royalalberthall.com/tickets/]   # whole programme (films in concert, Star Wars weekender, jazz, carols); /whats-on/ is a 404
   about: South Kensington concert hall — Cirque du Soleil, classical, Christmas shows, family events
   health:
     issue: bot_wall
@@ -4930,3 +4944,377 @@ venues:
     note: Pop-up cinema host, no venue-run listing; consider area. Tickets via Ticket Tailor.
     checked: 2026-12-13
     tried: [alt_url]
+- name: London Museum of Water & Steam
+  url: https://waterandsteam.org.uk/whats-on
+  venue_id: london-museum-of-water-and-steam
+  tags: [family, museums]
+  type: museum
+  category_hint: exhibition
+  about: Kew Bridge Brentford; steam engines, Santa train days
+- name: Riverside Studios
+  url: https://riversidestudios.co.uk/whats-on
+  venue_id: riverside-studios
+  tags: [family, theatres]
+  type: arts-centre
+  category_hint: theatre
+  fix: {drop_title_re: 'Rehearsal Room|Pilates|Free Yoga|Third Age|AVENGERS|Dune'}
+  about: Hammersmith arts centre; theatre, cinema, comedy
+- name: Ealing Symphony Orchestra
+  url: https://www.ealingso.org.uk/events
+  venue_id: ealing-symphony-orchestra
+  tags: [family, evening]
+  type: orchestra
+  category_hint: concert
+  about: Amateur orchestra concerts Ealing
+- name: St Mary's Perivale
+  url: https://www.st-marys-perivale.org.uk/events-001.shtml
+  venue_id: st-marys-perivale
+  tags: [evening]
+  type: church
+  category_hint: concert
+  about: Free classical concerts Perivale
+- name: Chiswick Book Festival
+  url: https://www.chiswickbookfestival.net/
+  venue_id: chiswick-book-festival
+  tags: [family]
+  type: festival
+  category_hint: festival
+  fetch: {mode: chrome}
+  about: Chiswick W4 book festival incl. Children's Story Day
+- name: West London Chorus
+  url: https://www.chiswickchoir.org.uk/
+  tags: [evening]
+  type: choir
+  category_hint: concert
+  about: Chiswick choir concerts
+- name: West London Sinfonia
+  url: https://westlondonsinfonia.org/dates-for-2026-2027/
+  tags: [evening]
+  type: orchestra
+  category_hint: concert
+  hint: "Each line is one concert: date, place (venue), sometimes programme name in quotes. Title = programme name in quotes if present, else 'West London Sinfonia concert'; set venue from the 'at <place>' text."
+  about: Amateur orchestra West London
+- name: Chiswick Pier Trust
+  url: https://www.tickettailor.com/events/chiswickpiertrust
+  tags: [family]
+  type: venue
+  category_hint: other
+  about: Chiswick Pier; Ticket Tailor events
+- name: Osterley Park and House
+  url: https://www.nationaltrust.org.uk/visit/london/osterley-park-and-house/events
+  tags: [family]
+  type: museum
+  category_hint: other
+  fetch: {mode: chrome}
+  about: National Trust Osterley; family activities, Christmas
+- name: Royal College of Music
+  url: https://www.rcm.ac.uk/events/
+  venue_id: royal-college-of-music
+  tags: [family, evening]
+  type: conservatoire
+  category_hint: concert
+  discover:
+    pages: [https://www.rcm.ac.uk/sparks/events]
+  about: South Kensington conservatoire; free lunchtime concerts, RCM Sparks family events
+- name: London Philharmonic Orchestra
+  url: https://lpo.org.uk/whats-on/
+  tags: [family, evening]
+  type: orchestra
+  category_hint: concert
+  must_determine_venue: true
+  hint: "Only performances in London (and Greater London) venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  fix: {drop_title_re: 'Bruges|Brussels|Heerlen|Eindhoven|Utrecht|Amsterdam|Hamburg|Cologne|Vienna|Paris|Luxembourg|Antwerp|Rotterdam|Dortmund'}
+  about: LPO concerts at Southbank Centre/RFH etc; FUNharmonics family concerts
+- name: Philharmonia Orchestra
+  url: https://philharmonia.co.uk/whats-on/
+  tags: [family, evening]
+  type: orchestra
+  category_hint: concert
+  must_determine_venue: true
+  hint: "Only performances in London (and Greater London) venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: Philharmonia concerts incl. family
+- name: Aurora Orchestra
+  url: https://www.auroraorchestra.com/live-events/
+  tags: [family, evening]
+  type: orchestra
+  category_hint: concert
+  must_determine_venue: true
+  hint: "Only performances in London (and Greater London) venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: Aurora Orchestra; family Kings Place / Southbank
+- name: Royal Philharmonic Orchestra
+  url: https://www.rpo.co.uk/whats-on
+  tags: [family, evening]
+  type: orchestra
+  category_hint: concert
+  must_determine_venue: true
+  hint: "Only performances in London (and Greater London) venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: RPO concerts at Cadogan Hall, RFH, RAH, Royal Albert Hall
+- name: English National Ballet
+  url: https://www.ballet.org.uk/productions/
+  tags: [family]
+  type: ballet
+  category_hint: theatre
+  must_determine_venue: true
+  hint: "Only performances in London (and Greater London) venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: ENB productions at London Coliseum etc.
+- name: Eventim Apollo
+  url: https://www.eventimapollo.com/events
+  venue_id: eventim-apollo
+  tags: [family, evening]
+  type: concert-hall
+  category_hint: concert
+  about: Hammersmith; film-with-orchestra concerts and shows
+- name: Grand Junction
+  url: https://www.grandjunction.org.uk/whats-on
+  venue_id: grand-junction
+  tags: [family, evening]
+  type: arts-centre
+  category_hint: concert
+  about: Marylebone/Paddington (W2) community arts, music
+- name: The Nest Collective
+  url: https://thenestcollective.co.uk/events
+  tags: [family, evening]
+  type: promoter
+  category_hint: other
+  must_determine_venue: true
+  about: Ceilidh and folk dance promoter in London
+- name: Sinfonia Smith Square
+  url: https://www.sjss.org.uk/whats-on
+  venue_id: st-johns-smith-square
+  tags: [family, evening]
+  type: concert-hall
+  category_hint: concert
+  about: St John's Smith Square full programme incl. family weekend and evening concerts
+- name: Royal Albert Hall KURIOS
+  url: https://www.royalalberthall.com/tickets/events/2027/cirque-du-soleil-kurios-cabinet-of-curiosities
+  venue_id: royal-albert-hall
+  tags: [family]
+  type: circus
+  category_hint: other
+  fetch: {mode: chrome}
+  extract: [jsonld]
+  fix: {collapse: [{into: run}]}
+  about: Cirque du Soleil KURIOS at RAH 13 Jan-28 Feb 2027; per-session JSON-LD collapsed to one run
+- name: National Centre for Circus Arts
+  url: https://www.nationalcircus.org.uk/circus-shows-in-the-uk/
+  tags: [family]
+  type: circus
+  category_hint: other
+  must_determine_venue: true
+  hint: "Only performances in London venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: Circus shows listing UK, London dates
+- name: London Handel Festival
+  url: https://www.london-handel-festival.com/whats-on/
+  tags: [evening]
+  type: festival
+  category_hint: concert
+  must_determine_venue: true
+  hint: "Only performances in London venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: Handel festival concerts
+- name: Orchestra of the Age of Enlightenment
+  url: https://oae.co.uk/whats-on/
+  tags: [evening]
+  type: orchestra
+  category_hint: concert
+  must_determine_venue: true
+  hint: "Only performances in London venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: OAE concerts
+- name: BBC Symphony Orchestra
+  url: https://www.bbc.co.uk/symphonyorchestra/events
+  tags: [evening]
+  type: orchestra
+  category_hint: concert
+  must_determine_venue: true
+  hint: "Only performances in London venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: BBC SO concerts Barbican, Maida Vale
+- name: Raymond Gubbay
+  url: https://www.raymondgubbay.co.uk/whats-on
+  tags: [family, evening]
+  type: promoter
+  category_hint: concert
+  must_determine_venue: true
+  hint: "Only performances in London venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: Classical promoter RG Live
+- name: Ballet Black
+  url: https://balletblack.co.uk/events/
+  tags: [family]
+  type: ballet
+  category_hint: theatre
+  must_determine_venue: true
+  hint: "Only performances in London venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: Ballet Black productions
+- name: City of London Sinfonia
+  url: https://cityoflondonsinfonia.co.uk/whats-on/
+  tags: [family, evening]
+  type: orchestra
+  category_hint: concert
+  must_determine_venue: true
+  hint: "Only performances in London venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: CLS concerts
+- name: Fairfield Halls
+  url: https://www.fairfield.co.uk/whats-on
+  tags: [family, evening]
+  type: venue
+  category_hint: concert
+  about: Croydon arts centre
+- name: Shoreditch Town Hall
+  url: https://www.shoreditchtownhall.com/whats-on
+  tags: [family, evening]
+  type: venue
+  category_hint: concert
+  about: Shoreditch Town Hall events
+- name: London Irish Centre
+  url: https://www.londonirishcentre.org/events
+  tags: [family, evening]
+  type: venue
+  category_hint: concert
+  fetch: {mode: chrome}
+  about: Camden Irish cultural centre
+- name: National Youth Orchestra
+  url: https://www.nyo.org.uk/events-and-performances
+  fetch: {mode: chrome}
+  tags: [family, evening]
+  type: orchestra
+  category_hint: concert
+  must_determine_venue: true
+  hint: "Only performances in London venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: NYO performances
+- name: Academy of St Martin in the Fields
+  url: https://www.asmf.org/whats-on/
+  tags: [evening]
+  type: orchestra
+  category_hint: concert
+  must_determine_venue: true
+  hint: "Only performances in London venues; skip tour dates elsewhere in the UK and abroad. Venue = the hall/theatre name."
+  about: ASMF concerts
+- name: Historic Royal Palaces
+  url: https://www.hrp.org.uk/whats-on-all-the-palaces/
+  tags: [family, museums]
+  type: palace
+  category_hint: other
+  must_determine_venue: true
+  hint: "Name the actual venue/site of each event."
+  fetch: {mode: chrome}
+  fix: {drop_title_re: 'Hillsborough'}
+  about: Hampton Court, Tower of London, Kensington Palace, Banqueting House, Kew Palace; venue per event
+- name: Visit Lee Valley
+  url: https://www.visitleevalley.org.uk/whatson
+  tags: [family]
+  type: aggregator
+  category_hint: kids
+  must_determine_venue: true
+  hint: "Name the actual venue/site of each event."
+  about: Lee Valley Regional Park multi-venue events (farms, VeloPark, ice centre)
+- name: London Wildlife Trust
+  url: https://www.wildlondon.org.uk/events
+  tags: [family]
+  type: organiser
+  category_hint: activity
+  must_determine_venue: true
+  hint: "Name the actual venue/site of each event."
+  discover:
+    paginate: {param: page, start: 1, max_pages: 6}
+  about: London Wildlife Trust reserves events; paginated ?page=N
+- name: National Army Museum
+  url: https://www.nam.ac.uk/whats-on
+  tags: [family, museums]
+  type: museum
+  category_hint: exhibition
+  about: Chelsea museum; family activities
+- name: RAF Museum London
+  url: https://www.rafmuseum.org.uk/london/whats-going-on/
+  tags: [family, museums]
+  type: museum
+  category_hint: exhibition
+  about: Hendon aircraft museum
+- name: Imperial War Museum London
+  url: https://www.iwm.org.uk/events/family-activities-iwm-london
+  tags: [family, museums]
+  type: museum
+  category_hint: exhibition
+  fetch: {mode: chrome}
+  about: Lambeth Road; family activities
+- name: Orleans House Gallery
+  url: https://orleanshousegallery.org/whats-on/
+  tags: [family, museums]
+  type: gallery
+  category_hint: gallery
+  about: Twickenham riverside gallery
+- name: Lauderdale House
+  url: https://www.lauderdalehouse.org.uk/whats-on/childrens-activities
+  fetch: {mode: chrome}
+  tags: [family]
+  type: venue
+  category_hint: concert
+  about: Waterlow Park Highgate arts centre
+- name: Deen City Farm
+  url: https://www.deencityfarm.co.uk/events/
+  tags: [family]
+  type: farm
+  category_hint: kids
+  about: Merton urban farm
+- name: Heath Hands
+  url: https://www.heath-hands.org.uk/whatson
+  tags: [family]
+  type: organiser
+  category_hint: activity
+  must_determine_venue: true
+  hint: "Name the actual venue/site of each event (Kenwood, Keats House, Hampstead Heath...)."
+  about: Hampstead Heath family activities
+- name: Canary Wharf
+  url: https://canarywharf.com/whats-on/
+  tags: [family]
+  type: quarter
+  category_hint: festival
+  must_determine_venue: true
+  hint: "Name the actual venue/site of each event."
+  fetch: {mode: chrome}
+  about: Canary Wharf Winter Lights and events
+- name: South Bank BID
+  url: https://southbank.london/whats-on
+  tags: [family]
+  type: aggregator
+  category_hint: other
+  must_determine_venue: true
+  hint: "Name the actual venue/site of each event."
+  about: South Bank multi-venue what's on
+- name: Kings Cross
+  url: https://www.kingscross.co.uk/whats-on
+  tags: [family]
+  type: quarter
+  category_hint: other
+  must_determine_venue: true
+  hint: "Name the actual venue/site of each event."
+  about: Coal Drops Yard, Granary Square events
+- name: Visit Greenwich
+  url: https://www.visitgreenwich.org.uk/whats-on/events-calendar
+  tags: [family]
+  type: aggregator
+  category_hint: other
+  must_determine_venue: true
+  hint: "Name the actual venue/site of each event."
+  about: Royal Greenwich events calendar
+- name: South Kensington Culture Quarter
+  url: https://www.southkenculturequarter.com/whats-on/
+  tags: [family, museums]
+  type: aggregator
+  category_hint: other
+  must_determine_venue: true
+  hint: "Name the actual venue/site of each event."
+  about: Exhibition Road museums quarter
+- name: Royal Docks
+  url: https://www.royaldocks.london/whats-on
+  tags: [family]
+  type: quarter
+  category_hint: other
+  must_determine_venue: true
+  hint: "Name the actual venue/site of each event."
+  about: Royal Docks events
+- name: London Gov Events
+  url: https://www.london.gov.uk/events
+  tags: [family]
+  type: aggregator
+  category_hint: festival
+  must_determine_venue: true
+  hint: "Name the actual venue/site of each event."
+  about: Mayor of London events, Trafalgar Square festivals

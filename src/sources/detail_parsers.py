@@ -360,7 +360,89 @@ def green_space(html: str, url: str, ctx: SourceCtx, link_pattern: str = "") -> 
     return None
 
 
+_MONTH_YEAR = re.compile(rf"^({_MONTH})\s+(\d{{4}})$", re.I)
+_SCHED_DAY = re.compile(rf"^(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\s+)?(\d{{1,2}})\s+({_MONTH})(?:\s+(\d{{4}}))?$", re.I)
+_CLOCK_RANGE = re.compile(r"^\d{1,2}[.:]\d\d(?:\s*[-–—]\s*\d{1,2}[.:]\d\d)?$")
+
+
+def scheduled_dates(html: str, url: str, ctx: SourceCtx, link_pattern: str = "") -> list[RawEvent]:
+    """British Museum event/exhibition page. Three shapes: (1) 'Scheduled dates' block - 'December 2026' /
+    'Friday 18 December' / 'Times:' / '11.30–13.00' (one RawEvent per day x time up to the crawl horizon);
+    (2) 'Event information' block with one 'D Month YYYY' line + a clock range; (3) an exhibition's
+    'D Month YYYY – D Month YYYY' run (text_range)."""
+    from bs4 import BeautifulSoup
+    from datetime import timedelta
+    from .follow_links import _price, _title
+    soup = BeautifulSoup(html, "html.parser")
+    title = _title(soup)
+    for t in soup(["script", "style", "noscript"]):
+        t.decompose()
+    lines = [ln.strip() for ln in soup.get_text("\n", strip=True).splitlines() if ln.strip()]
+    if not title:
+        return []
+    horizon = ctx.today + timedelta(days=getattr(ctx, "window_days", 90) or 90)
+    price = _price(soup, title)
+    out: list[RawEvent] = []
+    start = next((i for i, ln in enumerate(lines)
+                  if ln == "Scheduled dates" and i + 1 < len(lines) and _MONTH_YEAR.match(lines[i + 1])), None)
+    if start is not None:
+        year = day = None
+        for ln in lines[start + 1:]:
+            if m := _MONTH_YEAR.match(ln):
+                year, day = int(m[2]), None
+            elif year and (m := _SCHED_DAY.match(ln)):
+                day = _end_of(f"{m[1]} {m[2]} {m[3] or year}", ctx.today)[0]
+            elif day and _CLOCK_RANGE.match(ln):
+                if ctx.today <= day <= horizon:
+                    out.append(RawEvent(title=title, date_text=day.isoformat(), time_text=ln.replace(".", ":"),
+                                        url=url, price_text=price, source_kind="follow_links"))
+            elif ln in ("Times:", "Status:") or ln.lower() in ("sold out", "available", "limited availability", "waitlist"):
+                continue
+            elif year is not None and day is not None and len(ln) > 40:
+                break           # prose after the block
+        return out[:MAX_SESSIONS]
+    info = next((i for i, ln in enumerate(lines) if ln == "Event information"), None)
+    if info is not None and info + 1 < len(lines) and (m := _SCHED_DAY.match(lines[info + 1])) and m[3]:
+        day = _end_of(f"{m[1]} {m[2]} {m[3]}", ctx.today)[0]
+        if day and day >= ctx.today:
+            tm = lines[info + 2] if info + 2 < len(lines) and _CLOCK_RANGE.match(lines[info + 2]) else None
+            return [RawEvent(title=title, date_text=day.isoformat(), time_text=tm.replace(".", ":") if tm else None,
+                             url=url, price_text=price, source_kind="follow_links")]
+        return []
+    ev = text_range(html, url, ctx, link_pattern)
+    return [ev] if ev else []
+
+
+_MON3 = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
+_ABBR_RANGE = re.compile(rf"^(?P<d1>\d{{1,2}})(?:\s+(?P<m1>{_MON3}))?(?:\s+(?P<y1>\d{{4}}))?\s*[-–—]\s*(?P<d2>\d{{1,2}})\s+(?P<m2>{_MON3})\s+(?P<y2>\d{{4}})$", re.I)
+
+
+def abbr_range(html: str, url: str, ctx: SourceCtx, link_pattern: str = "") -> RawEvent | None:
+    """Detail page whose run is one short line '10 Nov 2026–09 Jan 2027' / '15 Jun–21 Aug 2027' (abbreviated
+    months, start year/month optional; Old Vic). Past runs are dropped; a run already open starts today."""
+    from bs4 import BeautifulSoup
+    from .follow_links import _title
+    soup = BeautifulSoup(html, "html.parser")
+    title = _title(soup)
+    for t in soup(["script", "style", "noscript"]):
+        t.decompose()
+    for ln in (x.strip() for x in soup.get_text("\n", strip=True).splitlines()[:200]):
+        m = _ABBR_RANGE.match(ln)
+        if not m:
+            continue
+        end = _end_of(f"{m['d2']} {m['m2'][:3]} {m['y2']}", ctx.today)[0]
+        order = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+        m1 = (m["m1"] or m["m2"])[:3].lower()
+        y1 = m["y1"] or (m["y2"] if order.index(m1) <= order.index(m["m2"][:3].lower()) else str(int(m["y2"]) - 1))
+        start = _end_of(f"{m['d1']} {(m['m1'] or m['m2'])[:3]} {y1}", ctx.today)[0]
+        if not title or start is None or end is None or end < ctx.today:
+            return None
+        return RawEvent(title=title, date_text=f"{max(start, ctx.today).isoformat()} – {end.isoformat()}",
+                        url=url, source_kind="follow_links")
+    return None
+
+
 DETAIL_PARSERS: dict[str, Callable[..., RawEvent | list[RawEvent] | None]] = {
     "delfont": delfont, "text_range": text_range, "text_date": text_date, "num_range": num_range,
     "labeled_dates": labeled_dates, "info_labels": info_labels, "time_text": time_text,
-    "multi_session": multi_session, "green_space": green_space}
+    "multi_session": multi_session, "scheduled_dates": scheduled_dates, "abbr_range": abbr_range, "green_space": green_space}

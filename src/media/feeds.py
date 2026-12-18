@@ -44,6 +44,9 @@ FEEDS = {
     "crouchendnews": "https://crouchendnews.co.uk/feed.xml",
     "royaldocks": "https://royaldocks.london/feeds/articles.rss",         # atom alt: /feeds/articles.atom
     "walthamforestecho": "https://www.walthamforestecho.co.uk/feed",
+    # --- idea-source batch (2026-12-18) ---
+    "redhead": "https://whattheredheadsaid.com/feed",                     # kid-focused London reviews (WordPress)
+    "ianvisitstickets": "https://www.ianvisits.co.uk/feed/?cat=14",       # 'London Ticket Alert' category; /articles/category/ticket-alert/feed/ serves HTML
     # Newsquest local papers (national/syndicated filler removed by filter_syndicated)
     "ealingtimes": "https://www.ealingtimes.co.uk/news/rss/",
     "hamhigh": "https://www.hamhigh.co.uk/news/rss/",
@@ -88,6 +91,7 @@ FEED_META = {
     "newsshopper": ("News Shopper", "south"), "newhamrecorder": ("Newham Recorder", "east"),
     "ilfordrecorder": ("Ilford Recorder", "east"), "romfordrecorder": ("Romford Recorder", "east"),
     "eastlondonadvertiser": ("East London Advertiser", "east"), "hackneygazette": ("Hackney Gazette", "east"),
+    "redhead": ("What The Redhead Said", "london"), "ianvisitstickets": ("ianVisits Ticket Alerts", "london"),
     NQ_SYND: ("Newsquest London (syndicated)", "london"),
 }
 

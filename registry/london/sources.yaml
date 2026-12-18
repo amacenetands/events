@@ -23,6 +23,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: arc-space
+- source: Academy of St Martin in the Fields
+  kind: organiser
+  binding: per_record
+  venue_id: academy-of-st-martin-in-the-fields
 - source: Adelphi Theatre
   kind: venue_site
   binding: fixed
@@ -82,10 +86,18 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: asia-house
+- source: Aurora Orchestra
+  kind: organiser
+  binding: per_record
+  venue_id: aurora-orchestra
 - source: Austrian Cultural Forum London
   kind: venue_site
   binding: fixed
   venue_id: austrian-cultural-forum-london
+- source: BBC Symphony Orchestra
+  kind: organiser
+  binding: per_record
+  venue_id: bbc-symphony-orchestra
 - source: BOXPARK Wembley
   kind: venue_site
   binding: fixed
@@ -98,6 +110,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: bach-to-baby-ealing
+- source: Ballet Black
+  kind: organiser
+  binding: per_record
+  venue_id: ballet-black
 - source: Bank of England Museum
   kind: venue_site
   binding: fixed
@@ -245,6 +261,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: canal-cafe-theatre
+- source: Canary Wharf
+  kind: organiser
+  binding: per_record
+  venue_id: canary-wharf
 - source: Cecil Sharp House (EFDSS)
   kind: venue_site
   binding: fixed
@@ -265,6 +285,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: chickenshed-theatre
+- source: Chiswick Book Festival
+  kind: venue_site
+  binding: fixed
+  venue_id: chiswick-book-festival
 - source: Chiswick Calendar
   kind: aggregator
   binding: per_record
@@ -276,6 +300,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: chiswick-house-and-gardens
+- source: Chiswick Pier Trust
+  kind: venue_site
+  binding: fixed
+  venue_id: chiswick-pier-trust
 - source: Churchill War Rooms
   kind: venue_site
   binding: fixed
@@ -291,6 +319,10 @@ sources:
 - source: City Music Society
   kind: aggregator
   binding: per_record
+- source: City of London Sinfonia
+  kind: organiser
+  binding: per_record
+  venue_id: city-of-london-sinfonia
 - source: Comedy Carnival Covent Garden
   kind: venue_site
   binding: fixed
@@ -319,6 +351,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: daunt-books
+- source: Deen City Farm
+  kind: venue_site
+  binding: fixed
+  venue_id: deen-city-farm
 - source: Deptford Cinema
   kind: venue_site
   binding: fixed
@@ -391,6 +427,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: ealing-summer-festivals
+- source: Ealing Symphony Orchestra
+  kind: venue_site
+  binding: fixed
+  venue_id: ealing-symphony-orchestra
 - source: EartH Hackney
   kind: venue_site
   binding: fixed
@@ -399,6 +439,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: electric-ballroom
+- source: English National Ballet
+  kind: organiser
+  binding: per_record
+  venue_id: english-national-ballet
 - source: Estorick Collection
   kind: venue_site
   binding: fixed
@@ -407,10 +451,18 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: etcetera-theatre
+- source: Eventim Apollo
+  kind: venue_site
+  binding: fixed
+  venue_id: eventim-apollo
 - source: ExCeL London
   kind: venue_site
   binding: fixed
   venue_id: excel-london
+- source: Fairfield Halls
+  kind: venue_site
+  binding: fixed
+  venue_id: fairfield-halls
 - source: Finborough Theatre
   kind: venue_site
   binding: fixed
@@ -467,6 +519,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: goldsmiths
+- source: Grand Junction
+  kind: venue_site
+  binding: fixed
+  venue_id: grand-junction
 - source: Green Note
   kind: venue_site
   binding: fixed
@@ -531,6 +587,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: harold-pinter-theatre
+- source: Heath Hands
+  kind: organiser
+  binding: per_record
+  venue_id: heath-hands
 - source: Hen and Chickens Theatre
   kind: venue_site
   binding: fixed
@@ -539,6 +599,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: his-majestys-theatre
+- source: Historic Royal Palaces
+  kind: organiser
+  binding: per_record
+  venue_id: historic-royal-palaces
 - source: Hogarth's House
   kind: venue_site
   binding: fixed
@@ -591,6 +655,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: imperial-college
+- source: Imperial War Museum London
+  kind: venue_site
+  binding: fixed
+  venue_id: imperial-war-museum-london
 - source: Institut français / Ciné Lumière
   kind: venue_site
   binding: fixed
@@ -654,6 +722,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: kings-head-theatre
+- source: Kings Cross
+  kind: organiser
+  binding: per_record
+  venue_id: kings-cross
 - source: Kings Place
   kind: venue_site
   binding: fixed
@@ -666,6 +738,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: lso-st-lukes
+- source: Lauderdale House
+  kind: venue_site
+  binding: fixed
+  venue_id: lauderdale-house
 - source: Leicester Square Theatre
   kind: venue_site
   binding: fixed
@@ -694,6 +770,17 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: london-eye-pier
+- source: London Gov Events
+  kind: aggregator
+  binding: per_record
+- source: London Handel Festival
+  kind: organiser
+  binding: per_record
+  venue_id: london-handel-festival
+- source: London Irish Centre
+  kind: venue_site
+  binding: fixed
+  venue_id: london-irish-centre
 - source: London Museum
   kind: venue_site
   binding: fixed
@@ -702,14 +789,26 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: london-museum-docklands
+- source: London Museum of Water & Steam
+  kind: venue_site
+  binding: fixed
+  venue_id: london-museum-of-water-and-steam
 - source: London Palladium
   kind: venue_site
   binding: fixed
   venue_id: london-palladium
+- source: London Philharmonic Orchestra
+  kind: organiser
+  binding: per_record
+  venue_id: london-philharmonic-orchestra
 - source: London Transport Museum
   kind: venue_site
   binding: fixed
   venue_id: london-transport-museum
+- source: London Wildlife Trust
+  kind: organiser
+  binding: per_record
+  venue_id: london-wildlife-trust
 - source: London Zoo
   kind: venue_site
   binding: fixed
@@ -764,6 +863,14 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: museum-of-the-home
+- source: National Army Museum
+  kind: venue_site
+  binding: fixed
+  venue_id: national-army-museum
+- source: National Centre for Circus Arts
+  kind: organiser
+  binding: per_record
+  venue_id: national-centre-for-circus-arts
 - source: National Gallery
   kind: venue_site
   binding: fixed
@@ -780,6 +887,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: national-theatre
+- source: National Youth Orchestra
+  kind: organiser
+  binding: per_record
+  venue_id: national-youth-orchestra
 - source: Natural History Museum
   kind: venue_site
   binding: fixed
@@ -851,6 +962,18 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: orange-tree-theatre
+- source: Orchestra of the Age of Enlightenment
+  kind: organiser
+  binding: per_record
+  venue_id: orchestra-of-the-age-of-enlightenment
+- source: Orleans House Gallery
+  kind: venue_site
+  binding: fixed
+  venue_id: orleans-house-gallery
+- source: Osterley Park and House
+  kind: venue_site
+  binding: fixed
+  venue_id: osterley-park-and-house
 - source: Oxford House
   kind: venue_site
   binding: fixed
@@ -871,6 +994,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: peckhamplex
+- source: Philharmonia Orchestra
+  kind: organiser
+  binding: per_record
+  venue_id: philharmonia-orchestra
 - source: Phoenix Arts Club
   kind: venue_site
   binding: fixed
@@ -979,6 +1106,14 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: questors-theatre-ealing
+- source: RAF Museum London
+  kind: venue_site
+  binding: fixed
+  venue_id: raf-museum-london
+- source: Raymond Gubbay
+  kind: organiser
+  binding: per_record
+  venue_id: raymond-gubbay
 - source: Rich Mix
   kind: venue_site
   binding: fixed
@@ -991,6 +1126,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: rio-cinema
+- source: Riverside Studios
+  kind: venue_site
+  binding: fixed
+  venue_id: riverside-studios
 - source: Ronnie Scott's
   kind: venue_site
   binding: fixed
@@ -1023,6 +1162,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: royal-albert-hall
+- source: Royal Albert Hall KURIOS
+  kind: venue_site
+  binding: fixed
+  venue_id: royal-albert-hall
 - source: Royal Astronomical Society
   kind: venue_site
   binding: fixed
@@ -1035,10 +1178,18 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: royal-college-of-art
+- source: Royal College of Music
+  kind: venue_site
+  binding: fixed
+  venue_id: royal-college-of-music
 - source: Royal Court Theatre
   kind: venue_site
   binding: fixed
   venue_id: royal-court-theatre
+- source: Royal Docks
+  kind: organiser
+  binding: per_record
+  venue_id: royal-docks
 - source: Royal Geographical Society
   kind: venue_site
   binding: fixed
@@ -1051,6 +1202,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: royal-parks
+- source: Royal Philharmonic Orchestra
+  kind: organiser
+  binding: per_record
+  venue_id: royal-philharmonic-orchestra
 - source: Royal Society public events
   kind: venue_site
   binding: fixed
@@ -1099,6 +1254,14 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: shakespeares-globe
+- source: Shoreditch Town Hall
+  kind: venue_site
+  binding: fixed
+  venue_id: shoreditch-town-hall
+- source: Sinfonia Smith Square
+  kind: venue_site
+  binding: fixed
+  venue_id: st-johns-smith-square-london
 - source: Sir John Soane's Museum
   kind: venue_site
   binding: fixed
@@ -1119,6 +1282,12 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: sondheim-theatre
+- source: South Bank BID
+  kind: aggregator
+  binding: per_record
+- source: South Kensington Culture Quarter
+  kind: aggregator
+  binding: per_record
 - source: South London Gallery
   kind: venue_site
   binding: fixed
@@ -1207,6 +1376,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: st-martin-in-the-fields
+- source: St Mary's Perivale
+  kind: venue_site
+  binding: fixed
+  venue_id: st-marys-perivale
 - source: St Mary-le-Bow
   kind: venue_site
   binding: fixed
@@ -1351,6 +1524,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: the-london-society
+- source: The Nest Collective
+  kind: organiser
+  binding: per_record
+  venue_id: the-nest-collective
 - source: The Other Palace
   kind: venue_site
   binding: fixed
@@ -1510,6 +1687,12 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: village-underground
+- source: Visit Greenwich
+  kind: aggregator
+  binding: per_record
+- source: Visit Lee Valley
+  kind: aggregator
+  binding: per_record
 - source: Visit London Family
   kind: aggregator
   binding: per_record
@@ -1533,6 +1716,14 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: wellcome-collection
+- source: West London Chorus
+  kind: venue_site
+  binding: fixed
+  venue_id: west-london-chorus
+- source: West London Sinfonia
+  kind: venue_site
+  binding: fixed
+  venue_id: west-london-sinfonia
 - source: Westminster Abbey
   kind: venue_site
   binding: fixed

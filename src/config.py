@@ -149,6 +149,7 @@ class FetchCfg(_Strict):
     delay: Optional[float] = None              # seconds to let JS render (browser modes; chrome = visible real Chrome, src/fetch/chrome.py)
     wait_for: Optional[str] = None             # CSS selector to await (browser modes)
     remove_selectors: list[str] = []           # stripped before reduction/extraction
+    keep_consent: bool = False                 # opt out of the built-in CMP/cookie-dialog stripping (src/consent.py)
     gap: Optional[float] = None                # s between fetch starts on this host (fetch layer default 1.0)
     light: Optional[bool] = None               # chrome mode: abort image/media/font/ping (None = EVENTS_CHROME_LIGHT / global default; false = opt out)
     settle: Optional[Literal["fixed", "adaptive"]] = None  # chrome mode: how to wait for the DOM (None = EVENTS_CHROME_SETTLE / adaptive; fixed = legacy networkidle + fixed settle)
@@ -158,7 +159,7 @@ class FollowCfg(_Strict):
     """`follow_links` source: the listing hides dates, detail pages ARE the extraction."""
     link_pattern: Optional[str] = None         # None → crawler default (r"/event/")
     max: int = LEGACY_MAX_LINKS
-    detail: Optional[Literal["delfont", "text_range", "text_date", "num_range", "labeled_dates", "info_labels", "time_text", "multi_session", "green_space"]] = None   # named detail parser (src/sources/detail_parsers.py); None = <time datetime>
+    detail: Optional[Literal["delfont", "text_range", "text_date", "num_range", "labeled_dates", "info_labels", "time_text", "multi_session", "green_space", "scheduled_dates", "abbr_range"]] = None   # named detail parser (src/sources/detail_parsers.py); None = <time datetime>
 
     _re = field_validator("link_pattern")(_check_regex)
 
@@ -466,6 +467,8 @@ class VenueConfig(_Strict):
             d["chrome"] = True          # no legacy consumer reads it; from_legacy ignores it too
         if self.fetch.remove_selectors:
             d["remove_selectors"] = list(self.fetch.remove_selectors)
+        if self.fetch.keep_consent:
+            d["keep_consent"] = True
         if self.fetch.delay is not None:
             d["delay"] = self.fetch.delay
         if self.fetch.wait_for is not None:

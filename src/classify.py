@@ -257,6 +257,17 @@ def _group(vtype: str | None, name: str) -> str | None:
     return kind_group(vtype) or word_kind(name)
 
 
+def venue_info_for(v) -> VenueCtx | None:
+    """VenueCtx of a VenueConfig (built the same way as _venue_info's entries)."""
+    try:
+        kids_only = any(f in v.name.lower() for f in FAMILY_VENUES) or (
+            v.category_hint == "kids" and v.type not in _MIXED_TYPES
+            and _group(v.type, v.name) not in ("outdoor", "nightlife"))
+        return VenueCtx(v.category_hint, _group(v.type, v.name), kids_only, bool(_EXPO_VENUE.search(v.name)))
+    except Exception:
+        return None
+
+
 def _venue_info() -> dict[str, VenueCtx]:
     """{venue name (lower): VenueCtx} from the sites files (type, category_hint)."""
     global _venues
@@ -265,12 +276,9 @@ def _venue_info() -> dict[str, VenueCtx]:
         try:
             from . import config
             for v in config.all_venues():
-                low = v.name.lower()
-                kids_only = any(f in low for f in FAMILY_VENUES) or (
-                    v.category_hint == "kids" and v.type not in _MIXED_TYPES
-                    and _group(v.type, v.name) not in ("outdoor", "nightlife"))
-                _venues[low] = VenueCtx(v.category_hint, _group(v.type, v.name), kids_only,
-                                        bool(_EXPO_VENUE.search(v.name)))
+                c = venue_info_for(v)
+                if c is not None:
+                    _venues[v.name.lower()] = c
         except Exception:
             pass
     return _venues
