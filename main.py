@@ -77,6 +77,7 @@ def _dedup_by_fingerprint(events: list[Event]) -> list[Event]:
     """Within-run dedup by event_key (title|venue|date|time) so matinee + evening both survive.
     (Name kept for callers; seen-history still uses Event.fingerprint().)
     On a collision the venue's own source wins over an aggregator/media row (events_db._key_rank)."""
+    from src.cluster import family_audience
     from src.events_db import _key_rank
     best: dict[str, int] = {}
     out: list[Event] = []
@@ -86,8 +87,10 @@ def _dedup_by_fingerprint(events: list[Event]) -> list[Event]:
         if i is None:
             best[k] = len(out)
             out.append(e)
-        elif _key_rank(e) < _key_rank(out[i]):
-            out[i] = e
+        else:
+            win, lose = (e, out[i]) if _key_rank(e) < _key_rank(out[i]) else (out[i], e)
+            fam = family_audience(win, [lose])
+            out[i] = win.model_copy(update={"audience": fam}) if fam else win
     return out
 
 

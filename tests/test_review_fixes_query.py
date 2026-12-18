@@ -159,3 +159,11 @@ def test_dedup_by_event_key_prefers_venue_own_source():
     own = ev("Dragon", venue="Royal Albert Hall", source="Royal Albert Hall")
     out = main._dedup_by_fingerprint([agg, own])
     assert [e.source for e in out] == ["Royal Albert Hall"]
+
+
+def test_dedup_by_event_key_keeps_family_audience_of_dropped_row():
+    import main
+    agg = ev("Dragon", venue="Royal Albert Hall", source="Primary Times West London", audience="kids")
+    own = ev("Dragon", venue="Royal Albert Hall", source="Royal Albert Hall")
+    (out,) = main._dedup_by_fingerprint([agg, own])
+    assert out.source == "Royal Albert Hall" and out.audience == "kids"

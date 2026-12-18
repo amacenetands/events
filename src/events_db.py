@@ -157,11 +157,16 @@ def save_crawl(city: str, events: list[Event], tags_by_source: dict[str, list[st
             _conn.execute("DELETE FROM events WHERE city=? AND source=?", (city, s))
         # event_key is source-free (title|venue|date|time): an aggregator naming the venue collides
         # with the venue's own row. One row per key; the venue's own source wins over others.
+        from .cluster import family_audience
         best: dict[str, Event] = {}
         for e in events:
             k = e.event_key()
-            if k not in best or _key_rank(e) < _key_rank(best[k]):
+            if k not in best:
                 best[k] = e
+                continue
+            win, lose = (e, best[k]) if _key_rank(e) < _key_rank(best[k]) else (best[k], e)
+            fam = family_audience(win, [lose])     # keep the dropped row's kids/family signal
+            best[k] = win.model_copy(update={"audience": fam}) if fam else win
         for k, e in best.items():
             prev = _conn.execute("SELECT source, event_json FROM events WHERE city=? AND event_key=?",
                                  (city, k)).fetchone()
