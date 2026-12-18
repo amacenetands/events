@@ -245,3 +245,17 @@ def test_prefix_and_composer_do_not_over_merge():
     assert C.title_sim("Handel's Messiah", "Mozart's Messiah")[0] < 0.75
     assert C.title_sim("Messiah Workshop", "Handel's Messiah")[0] <= 0.6     # side event
     assert C.title_sim("BSO: Mozart", "BSO: Beethoven")[0] < 0.5             # shared prefix is no match
+
+
+def test_venue_row_beats_aggregator_with_detail_page():
+    """Venues always take priority over news/aggregators, even when only the aggregator has a detail URL."""
+    own = ev("How to Train Your Dragon 2 in Concert", "Royal Albert Hall", venue="Royal Albert Hall",
+             url="https://www.royalalberthall.com/tickets/series/children-and-families")
+    agg = ev("How to Train Your Dragon 2 in Concert (PG)", "Primary Times West London", venue="Royal Albert Hall",
+             url="https://www.primarytimes.co.uk/west_london/listings/how-to-train-your-dragon-2-613748")
+    media = ev("How to Train Your Dragon 2 in Concert", "silverspoon (media)", venue="Royal Albert Hall",
+               url="https://silverspoonlondon.co.uk/2026/12/dragon.html")
+    for order in ([agg, media, own], [own, agg, media], [media, own, agg]):
+        out = C.dedupe(order)
+        assert [e.source for e in out] == ["Royal Albert Hall"], order
+        assert {a["source"] for a in out[0].also_in} == {"Primary Times West London", "silverspoon (media)"}

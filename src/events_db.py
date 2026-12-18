@@ -121,9 +121,14 @@ def prune_past(city: str, today: date | None = None) -> int:
 
 
 def _key_rank(e: Event) -> tuple[int, int]:
-    """Lower wins an event_key collision: non-media first, then the venue's own source."""
-    from .cluster import _is_media, _name_own
-    return (int(_is_media(e)), int(not _name_own(e.source, e.venue)))
+    """Lower wins an event_key collision: cluster trust tier (venue > organiser > ticketing > council >
+    aggregator > media), then a source named after the venue."""
+    from .cluster import TIER, _name_own, source_kind
+    try:
+        tier = TIER[source_kind(e)]
+    except Exception:
+        tier = len(TIER)
+    return (tier, int(not _name_own(e.source, e.venue)))
 
 
 def save_crawl(city: str, events: list[Event], tags_by_source: dict[str, list[str]],

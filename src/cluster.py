@@ -23,7 +23,7 @@ tidy.dedupe_cross_source):
    vaguer cluster to its single best target, so one untimed row never glues a matinee to an evening.
    The band [LOW, HIGH) goes to an optional LLM judge (CLUSTER_LLM_JUDGE=1; cached in memory.db
    `cluster_judge`, decisions appended to CLUSTER_JUDGE_LOG in the gold-pair JSONL format).
-5. Representative per cluster: the best member (confirmed, has its own event page, trust tier, then
+5. Representative per cluster: the best member (trust tier, confirmed, has its own event page, then
    completeness) gives identity fields; time/price/description/min_age are filled per field in that
    order; also_in = the other members; unconfirmed only if every member is media.
 Output keeps the Event shape (query/digest unchanged). Gold pairs + eval: scripts/gold_pairs.py.
@@ -588,7 +588,8 @@ def _complete(o: Observation, listing: set[str]) -> int:
 
 def rank_key(o: Observation, listing: set[str]) -> tuple:
     e = o.event
-    return (e.unconfirmed, not o.url_key, o.tier, -_complete(o, listing), -len(urlsplit(e.url or "").path), o.i)
+    # trust tier first: the venue's own row always represents the cluster over aggregators/media
+    return (o.tier, e.unconfirmed, not o.url_key, -_complete(o, listing), -len(urlsplit(e.url or "").path), o.i)
 
 
 def representative(members: list[Observation], listing: set[str]) -> Event:

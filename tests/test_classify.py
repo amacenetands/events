@@ -124,7 +124,9 @@ def test_tidy_collapse_noise_dedupe():
     runs = [e for e in out if e.title == "Cranford"]
     assert len(runs) == 1 and runs[0].kind == "run" and str(runs[0].end_date) == "2026-11-17"
     assert [e.title for e in out if e.title in ("Performance", "Museum Admission", "Old")] == []
-    assert [e.source for e in out if e.title == "Talk"] == ["Linnean"]
+    # the venue's own row always wins over another source (2026-12-18 policy); the other link survives
+    (talk,) = [e for e in out if e.title == "Talk"]
+    assert talk.source == "BM" and [a["source"] for a in talk.also_in] == ["Linnean"]
 
 
 def test_members_views_private():

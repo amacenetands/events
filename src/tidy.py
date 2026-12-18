@@ -95,8 +95,8 @@ def _url_rank(e: Event, listing: set[str]) -> tuple:
     u = (e.url or "").rstrip("/")
     path = urlparse(u).path
     low = f"{e.source}".lower()
-    return (not e.unconfirmed, u not in listing and bool(path), (e.venue or "").lower() in (low,) or low in (e.venue or "").lower(),
-            len(path))
+    own = (e.venue or "").lower() in (low,) or low in (e.venue or "").lower()
+    return (not e.unconfirmed, own, u not in listing and bool(path), len(path))   # venue's own row first
 
 
 def _is_own(e: Event) -> bool:
