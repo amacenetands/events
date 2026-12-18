@@ -130,6 +130,10 @@ def _merge_into(keep: Event, others: list[Event]) -> Event:
             v = next((getattr(o, f) for o in ranked if getattr(o, f) not in (None, "")), None)
             if v is not None:
                 upd[f] = v
+    from .cluster import family_audience
+    fam = family_audience(keep, ranked)
+    if fam:
+        upd["audience"] = fam
     seen = {(keep.source, keep.url)} | {(a.get("source"), a.get("url")) for a in keep.also_in}
     extra = []
     for o in ranked:

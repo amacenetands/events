@@ -592,6 +592,15 @@ def rank_key(o: Observation, listing: set[str]) -> tuple:
     return (o.tier, e.unconfirmed, not o.url_key, -_complete(o, listing), -len(urlsplit(e.url or "").path), o.i)
 
 
+def family_audience(keep: Event, others: list[Event]) -> str | None:
+    """A venue row usually leaves audience at the default "all" (= not stated); a family listing
+    (Primary Times, kids media) that names the same event says kids/family. Adopt that signal so the
+    merged row is not lost by an audience=family filter. Never overrides a stated audience."""
+    if keep.audience != "all":
+        return None
+    return next((o.audience for o in others if o.audience in ("kids", "family")), None)
+
+
 def representative(members: list[Observation], listing: set[str]) -> Event:
     ms = sorted(members, key=lambda o: rank_key(o, listing))
     base = ms[0]
@@ -604,6 +613,9 @@ def representative(members: list[Observation], listing: set[str]) -> Event:
             v = next((getattr(o.event, f) for o in ms[1:] if getattr(o.event, f) not in (None, "")), None)
             if v is not None:
                 upd[f] = v
+    fam = family_audience(e, [o.event for o in ms[1:]])
+    if fam:
+        upd["audience"] = fam
     seen = {(e.source, e.url)} | {(a.get("source"), a.get("url")) for a in e.also_in}
     extra = []
     for o in ms[1:]:

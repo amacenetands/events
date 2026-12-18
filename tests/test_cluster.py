@@ -259,3 +259,15 @@ def test_venue_row_beats_aggregator_with_detail_page():
         out = C.dedupe(order)
         assert [e.source for e in out] == ["Royal Albert Hall"], order
         assert {a["source"] for a in out[0].also_in} == {"Primary Times West London", "silverspoon (media)"}
+
+
+def test_merged_venue_row_adopts_family_audience():
+    own = ev("My Neighbour Totoro", "Gillian Lynne Theatre", venue="Gillian Lynne Theatre",
+             url="https://www.lwtheatres.co.uk/whats-on/totoro")
+    agg = ev("My Neighbour Totoro", "Primary Times West London", venue="Gillian Lynne Theatre",
+             url="https://www.primarytimes.co.uk/west_london/listings/my-neighbour-totoro-613763", audience="kids")
+    (out,) = C.dedupe([own, agg])
+    assert out.source == "Gillian Lynne Theatre" and out.audience == "kids"
+    adult = own.model_copy(update={"audience": "adult"})
+    (out,) = C.dedupe([adult, agg])
+    assert out.audience == "adult"          # a stated audience is never overridden
