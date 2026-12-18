@@ -601,13 +601,28 @@ def family_audience(keep: Event, others: list[Event]) -> str | None:
     return next((o.audience for o in others if o.audience in ("kids", "family")), None)
 
 
-def representative(members: list[Observation], listing: set[str]) -> Event:
+def best_url(ms: list[Observation], generic: set[str] | None = None) -> str:
+    """The cluster's link: the most specific URL among its members and their `also_in` provenance —
+    the venue's own event page > another source's event page > a search > a listing / home page >
+    a page about another event (src/normalize/event_url.py); trust tier, then rank order, breaks ties.
+    `ms` is in rank order, so ms[0]'s URL stays unless another is strictly more specific."""
+    from .normalize.event_url import pick_url
+    e = ms[0].event
+    cands = [(o.event.url, (o.tier, k)) for k, o in enumerate(ms)]
+    cands += [(a.get("url"), (TIER["media"] + 1, k)) for k, o in enumerate(ms) for a in o.event.also_in]
+    return pick_url(cands, e.title, e.venue, generic) or e.url
+
+
+def representative(members: list[Observation], listing: set[str], generic: set[str] | None = None) -> Event:
     ms = sorted(members, key=lambda o: rank_key(o, listing))
     base = ms[0]
     e = base.event
     if len(ms) == 1:
         return e
     upd: dict = {}
+    u = best_url(ms, generic if generic is not None else listing)
+    if u != e.url:
+        upd["url"] = u
     for f in _FILL:
         if getattr(e, f) in (None, ""):
             v = next((getattr(o.event, f) for o in ms[1:] if getattr(o.event, f) not in (None, "")), None)
@@ -643,11 +658,13 @@ def resolve_events(events: list[Event], *, listing: set[str] | None = None, judg
     if judge is None and judge_enabled():
         judge = llm_judge
     groups = cluster(obs, judge=judge, common=common, pairs_out=pairs_out)
+    from .normalize.event_url import generic_keys
+    generic = generic_keys(events) | listing
     reps: list[tuple[int, Event]] = []
     for g in groups:
         ms = [obs[i] for i in g]
         base = min(ms, key=lambda o: rank_key(o, listing))
-        reps.append((base.i, representative(ms, listing)))
+        reps.append((base.i, representative(ms, listing, generic)))
     reps.sort(key=lambda x: x[0])
     return [e for _i, e in reps], groups
 

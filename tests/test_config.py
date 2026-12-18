@@ -322,9 +322,10 @@ def test_step9_spektrix_venues_route_to_spektrix_first():
         body = "" if v.fetch.mode == "api" else "<html>x</html>"
         fr = FetchResult(FetchStatus.OK, url=v.url, body=body)
         assert source_plan(v, fr)[0] == "spektrix", n
-    assert {n for n in ("Kings Place", "ICA", "Gate Theatre", "Jacksons Lane")
-            if vs[n].fetch.mode == "api"} == {"Kings Place", "ICA", "Gate Theatre", "Jacksons Lane"}
+    assert {n for n in ("ICA", "Gate Theatre", "Jacksons Lane")
+            if vs[n].fetch.mode == "api"} == {"ICA", "Gate Theatre", "Jacksons Lane"}
     assert vs["The Other Palace"].fetch.mode != "api"     # its page still gives event links
+    assert vs["Kings Place"].fetch.mode == "chrome"       # Cloudflare page via real Chrome: its cards give event links
 
 
 def test_v4_step6_config_fields():

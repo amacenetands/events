@@ -53,6 +53,9 @@ Exit 1 if NEW or FIXED? non-empty, else 0.
 1. `main.py crawl --city <c>` per city.
 2. `venv/bin/python scripts/validate_venues.py --triage --city all --probe-disabled` → only NEW / FIXED? / RECHECK / INVALID rows; KNOWN is a count.
 3. `--triage --agent --city <c>` → YAML worklist; hand to Sonnet agents to fix or re-diagnose (update `health`, `checked` = today).
+   Each fix starts with `scripts/probe_discovery.py --onboard "<venue>"`: it re-runs the fetch-mode ladder
+   (http → browser → chrome), discover, adapter choice and a test extraction, prints `vs committed:` diffs and
+   PASS/WARN/FAIL; a FAIL with no fetch mode is the evidence for `issue: bot_wall` + `tried: [browser, chrome, …]`.
 Symptom matching is coarse: fetch_fail={blocked,error}, no_yield={empty,zero_events}, disabled; `stale` matches any active symptom.
 
 ## Fetch mode: chrome

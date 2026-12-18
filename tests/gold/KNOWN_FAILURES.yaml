@@ -107,18 +107,6 @@
   got:
     url: https://www.spri.cam.ac.uk/people/airriess
   reason: LLM picks the wrong link from a table row (author/exhibition link instead of the Eventbrite booking link, or none)
-- venue: cam-selwyn
-  title: Selwyn Carol Service
-  date: 2026-12-09T18:00
-  got:
-    url: https://www.sel.cam.ac.uk/events
-  reason: LLM emits the listing URL; per-event /events/<slug> links not carried (relative card links)
-- venue: cam-selwyn
-  title: London Carol Service
-  date: 2026-12-10T19:00
-  got:
-    url: https://www.sel.cam.ac.uk/events
-  reason: LLM emits the listing URL; per-event /events/<slug> links not carried (relative card links)
 - venue: cam-university-library
   title: Taster tour
   date: 2026-12-09T17:15

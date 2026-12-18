@@ -182,6 +182,24 @@ async def _parse_pages(cfg, pages: list, ctx: SourceCtx, raws: list, won: list[s
     return rows
 
 
+async def _recover_links(cfg, fr: FetchResult, ctx: SourceCtx, raws: list, pages: list | None) -> list:
+    """Raws without their own link get one from the fetched pages (anchors, embedded JSON) and then
+    the venue's sitemaps (src/sources/link_recover.py). Never raises."""
+    from .base import base_url
+    from .link_recover import recover_from_pages, recover_from_sitemaps
+    try:
+        listing = cfg.resolved_url(ctx.today.year)
+        base = base_url(cfg, fr, ctx)
+        bodies = [(fr.body, base)] if fr is not None and fr.body else []
+        bodies += [(p.fr.body, p.fr.url or p.url) for p in pages or [] if p.fr.body]
+        raws = recover_from_pages(raws, bodies, listing, ctx.stats)
+        return await recover_from_sitemaps(raws, cfg, ctx, listing, base)
+    except Exception as ex:   # noqa: BLE001 — a link is a nicety, never sink the venue
+        ctx.stats["links.failed"] = ctx.stats.get("links.failed", 0) + 1
+        print(f"  [links] {cfg.name}: {type(ex).__name__}: {ex}"[:200])
+        return raws
+
+
 async def parse_venue(cfg, fr: FetchResult, ctx: SourceCtx, pages: list | None = None) -> tuple[list[Event], dict]:
     """(events, stats) for one venue: ordered sources, first non-empty wins (all with
     `merge: true`), over the entry page and then each discovered page (`pages`, src/discover.py),
@@ -191,6 +209,7 @@ async def parse_venue(cfg, fr: FetchResult, ctx: SourceCtx, pages: list | None =
         ctx.errors.append(f"{cfg.name}: stale page ({fr.note or fr.status.value})")
     raws, won = await _run_sources(cfg, fr, ctx, source_plan(cfg, fr, ctx))
     page_rows = await _parse_pages(cfg, pages, ctx, raws, won) if pages else []
+    raws = await _recover_links(cfg, fr, ctx, raws, pages)
     events = build_events(raws, cfg, ctx)
     if cfg.enrich and cfg.enrich.fields and events:
         from .enrich import enrich_events

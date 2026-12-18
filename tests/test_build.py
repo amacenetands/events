@@ -338,3 +338,11 @@ def test_mixed_audience_label_is_all():
                       audience_text="Adults, Children 12 and under, Families, Young people 13+"))
     assert e.audience == "all"
     assert _one(RawEvent(title="Fun Day", date_text="20 Nov 2026", audience_text="Children 12 and under, Families")).audience == "kids"
+
+
+def test_default_venue_uses_registry_name_for_second_source():
+    from src.sources.build import default_venue
+    from types import SimpleNamespace as NS
+    assert default_venue(NS(name="Royal College of Music tickets", venue_id="royal-college-of-music")) == "Royal College of Music"
+    assert default_venue(NS(name="Some Venue", venue_id=None)) == "Some Venue"
+    assert default_venue(NS(name="X tickets", venue_id="no-such-venue-id")) == "X tickets"

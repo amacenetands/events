@@ -359,13 +359,13 @@
     "tp": 150
    },
    "url": {
-    "f1": 0.9467,
-    "fn": 8,
-    "fp": 8,
-    "p": 0.9467,
-    "r": 0.9467,
+    "f1": 0.96,
+    "fn": 6,
+    "fp": 6,
+    "p": 0.96,
+    "r": 0.96,
     "tn": 0,
-    "tp": 142
+    "tp": 144
    }
   },
   "spektrix": {
@@ -933,15 +933,11 @@
   },
   "cam-selwyn|London Carol Service|2026-12-10T19:00": {
    "found": true,
-   "wrong": [
-    "url"
-   ]
+   "wrong": []
   },
   "cam-selwyn|Selwyn Carol Service|2026-12-09T18:00": {
    "found": true,
-   "wrong": [
-    "url"
-   ]
+   "wrong": []
   },
   "cam-university-library|Taster Tour|2026-12-12T10:15": {
    "found": true,
@@ -1691,13 +1687,13 @@
    "tp": 228
   },
   "url": {
-   "f1": 0.9649,
-   "fn": 8,
-   "fp": 8,
-   "p": 0.9649,
-   "r": 0.9649,
+   "f1": 0.9737,
+   "fn": 6,
+   "fp": 6,
+   "p": 0.9737,
+   "r": 0.9737,
    "tn": 0,
-   "tp": 220
+   "tp": 222
   }
  }
 }

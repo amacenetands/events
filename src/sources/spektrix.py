@@ -25,12 +25,13 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+import string
 import time
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from typing import Any, Iterable
+from typing import Any, Awaitable, Callable, Iterable
 from urllib.parse import quote_plus, urljoin, urldefrag, urlsplit
 
 import httpx
@@ -358,18 +359,43 @@ def _attr_values(ev: dict[str, Any]) -> list[tuple[str, str]]:
     return out
 
 
-def _url(ev: dict[str, Any], tpl: str | None = None) -> str:
-    """webUrl, else the venue's `event_url` template ({id} {slug} {name} {category}
-    = slug of attribute_Category/Genre/EventType), else ''."""
+# `event_url` fields that identify the event: a template using one renders '' when it is empty.
+ID_FIELDS = ("web_instance_id", "web_event_id", "instance_id", "id", "id_num", "slug")
+
+
+def _sid(v: Any) -> str:
+    return str(v).strip() if isinstance(v, (str, int)) and not isinstance(v, bool) and str(v).strip() else ""
+
+
+def url_fields(ev: dict[str, Any], inst: dict[str, Any] | None = None) -> dict[str, str]:
+    """`event_url` template fields: {id} {id_num} (its leading digits) {web_event_id} {slug} {name}
+    {category} (slug of attribute_Category/Genre/EventType) {year} {month} {day} (first performance)
+    and, per session, {web_instance_id} {instance_id}."""
+    attrs = {k.lower(): v for k, v in _attr_values(ev)}
+    cat = next((attrs[k] for k in ("category", "genre", "eventtype") if k in attrs), "")
+    first = _parse_dt(ev.get("firstInstanceDateTime"))
+    eid = _sid(ev.get("id"))
+    inst = inst if isinstance(inst, dict) else {}
+    return {"id": eid, "id_num": re.match(r"\d*", eid).group(), "web_event_id": _sid(ev.get("webEventId")),
+            "slug": slugify(_name(ev) or ""), "name": _name(ev) or "", "category": slugify(cat),
+            "year": f"{first.year:04d}" if first else "", "month": f"{first.month:02d}" if first else "",
+            "day": f"{first.day:02d}" if first else "",
+            "web_instance_id": _sid(inst.get("webInstanceId")), "instance_id": _sid(inst.get("id"))}
+
+
+def _url(ev: dict[str, Any], tpl: str | None = None, inst: dict[str, Any] | None = None) -> str:
+    """webUrl, else the venue's `event_url` template (fields: `url_fields`), else ''. A template whose
+    identifying field (ID_FIELDS) is empty for this event / session renders ''."""
     u = ev.get("webUrl")
     u = u.strip() if isinstance(u, str) else ""
     if u or not tpl:
         return u
-    attrs = {k.lower(): v for k, v in _attr_values(ev)}
-    cat = next((attrs[k] for k in ("category", "genre", "eventtype") if k in attrs), "")
+    f = url_fields(ev, inst)
     try:
-        return tpl.format(id=ev.get("id") or "", slug=slugify(_name(ev) or ""),
-                          name=_name(ev) or "", category=slugify(cat))
+        used = {n for _, n, _, _ in string.Formatter().parse(tpl) if n}
+        if any(not f.get(n) for n in used & set(ID_FIELDS)):
+            return ""
+        return tpl.format(**f)
     except (KeyError, IndexError, ValueError):
         return ""
 
@@ -381,7 +407,10 @@ _ADULT_COURSE = re.compile(r"\b(bootcamp|masterclass(?:es)?|cpd|professional dev
                            r"foundation course|creating theatre for|surgeries|career)\b", re.I)
 _ADULT_DESC = re.compile(r"\b(bootcamp|cpd|professional development)\b", re.I)
 _PANTO = re.compile(r"\bpanto(?:mime)?\b", re.I)
-_AUD_ATTR = re.compile(r"\b(kids?|child(?:ren)?(?:'s)?|babies|baby|toddlers?|juniors?|famil(?:y|ies)|under[- ]?5s?|youth)\b", re.I)
+# "Junior Department" / "Junior Academy": a conservatoire's young performers, not a kids audience.
+_AUD_ATTR = re.compile(r"\b(kids?|child(?:ren)?(?:'s)?|babies|baby|toddlers?|juniors?(?!\s+(?:department|academy|conservatoire|"
+                       r"college|school|fellows?|programme|orchestra|choir|ensemble|strings|band)\b)|"
+                       r"famil(?:y|ies)|under[- ]?5s?|youth)\b", re.I)
 _AUD_NAME = re.compile(r"\b(kids?|child(?:ren)?(?:'s)?|babies|baby|toddlers?|famil(?:y|ies)|under[- ]?5s?)\b", re.I)
 # Audience claims in prose: only unambiguous phrasing ("a family drama" does not count).
 _AUD_DESC = re.compile(r"\b(?:for|suitable for|perfect for|ideal for|aimed at)\s+(?:all\s+)?(famil(?:y|ies))\b"
@@ -473,7 +502,7 @@ def instance_to_raw(ev: dict[str, Any], inst: dict[str, Any],
     cat, aud, age = classify_event(ev)
     return RawEvent(
         title=title, date_text=start.date().isoformat(), time_text=start.strftime("%H:%M"),
-        price_text=price_text(inst), url=_url(ev, url_tpl), desc=_desc(ev),
+        price_text=price_text(inst), url=_url(ev, url_tpl, inst), desc=_desc(ev),
         sold_out=sold_out(inst, status), source_kind=SOURCE_KIND,
         category_text=cat, audience_text=aud, age_text=age,
     )
@@ -697,11 +726,14 @@ async def fetch_events(client: str | SpektrixClient, *, http: httpx.AsyncClient,
                        now: datetime | None = None, delay: float = INSTANCE_DELAY,
                        timeout: float = CLIENT_TIMEOUT,
                        stats: SpektrixStats | None = None,
-                       event_url: str | None = None) -> list[RawEvent]:
+                       event_url: str | None = None,
+                       infer_url: Callable[[list[dict[str, Any]], dict[str, list[Any]]], Awaitable[str | None]] | None = None,
+                       ) -> list[RawEvent]:
     """RawEvents for one Spektrix client in [start, end] (inclusive dates). Sessions that
     started before `now` (default: the current local time) are dropped. Never raises on API
     errors: a dead client returns [], a bad event is skipped and counted in `stats`.
-    `event_url`: template for events with an empty webUrl (see `_url`)."""
+    `event_url`: template for events with an empty webUrl (see `_url`); without one, `infer_url`
+    (events, instances by event id) may supply it (src/sources/spektrix_url.py)."""
     sc = client if isinstance(client, SpektrixClient) else SpektrixClient(client)
     stats = stats if stats is not None else SpektrixStats()
     s, e = _as_date(start), _as_date(end)
@@ -713,12 +745,16 @@ async def fetch_events(client: str | SpektrixClient, *, http: httpx.AsyncClient,
     stats.events_seen = len(raw_events)
     events, stats.events_dropped = select_events(raw_events, s, e, max_events, stats)
     if not with_instances:
+        if not event_url and infer_url and events:
+            event_url = await infer_url(events, {})
         return _safe_map(lambda e: event_to_raw(e, event_url), events, stats)
     by_event = await _bulk_instances(http, stats.base, s, e, stats)
     stats.bulk = by_event is not None
     if by_event is None:
         by_event = await _per_event_instances(http, stats.base, events, s, e, stats,
                                               delay=delay, timeout=timeout)
+    if not event_url and infer_url and events:
+        event_url = await infer_url(events, by_event)
     now = now if now is not None else datetime.now()
     per_event = [_to_raws(ev, by_event.get(ev["id"], ()), s, e, now, stats, event_url) for ev in events]
     pairs = [p for ps in per_event for p in ps]
@@ -778,9 +814,9 @@ def _slug_index(lines: list[str], base: str) -> dict[str, str | None]:
 
 
 def _fill_urls(raws: list[RawEvent], html: str, base: str) -> list[RawEvent]:
-    """Empty webUrl: the listing page's unique anchor for the title (or a variant of it, see
-    `_title_variants`), else the one same-site link whose last path segment is the title's
-    slug, else '' (build -> listing)."""
+    """Empty webUrl: per title variant (the title first, see `_title_variants`), the listing page's
+    unique anchor for it, else the one same-site link whose last path segment is its slug;
+    else '' (build -> listing)."""
     if all(r.url for r in raws):
         return raws
     lines, memo = anchor_lines(html), {}
@@ -790,12 +826,42 @@ def _fill_urls(raws: list[RawEvent], html: str, base: str) -> list[RawEvent]:
         if not r.url:
             if r.title not in memo:
                 vs = _title_variants(r.title)
-                memo[r.title] = (next((u for v in vs if (u := match_title_url(v, lines, base))), None)
-                                 or next((u for v in vs if (u := slugs.get(slugify(v)))), None))
+                # per variant, most specific first: its anchor, else its slug ('Series: Concert' finds
+                # the concert's 'Find out more' card before the 'Series' page)
+                memo[r.title] = next((u for v in vs if (u := match_title_url(v, lines, base) or slugs.get(slugify(v)))),
+                                     None)
             if memo[r.title]:
                 r = r.model_copy(update={"url": memo[r.title]})
         out.append(r)
     return out
+
+
+async def _check_urls(raws: list[RawEvent], ctx: SourceCtx, site: str) -> list[RawEvent]:
+    """`adapter.event_url_check`: a templated link that does not answer 2xx/3xx is dropped (''), so
+    the listing anchors / sitemap / listing fallback take over. Results cached a week (scrapes rows
+    '<venue>#urlcheck', body 'ok' | '')."""
+    from ..dedup import get_cached_html, save_html_cache
+    from ..fetch.headers import PROBE_HEADERS
+    ok: dict[str, bool] = {}
+    for u in dict.fromkeys(r.url for r in raws if r.url):
+        hit = get_cached_html(u + "#urlcheck", force=ctx.force)
+        if hit is not None:
+            ok[u] = hit == "ok"
+            continue
+        if ctx.offline:
+            ok[u] = True
+            continue
+        try:
+            r = await ctx.http.get(u, headers=PROBE_HEADERS, timeout=15, follow_redirects=True)
+            ok[u] = r.status_code < 400
+        except Exception:                                  # noqa: BLE001 — unknown: keep the link
+            ok[u] = True
+            continue
+        save_html_cache(u + "#urlcheck", "ok" if ok[u] else "", f"{site}#urlcheck")
+    bad = sum(1 for r in raws if r.url and not ok.get(r.url, True))
+    if bad:
+        ctx.stats["spektrix.url_check_failed"] = ctx.stats.get("spektrix.url_check_failed", 0) + bad
+    return [r if not r.url or ok.get(r.url, True) else r.model_copy(update={"url": ""}) for r in raws]
 
 
 def _search_urls(raws: list[RawEvent], tpl: Any) -> list[RawEvent]:
@@ -839,12 +905,33 @@ class SpektrixSource:
                 return []
             st = SpektrixStats()
             tpl = (cfg.adapter or {}).get("event_url")
+            check = bool(tpl and (cfg.adapter or {}).get("event_url_check"))
+            inferred: dict[str, Any] = {}
+
+            async def infer(events: list[dict[str, Any]], by_event: dict[str, list[Any]]) -> str | None:
+                # no configured template: infer one from the venue's own links (`event_url: false` = off);
+                # an id-based one is used as configured, a name-based one only fills gaps (fill_gaps below)
+                from .spektrix_url import infer_event_url, name_based, render
+                got = await infer_event_url(cfg, ctx, body, base_url(cfg, fr, ctx), events, by_event, sc)
+                if not got:
+                    return None
+                if not name_based(got["tpl"]):
+                    return got["tpl"]
+                inferred.update(got, by_title={n: render(got["tpl"], e, by_event.get(e["id"], []))
+                                               for e in events if (n := _name(e))})
+                return None
             out = await fetch_events(sc, http=ctx.http, event_url=tpl if isinstance(tpl, str) else None, start=ctx.today,
                                      end=ctx.today + timedelta(days=_window_days(cfg, ctx)),
+                                     infer_url=infer if tpl is None and body else None,
                                      stats=st, **{"now": datetime.combine(ctx.today, datetime.min.time()),
                                                   **self.fetch_kw})
             self._report(cfg, st, ctx)
+            if check:
+                out = await _check_urls(out, ctx, cfg.name)
             out = _fill_urls(out, body, base_url(cfg, fr, ctx)) if body else out
+            if inferred:
+                from .spektrix_url import fill_gaps
+                out = await fill_gaps(out, cfg, ctx, base_url(cfg, fr, ctx), inferred)
             return _search_urls(out, (cfg.adapter or {}).get("search_url"))
         except Exception as e:                               # noqa: BLE001 — never break a crawl
             ctx.stats["spektrix.crashed"] = ctx.stats.get("spektrix.crashed", 0) + 1

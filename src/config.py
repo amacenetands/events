@@ -363,6 +363,9 @@ VERDICTS = ("wontfix", "open", "seasonal", "watch")
 TRIED = ("feed", "api", "xhr", "alt_url", "browser", "chrome", "sitemap", "ticketing", "adapter")
 WONTFIX_ISSUES = ("bot_wall", "http_403", "conn_error", "dead_site", "off_topic", "no_listing")
 SYMPTOMS = ("blocked", "error", "empty", "zero_events", "disabled")
+# venue `type`s whose listing covers many places: `must_determine_venue` defaults to true (an explicit
+# value in YAML wins). Touring companies (orchestra, ballet…) still set it explicitly.
+MULTI_VENUE_TYPES = ("aggregator", "quarter", "organiser", "promoter")
 
 
 class Health(_Strict):
@@ -423,6 +426,13 @@ class VenueConfig(_Strict):
     must_determine_venue: bool = False
     cache_version: Optional[str | int] = None
     venue_id: Optional[str] = None              # registry venue (registry/<city>/venues.yaml); None → derived
+
+    @model_validator(mode="after")
+    def _type_defaults(self) -> "VenueConfig":
+        """Defaults derived from `type` (explicit YAML values win): multi-venue listings name the venue per event."""
+        if "must_determine_venue" not in self.model_fields_set and self.type in MULTI_VENUE_TYPES:
+            self.must_determine_venue = True
+        return self
 
     @field_validator("venue_id")
     @classmethod

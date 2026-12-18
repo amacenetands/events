@@ -32,6 +32,22 @@ _AUDIENCE = (("kids", re.compile(r"\b(?:kids?|child(?:ren)?|children'?s|babies|t
              ("adult", re.compile(r"\badults?(?:\s+only)?\b|\b18\s*\+", re.I)))
 
 
+
+def default_venue(cfg) -> str:
+    """Venue of an event that names none: the registry name of the source's `venue_id` when it is a
+    second source of one venue (e.g. "Royal College of Music tickets" → "Royal College of Music"),
+    else the source name."""
+    vid = getattr(cfg, "venue_id", None)
+    if vid:
+        try:
+            from ..registry import get_registry
+            v = get_registry().venues.get(vid)
+            if v and v.name:
+                return v.name
+        except Exception:
+            pass
+    return cfg.name
+
 def _bump(ctx: SourceCtx, key: str) -> None:
     ctx.stats[key] = ctx.stats.get(key, 0) + 1
 
@@ -215,7 +231,7 @@ def _build(raw: RawEvent, cfg: VenueConfig, ctx: SourceCtx) -> list[Event]:
     prov = {k: o for k, o in (("category", cat_o), ("audience", aud_o),
                               ("min_age", origin if min_age is not None else None)) if o}
     common = dict(
-        title=title, venue=(raw.venue or "").strip() or cfg.name, source=cfg.name,
+        title=title, venue=(raw.venue or "").strip() or default_venue(cfg), source=cfg.name,
         url=_url(raw, cfg.resolved_url(ctx.today.year)), description=raw.desc or None,
         price=_price(raw), category=category, audience=audience, min_age=min_age,
         raw_date=(raw.date_text or "")[:RAW_DATE_MAX] or None, sold_out=bool(raw.sold_out),

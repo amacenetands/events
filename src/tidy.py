@@ -144,6 +144,10 @@ def _merge_into(keep: Event, others: list[Event]) -> Event:
                 extra.append(a)
     if extra:
         upd["also_in"] = [*keep.also_in, *extra]
+    from .normalize.event_url import pick_url        # a dropped row's event page beats a listing link
+    u = pick_url([(keep.url, 0), *((o.url, 1 + o.unconfirmed) for o in ranked)], keep.title, keep.venue)
+    if u and u != keep.url:
+        upd["url"] = u
     if keep.unconfirmed and any(not o.unconfirmed for o in others):
         upd["unconfirmed"] = False
     return keep.model_copy(update=upd) if upd else keep

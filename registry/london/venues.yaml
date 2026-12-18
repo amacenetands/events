@@ -2822,6 +2822,8 @@ venues:
 - id: royal-college-of-music
   name: Royal College of Music
   status: active
+  aliases:
+  - Royal College of Music tickets
   domains:
   - rcm.ac.uk
   tags:
@@ -2829,6 +2831,7 @@ venues:
   - family
   sources:
   - Royal College of Music
+  - Royal College of Music tickets
 - id: royal-court-theatre
   name: Royal Court Theatre
   kind: theatre
@@ -3099,6 +3102,7 @@ venues:
   status: active
   aliases:
   - Royal Festival Hall
+  - Southbank Centre's Royal Festival Hall
   domains:
   - southbankcentre.co.uk
   tags:
@@ -4252,6 +4256,12 @@ venues:
   - family
   sources:
   - Rose House
+- id: open-spaces
+  name: Open Spaces
+  status: candidate
+  seen: 27
+  sources:
+  - Visit Lee Valley
 - id: prince-philip-maritime-collections-centre
   name: Prince Philip Maritime Collections Centre
   status: candidate
@@ -4261,12 +4271,155 @@ venues:
 - id: queens-house
   name: Queen's House
   status: candidate
-  seen: 19
+  seen: 23
   sources:
   - National Maritime Museum
+  - Visit Greenwich
   - Primary Times London
   near:
   - oxford-house
+- id: lee-valley-ice-centre
+  name: Lee Valley Ice Centre
+  status: candidate
+  seen: 18
+  sources:
+  - Visit Lee Valley
+- id: lee-valley-white-water-centre
+  name: Lee Valley White Water Centre
+  status: candidate
+  seen: 16
+  sources:
+  - Visit Lee Valley
+- id: grosvenor-square
+  name: Grosvenor Square
+  status: candidate
+  seen: 9
+  sources:
+  - London Wildlife Trust
+- id: myddelton-house-gardens
+  name: Myddelton House Gardens
+  kind: garden
+  status: candidate
+  seen: 6
+  sources:
+  - Visit Lee Valley
+  near:
+  - oxford-house
+- id: hampton-court-palace
+  name: Hampton Court Palace
+  status: candidate
+  seen: 5
+  sources:
+  - Historic Royal Palaces
+  - Primary Times West London
+  near:
+  - palace-theatre
+- id: queen-elizabeth-hall
+  name: Queen Elizabeth Hall
+  kind: concert-hall
+  status: candidate
+  aliases:
+  - Queen Elizabeth Hall Foyer
+  - Southbank Centre's Queen Elizabeth Hall
+  seen: 5
+  sources:
+  - London Philharmonic Orchestra
+  - Orchestra of the Age of Enlightenment
+- id: walthamstow-town-square
+  name: Walthamstow Town Square
+  status: candidate
+  seen: 5
+  sources:
+  - National Centre for Circus Arts
+  - Primary Times East London
+- id: barbican-hall
+  name: Barbican Hall
+  kind: concert-hall
+  status: candidate
+  seen: 4
+  sources:
+  - Philharmonia Orchestra
+  near:
+  - barbican
+- id: davys-wine-vaults
+  name: Davy's Wine Vaults
+  status: candidate
+  seen: 4
+  sources:
+  - Visit Greenwich
+  near:
+  - the-vaults
+- id: gunpowder-park
+  name: Gunpowder Park
+  kind: park
+  status: candidate
+  seen: 4
+  sources:
+  - Visit Lee Valley
+- id: bfi-southbank
+  name: BFI Southbank
+  status: candidate
+  seen: 3
+  sources:
+  - South Bank BID
+  near:
+  - southbank-centre
+- id: camley-street-natural-park
+  name: Camley Street Natural Park
+  kind: park
+  status: candidate
+  seen: 3
+  sources:
+  - London Wildlife Trust
+- id: centre-for-wildlife-gardening
+  name: Centre for Wildlife Gardening
+  status: candidate
+  seen: 3
+  sources:
+  - London Wildlife Trust
+- id: charterhouse
+  name: Charterhouse
+  status: candidate
+  seen: 3
+  sources:
+  - London Handel Festival
+- id: eltham-palace-and-gardens
+  name: Eltham Palace and Gardens
+  kind: garden
+  status: candidate
+  aliases:
+  - Eltham Palace
+  seen: 3
+  sources:
+  - Visit Greenwich
+  near:
+  - palace-theatre
+- id: greenwich-park
+  name: Greenwich Park
+  kind: park
+  status: candidate
+  seen: 3
+  sources:
+  - Visit Greenwich
+  near:
+  - greenwich-theatre
+- id: keats-house
+  name: Keats House
+  status: candidate
+  seen: 3
+  sources:
+  - Heath Hands
+  near:
+  - oxford-house
+- id: kenwood
+  name: Kenwood
+  status: candidate
+  seen: 3
+  sources:
+  - Heath Hands
+  - Primary Times North London
+  near:
+  - kenwood-house
 - id: queens-theatre
   name: Queen's Theatre
   kind: theatre
@@ -4285,14 +4438,44 @@ venues:
   - Primary Times North London
   near:
   - chickenshed-theatre
-- id: hampton-court-palace
-  name: Hampton Court Palace
+- id: cody-dock
+  name: Cody Dock
   status: candidate
   seen: 2
   sources:
+  - The Nest Collective
+- id: dulwich-orchard
+  name: Dulwich Orchard
+  status: candidate
+  seen: 2
+  sources:
+  - London Wildlife Trust
+- id: eastbourne
+  name: Eastbourne
+  status: candidate
+  seen: 2
+  sources:
+  - London Philharmonic Orchestra
+- id: empress-museum
+  name: Empress Museum
+  kind: museum
+  status: candidate
+  seen: 2
+  sources:
+  - National Centre for Circus Arts
   - Primary Times West London
-  near:
-  - palace-theatre
+- id: glyndebourne
+  name: Glyndebourne
+  status: candidate
+  seen: 2
+  sources:
+  - London Philharmonic Orchestra
+- id: granary-square
+  name: Granary Square
+  status: candidate
+  seen: 2
+  sources:
+  - Kings Cross
 - id: headstone-manor-and-museum
   name: Headstone Manor and Museum
   kind: museum
@@ -4300,6 +4483,44 @@ venues:
   seen: 2
   sources:
   - Primary Times West London
+- id: heath-info-hut
+  name: Heath Info Hut
+  kind: park
+  status: candidate
+  seen: 2
+  sources:
+  - Heath Hands
+- id: lee-valley-hockey-and-tennis-centre
+  name: Lee Valley Hockey and Tennis Centre
+  status: candidate
+  seen: 2
+  sources:
+  - Visit Lee Valley
+- id: lewis-cubitt-square
+  name: Lewis Cubitt Square
+  status: candidate
+  seen: 2
+  sources:
+  - Kings Cross
+- id: megacon-live
+  name: MegaCon Live
+  status: candidate
+  seen: 2
+  sources:
+  - Royal Docks
+- id: milton-court-concert-hall
+  name: Milton Court Concert Hall
+  kind: concert-hall
+  status: candidate
+  seen: 2
+  sources:
+  - BBC Symphony Orchestra
+- id: parliament-hill-cafe
+  name: Parliament Hill Cafe
+  status: candidate
+  seen: 2
+  sources:
+  - Heath Hands
 - id: peacock-theatre
   name: Peacock Theatre
   kind: theatre
@@ -4322,6 +4543,33 @@ venues:
   - silverspoon (media)
   near:
   - oxford-house
+- id: saffron-hall
+  name: Saffron Hall
+  kind: concert-hall
+  status: candidate
+  aliases:
+  - Saffron Hall & Southbank Centre
+  seen: 2
+  sources:
+  - London Philharmonic Orchestra
+  - Aurora Orchestra
+- id: soho-theatre-walthamstow
+  name: Soho Theatre Walthamstow
+  kind: theatre
+  status: candidate
+  seen: 2
+  sources:
+  - Primary Times East London
+  - Philharmonia Orchestra
+  near:
+  - soho-theatre
+- id: st-johns-waterloo
+  name: St John’s Waterloo
+  status: candidate
+  seen: 2
+  sources:
+  - Academy of St Martin in the Fields
+  - South Bank BID
 - id: thames-chase-forest-centre
   name: Thames Chase Forest Centre
   kind: park
@@ -4329,12 +4577,19 @@ venues:
   seen: 2
   sources:
   - Primary Times East London
-- id: walthamstow-town-square
-  name: Walthamstow Town Square
+- id: the-london-eye
+  name: The London Eye
   status: candidate
   seen: 2
   sources:
-  - Primary Times East London
+  - South Bank BID
+- id: woodberry-wetlands
+  name: Woodberry Wetlands
+  kind: park
+  status: candidate
+  seen: 2
+  sources:
+  - London Wildlife Trust
 - id: 17-and-central
   name: 17&Central
   status: candidate
@@ -4353,6 +4608,12 @@ venues:
   seen: 1
   sources:
   - Primary Times East London
+- id: 7-july-memorial
+  name: 7 July Memorial
+  status: candidate
+  seen: 1
+  sources:
+  - London Gov Events
 - id: 71-75-shelton-street
   name: 71–75 Shelton Street
   status: candidate
@@ -4365,6 +4626,12 @@ venues:
   seen: 1
   sources:
   - Primary Times East London
+- id: ai-exchange
+  name: AI.Exchange
+  status: candidate
+  seen: 1
+  sources:
+  - Kings Cross
 - id: amersham-arms
   name: Amersham Arms
   status: candidate
@@ -4377,6 +4644,12 @@ venues:
   seen: 1
   sources:
   - Polish Social and Cultural Association (POSK)
+- id: auditorium
+  name: Auditorium
+  status: candidate
+  seen: 1
+  sources:
+  - Royal Albert Hall KURIOS
 - id: avenue-conference-and-events
   name: Avenue Conference and Events
   status: candidate
@@ -4403,6 +4676,26 @@ venues:
   seen: 1
   sources:
   - Primary Times West London
+- id: botanical-boys
+  name: Botanical Boys
+  status: candidate
+  seen: 1
+  sources:
+  - Kings Cross
+- id: brick-lane-music-hall
+  name: Brick Lane Music Hall
+  kind: concert-hall
+  status: candidate
+  seen: 1
+  sources:
+  - Royal Docks
+- id: britannia-village-hall
+  name: Britannia Village Hall
+  kind: concert-hall
+  status: candidate
+  seen: 1
+  sources:
+  - Royal Docks
 - id: broadway-theatre-london
   name: Broadway Theatre
   kind: theatre
@@ -4419,12 +4712,31 @@ venues:
   seen: 1
   sources:
   - Primary Times East London
+- id: cabot-square
+  name: Cabot Square
+  status: candidate
+  seen: 1
+  sources:
+  - Canary Wharf
+- id: canada-square-park
+  name: Canada Square Park
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Canary Wharf
 - id: chiswick-concerts
   name: Chiswick Concerts
   status: candidate
   seen: 1
   sources:
   - St Paul's Church Grove Park
+- id: clipper-bar-and-terrace
+  name: Clipper Bar and Terrace
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
 - id: corfton-road-ealing-and-oaklands-school-hounslow
   name: Corfton Road Ealing and Oaklands School Hounslow
   status: candidate
@@ -4443,25 +4755,73 @@ venues:
   seen: 1
   sources:
   - Primary Times West London
+- id: de-montfort-hall
+  name: De Montfort Hall
+  kind: concert-hall
+  status: candidate
+  seen: 1
+  sources:
+  - Philharmonia Orchestra
+- id: design-district
+  name: Design District
+  kind: area
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
+  near:
+  - design-museum
 - id: devonshire-day-nursery
   name: Devonshire Day Nursery
   status: candidate
   seen: 1
   sources:
   - Primary Times West London
-- id: empress-museum
-  name: Empress Museum
-  kind: museum
+- id: dlr
+  name: DLR
   status: candidate
   seen: 1
   sources:
-  - Primary Times West London
+  - Royal Docks
+- id: doubletree-by-hilton-london-greenwich
+  name: DoubleTree by Hilton London Greenwich
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
+  near:
+  - greenwich-theatre
+- id: dugdale-arts-centre
+  name: Dugdale Arts Centre
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Lee Valley
+- id: electric-winter-at-between-the-bridges
+  name: Electric Winter at Between the Bridges
+  status: candidate
+  seen: 1
+  sources:
+  - South Bank BID
+- id: europe
+  name: Europe
+  status: candidate
+  seen: 1
+  sources:
+  - Academy of St Martin in the Fields
 - id: fabric
   name: Fabric
   status: candidate
   seen: 1
   sources:
   - Big Fish Little Fish
+- id: fishers-green
+  name: Fishers Green
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Lee Valley
 - id: forty-hall
   name: Forty Hall
   kind: concert-hall
@@ -4488,6 +4848,14 @@ venues:
   seen: 1
   sources:
   - Polish Social and Cultural Association (POSK)
+- id: greenwich-peninsula
+  name: Greenwich Peninsula
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
+  near:
+  - greenwich-theatre
 - id: guildhall-art-gallery
   name: Guildhall Art Gallery
   kind: gallery
@@ -4524,6 +4892,13 @@ venues:
   - Primary Times East London
   near:
   - oxford-house
+- id: hayward-gallery
+  name: Hayward Gallery
+  kind: gallery
+  status: candidate
+  seen: 1
+  sources:
+  - South Bank BID
 - id: heath-robinson-museum
   name: Heath Robinson Museum
   kind: museum
@@ -4538,6 +4913,14 @@ venues:
   seen: 1
   sources:
   - Primary Times North London
+- id: hillsborough-castle
+  name: Hillsborough Castle
+  status: candidate
+  seen: 1
+  sources:
+  - Historic Royal Palaces
+  near:
+  - the-castle-cinema
 - id: hobbledown-heath
   name: Hobbledown Heath
   kind: park
@@ -4545,26 +4928,86 @@ venues:
   seen: 1
   sources:
   - Primary Times West London
+- id: holland-park-road-and-melbury-road
+  name: Holland Park Road and Melbury Road
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - South Kensington Culture Quarter
 - id: islington-square
   name: Islington Square
   status: candidate
   seen: 1
   sources:
   - Primary Times North London
-- id: kenwood
-  name: Kenwood
+- id: iwm-london
+  name: IWM London
   status: candidate
   seen: 1
   sources:
-  - Primary Times North London
+  - Imperial War Museum London
+- id: john-lewis-and-partners
+  name: John Lewis & Partners
+  status: candidate
+  seen: 1
+  sources:
+  - Canary Wharf
+- id: jubilee-place
+  name: Jubilee Place
+  status: candidate
+  seen: 1
+  sources:
+  - Canary Wharf
   near:
-  - kenwood-house
+  - the-place
+- id: kensington-palace
+  name: Kensington Palace
+  status: candidate
+  seen: 1
+  sources:
+  - Historic Royal Palaces
+  near:
+  - palace-theatre
+- id: kings-place-london
+  name: King's Place
+  status: candidate
+  seen: 1
+  sources:
+  - Orchestra of the Age of Enlightenment
+  near:
+  - the-place
+- id: kings-boulevard
+  name: King’s Boulevard
+  status: candidate
+  seen: 1
+  sources:
+  - Kings Cross
 - id: lakeside-shopping-centre
   name: Lakeside Shopping Centre
   status: candidate
   seen: 1
   sources:
   - Primary Times East London
+- id: lee-valley-velopark
+  name: Lee Valley VeloPark
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Lee Valley
+- id: lichtwarksaal
+  name: Lichtwarksaal
+  status: candidate
+  seen: 1
+  sources:
+  - Academy of St Martin in the Fields
+- id: linbury-theatre
+  name: Linbury Theatre
+  kind: theatre
+  status: candidate
+  seen: 1
+  sources:
+  - Ballet Black
 - id: little-lyric
   name: Little Lyric
   status: candidate
@@ -4573,6 +5016,12 @@ venues:
   - Primary Times West London
   near:
   - lyric-theatre
+- id: lnhs
+  name: LNHS
+  status: candidate
+  seen: 1
+  sources:
+  - Heath Hands
 - id: london-euston-london
   name: London Euston
   status: candidate
@@ -4589,6 +5038,19 @@ venues:
   - Primary Times North London
   near:
   - the-space
+- id: lower-stable-street
+  name: Lower Stable Street
+  status: candidate
+  seen: 1
+  sources:
+  - Kings Cross
+- id: marylebone-cricket-club
+  name: Marylebone Cricket Club
+  kind: venue
+  status: candidate
+  seen: 1
+  sources:
+  - Academy of St Martin in the Fields
 - id: millfield-theatre
   name: Millfield Theatre
   kind: theatre
@@ -4603,12 +5065,32 @@ venues:
   seen: 1
   sources:
   - Science Museum
+- id: new-story-garden
+  name: New Story Garden
+  kind: garden
+  status: candidate
+  seen: 1
+  sources:
+  - Kings Cross
 - id: north-wing
   name: North Wing
   status: candidate
   seen: 1
   sources:
   - The London Society
+- id: painted-hall
+  name: Painted Hall
+  kind: concert-hall
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
+- id: pitch
+  name: Pitch
+  status: candidate
+  seen: 1
+  sources:
+  - Canary Wharf
 - id: pokemon-space-shop
   name: Pokémon Space Shop
   status: candidate
@@ -4618,6 +5100,15 @@ venues:
   near:
   - the-space
 - id: queens-park
+  name: Queen's Park
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Heath Hands
+  near:
+  - queen-elizabeth-olympic-park
+- id: queens-park-london
   name: Queens Park
   kind: park
   status: candidate
@@ -4631,6 +5122,13 @@ venues:
   seen: 1
   sources:
   - Primary Times West London
+- id: river-lee-country-park
+  name: River Lee Country Park
+  kind: park
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Lee Valley
 - id: roald-dahl-museum
   name: Roald Dahl Museum
   kind: museum
@@ -4638,12 +5136,52 @@ venues:
   seen: 1
   sources:
   - Primary Times West London
+- id: rosas-thai
+  name: Rosa's Thai
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
+- id: royal-museums-greenwich
+  name: Royal Museums Greenwich
+  kind: museum
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
+  near:
+  - greenwich-theatre
+- id: royal-obeservatory-greenwich
+  name: Royal Obeservatory Greenwich
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
+  near:
+  - greenwich-theatre
 - id: sala-or-ow
   name: Sala Orłów
   status: candidate
   seen: 1
   sources:
   - Polish Social and Cultural Association (POSK)
+- id: sea-life-london-aquarium
+  name: SEA LIFE London Aquarium
+  status: candidate
+  seen: 1
+  sources:
+  - South Bank BID
+- id: serpentine-south-gallery
+  name: Serpentine South Gallery
+  kind: gallery
+  status: candidate
+  seen: 1
+  sources:
+  - South Kensington Culture Quarter
+  near:
+  - serpentine-galleries
+  - south-london-gallery
+  - south-london-theatre
 - id: sir-james-hawkey-hall
   name: Sir James Hawkey Hall
   kind: concert-hall
@@ -4651,15 +5189,15 @@ venues:
   seen: 1
   sources:
   - Primary Times East London
-- id: soho-theatre-walthamstow
-  name: Soho Theatre Walthamstow
-  kind: theatre
+- id: skipton-town-hall-and-southbank-centre
+  name: Skipton Town Hall & Southbank Centre
+  kind: concert-hall
   status: candidate
   seen: 1
   sources:
-  - Primary Times East London
+  - Aurora Orchestra
   near:
-  - soho-theatre
+  - southbank-centre
 - id: stratford-east
   name: Stratford East
   status: candidate
@@ -4674,12 +5212,24 @@ venues:
   seen: 1
   sources:
   - Primary Times East London
+- id: s-strene-grene
+  name: Søstrene Grene
+  status: candidate
+  seen: 1
+  sources:
+  - Kings Cross
 - id: teatr-posk
   name: Teatr POSK
   status: candidate
   seen: 1
   sources:
   - Polish Social and Cultural Association (POSK)
+- id: tereza-joanne
+  name: Tereza Joanne
+  status: candidate
+  seen: 1
+  sources:
+  - Royal Docks
 - id: the-canal-museum
   name: The Canal Museum
   kind: museum
@@ -4689,12 +5239,72 @@ venues:
   - Primary Times North London
   near:
   - canal-cafe-theatre
+- id: the-cause
+  name: The Cause
+  status: candidate
+  seen: 1
+  sources:
+  - Royal Docks
+- id: the-chapel
+  name: The Chapel
+  kind: church
+  status: candidate
+  seen: 1
+  sources:
+  - Academy of St Martin in the Fields
+- id: the-dial
+  name: The Dial
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
+- id: the-greenwich-tavern
+  name: The Greenwich Tavern
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
+  near:
+  - greenwich-theatre
+- id: the-hall
+  name: the Hall
+  kind: concert-hall
+  status: candidate
+  seen: 1
+  sources:
+  - South Kensington Culture Quarter
 - id: the-liberty-shopping-centre
   name: The Liberty Shopping Centre
   status: candidate
   seen: 1
   sources:
   - Primary Times East London
+- id: the-old-brewery
+  name: The Old Brewery
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
+- id: the-outside-project
+  name: The Outside Project
+  status: candidate
+  seen: 1
+  sources:
+  - Academy of St Martin in the Fields
+- id: the-oystercatcher-greenwich
+  name: The Oystercatcher Greenwich
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
+  near:
+  - greenwich-theatre
+- id: the-paddington-bear-experience
+  name: The Paddington Bear Experience
+  status: candidate
+  seen: 1
+  sources:
+  - South Bank BID
 - id: the-playhouse
   name: The Playhouse
   kind: venue
@@ -4715,12 +5325,33 @@ venues:
   seen: 1
   sources:
   - Primary Times West London
+- id: the-windjammer
+  name: The Windjammer
+  status: candidate
+  seen: 1
+  sources:
+  - Royal Docks
+- id: tower-of-london
+  name: Tower of London
+  status: candidate
+  seen: 1
+  sources:
+  - Historic Royal Palaces
+  near:
+  - all-hallows-by-the-tower
+  - tower-hamlets-arts
 - id: venues-in-brentford
   name: Venues in Brentford
   status: candidate
   seen: 1
   sources:
   - Primary Times West London
+- id: visitor-centre
+  name: Visitor Centre
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Greenwich
 - id: wembley-arena-london
   name: Wembley Arena
   kind: venue
@@ -4737,6 +5368,18 @@ venues:
   seen: 1
   sources:
   - Primary Times West London
+- id: wildlife-discovery-centre
+  name: Wildlife Discovery Centre
+  status: candidate
+  seen: 1
+  sources:
+  - Visit Lee Valley
+- id: witness-for-the-prosecution
+  name: Witness for the Prosecution
+  status: candidate
+  seen: 1
+  sources:
+  - South Bank BID
 - id: wonderlab
   name: Wonderlab
   status: candidate
@@ -4754,6 +5397,14 @@ venues:
   - parks
   sources:
   - Hampstead Heath
+- id: walthamstow-wetlands
+  name: Walthamstow Wetlands
+  kind: park
+  status: dropped
+  seen: 12
+  sources:
+  - London Wildlife Trust
+  - citykids (media)
 - id: jw3
   name: JW3
   status: dropped
@@ -4763,6 +5414,13 @@ venues:
   - Primary Times North London
   - londonist (media)
   - citykids (media)
+- id: lightroom
+  name: Lightroom
+  status: dropped
+  seen: 4
+  sources:
+  - Kings Cross
+  - silverspoon (media)
 - id: warner-bros-studio-tour-london
   name: Warner Bros. Studio Tour London
   status: dropped
@@ -4770,6 +5428,14 @@ venues:
   sources:
   - Visit London Family
   - mummytravels (media)
+- id: capel-manor-gardens
+  name: Capel Manor Gardens
+  kind: garden
+  status: dropped
+  seen: 2
+  sources:
+  - Primary Times North London
+  - Visit Lee Valley
 - id: shepherds-bush-green
   name: Shepherd's Bush Green
   kind: park
@@ -4780,13 +5446,15 @@ venues:
   - Primary Times West London
   near:
   - bush-theatre
-- id: walthamstow-wetlands
-  name: Walthamstow Wetlands
-  kind: park
+- id: shreks-adventure
+  name: Shrek's Adventure
   status: dropped
+  aliases:
+  - Shrek's Adventure! London
   seen: 2
   sources:
-  - citykids (media)
+  - mummytravels (media)
+  - South Bank BID
 - id: beckenham-place-park
   name: Beckenham Place Park
   kind: park
@@ -4808,25 +5476,32 @@ venues:
   seen: 1
   sources:
   - Primary Times London
-- id: capel-manor-gardens
-  name: Capel Manor Gardens
-  kind: garden
-  status: dropped
-  seen: 1
-  sources:
-  - Primary Times North London
 - id: centrale-and-whitgift-shopping-centre
   name: Centrale and Whitgift Shopping Centre
   status: dropped
   seen: 1
   sources:
   - Primary Times London
+- id: charlton-house
+  name: Charlton House
+  status: dropped
+  seen: 1
+  sources:
+  - Visit Greenwich
+  near:
+  - oxford-house
 - id: chessington-world-of-adventures
   name: Chessington World of Adventures
   status: dropped
   seen: 1
   sources:
   - mummytravels (media)
+- id: clipper-lounge-emb
+  name: Clipper Lounge EMB
+  status: dropped
+  seen: 1
+  sources:
+  - Visit Greenwich
 - id: czech-centre-s-bouda-gallery
   name: Czech Centre´s Bouda Gallery
   kind: gallery
@@ -4885,12 +5560,6 @@ venues:
   seen: 1
   sources:
   - Primary Times London
-- id: lightroom
-  name: Lightroom
-  status: dropped
-  seen: 1
-  sources:
-  - silverspoon (media)
 - id: london-bridge-city
   name: London Bridge City
   status: dropped
@@ -4970,12 +5639,6 @@ venues:
   seen: 1
   sources:
   - Primary Times London
-- id: shreks-adventure
-  name: Shrek's Adventure
-  status: dropped
-  seen: 1
-  sources:
-  - mummytravels (media)
 - id: squires-garden-centre-twickenham
   name: Squires Garden Centre Twickenham
   kind: garden

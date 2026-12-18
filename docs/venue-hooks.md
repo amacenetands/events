@@ -1,5 +1,12 @@
 # Venue overrides: `hint:` vs `fix:` vs a hook
 
+Start from the onboarding probe, never a hand-written entry:
+`venv/bin/python3 scripts/probe_discovery.py --onboard "<venue>"` (or `--name/--url/--type` for a new one;
+the add-venue skill). It already decides fetch mode, discover, adapter (js_array/json/spektrix),
+follow_links + detail parser, `adapter.url_sitemap` and `enrich`, and its fix-it notes say which of the
+overrides below a failing check needs. Consent stripping, link recovery, best-URL selection, type-derived
+audience / `must_determine_venue` and the health flags are automatic: never configure them per venue.
+
 Pick the first that works:
 
 1. **`hint:`** (sites/<city>.yaml) — the page is fine, the LLM just needs to be told how to read

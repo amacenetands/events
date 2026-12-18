@@ -131,6 +131,14 @@ def _key_rank(e: Event) -> tuple[int, int]:
     return (tier, int(not _name_own(e.source, e.venue)))
 
 
+def merged_key_url(win: Event, lose: Event, generic: set[str] | None = None) -> str:
+    """URL of the row kept on an event_key collision: the winner's, unless it is generic (listing,
+    site root, shared by several titles) or names another event and the dropped row has a better
+    one (src/normalize/event_url.py)."""
+    from .normalize.event_url import pick_url
+    return pick_url([(win.url, 0), (lose.url, 1)], win.title, win.venue, generic) or win.url
+
+
 def save_crawl(city: str, events: list[Event], tags_by_source: dict[str, list[str]],
                errors: list[str] | None = None, oldest_fetched_at: str | None = None,
                stats: dict | None = None, today: date | None = None) -> str:
@@ -158,6 +166,8 @@ def save_crawl(city: str, events: list[Event], tags_by_source: dict[str, list[st
         # event_key is source-free (title|venue|date|time): an aggregator naming the venue collides
         # with the venue's own row. One row per key; the venue's own source wins over others.
         from .cluster import family_audience
+        from .normalize.event_url import generic_keys
+        gen = generic_keys(events)
         best: dict[str, Event] = {}
         for e in events:
             k = e.event_key()
@@ -165,8 +175,14 @@ def save_crawl(city: str, events: list[Event], tags_by_source: dict[str, list[st
                 best[k] = e
                 continue
             win, lose = (e, best[k]) if _key_rank(e) < _key_rank(best[k]) else (best[k], e)
+            upd = {}
             fam = family_audience(win, [lose])     # keep the dropped row's kids/family signal
-            best[k] = win.model_copy(update={"audience": fam}) if fam else win
+            if fam:
+                upd["audience"] = fam
+            u = merged_key_url(win, lose, gen)     # the dropped row's event page beats a listing link
+            if u != win.url:
+                upd["url"] = u
+            best[k] = win.model_copy(update=upd) if upd else win
         for k, e in best.items():
             prev = _conn.execute("SELECT source, event_json FROM events WHERE city=? AND event_key=?",
                                  (city, k)).fetchone()

@@ -16,7 +16,7 @@ Rules for the whole run:
 - Touch only `cities.yaml`, `sites/<city>.yaml`, `tests/gold/<slug>/` and, when YAML cannot
   express a fix, `src/venues/<city>_*.py` hooks (docs/venue-hooks.md). Never edit `src/` pipeline code.
   If a step seems to need a code change, stop and report it to the user instead.
-- Network: single-venue fetches only (`--test-site`), max 8 concurrent checks. Run the full crawl once, at step 6.
+- Network: single-venue fetches only (the onboarding probe, `--test-site`), max 8 concurrent checks. Run the full crawl once, at step 6.
 - Bot walls (Cloudflare, Qrator, DDoS-Guard, captcha): never try a bypass. Look for a feed,
   an ICS export, a ticketing platform (Spektrix/Ticketsolve), or an aggregator page instead;
   otherwise `disabled: true` + a `health:` block (below).
@@ -80,40 +80,30 @@ Set `SEED_CONTACT` (a URL or email) to put contact info in the User-Agent (Wikim
 Accept: a reviewed shortlist (aim 40–80) covering concerts, theatre, museums/galleries,
 talks, family. Show it to the user before step 3 if it is under 30 or has no family venues.
 
-## 3. Per venue: entry
+## 3. Per venue: onboarding probe (always; never hand-write an entry)
 
-For each shortlisted venue:
+For each shortlisted venue, find the what's-on/afisha URL from its home page (WebFetch / curl):
+the listing that shows dates on the page itself, in the local language. Then:
+```bash
+venv/bin/python3 scripts/probe_discovery.py --onboard --name "<local name>" --url "<whats-on url>" --type <type> --category-hint <hint> --city <city>
+```
+The probe (add-venue skill, src/onboard.py) picks the cheapest fetch mode with real event content
+(http → browser → chrome; a wall chrome cannot pass = FAIL, never a bypass), verifies pagination /
+load-more, picks the source (Spektrix API > inline js_array/json adapter > JSON-LD > follow_links with a
+sampled detail parser > auto reducer + LLM), runs a test extraction and checks events, dates,
+crawl_date_mass and generic links, then prints `[PASS|WARN|FAIL]` + a ready-to-paste entry.
+Paste it into `sites/<city>.yaml`, add `about:`, apply its fix-it notes (option table: add-venue
+skill). FAIL with no fetch mode → feed / ICS / ticketing platform / aggregator, else `disabled: true`
++ `health:`. Systematic date/time quirks go in `fix:` (`date_order`, `time_default`,
+`range_means_weekly`, `weekly`, `drop_title_re`, `url_pattern`, `collapse`: docs/venue-hooks.md), not in code.
 
-1. Find the what's-on/afisha URL from its home page (WebFetch / curl). Prefer the listing
-   that shows dates on the page itself, in the local language.
-2. Fingerprint the page and get a first fetch/extract guess:
-   ```bash
-   venv/bin/python scripts/validate_venues.py --url "<whats-on url>" --city <city>
-   ```
-   Prints `platform` (Spektrix/Ticketsolve/Eventbrite/DICE via `src/sources/platforms.py`),
-   JSON-LD event count, `<time>` tags, SSR data, RSS/Atom/ICS feeds, bot wall, and a
-   `suggest: fetch=… extract=…`.
-3. Write the entry in `sites/<city>.yaml` (schema: `src/config.py` VenueConfig; see the
-   `add-venue` skill):
-   ```yaml
-   - name: <local name>
-     url: <whats-on url>
-     tags: [family]            # optional, omit if none: family / museums / theatres … (query --venue-tag)
-     category_hint: concert    # theatre|concert|exhibition|lecture|gallery|kids|festival|comedy|other
-     fetch: {mode: browser}    # omit for http; browser when the page is a thin JS shell
-     extract: [jsonld, llm]    # from `suggest`; default [jsonld, adapter, llm]
-     hint: "…"                 # LLM-facing only: where dates/times/prices are, what to skip
-     about: "…"                # human notes, never sent to the LLM
-   ```
-   Feeds: an ICS or RSS feed beats HTML; Spektrix → `extract: [spektrix, jsonld, llm]`.
-4. After each batch:
-   ```bash
-   venv/bin/python -m src.config --check --city <city>
-   venv/bin/python scripts/validate_venues.py --city <city>
-   ```
-   Accept: config check exit 0; no `DEAD` venue left (fix the URL, or `disabled: true` +
-   a `health:` block). `WARN` 403/bot wall → find a feed/platform/aggregator or disable it with a `health:` block.
-   `bad TLS cert` → note it for the human list; the crawler does not skip cert checks.
+After each batch:
+```bash
+venv/bin/python -m src.config --check --city <city>
+venv/bin/python scripts/validate_venues.py --city <city>
+```
+Accept: config check exit 0; no `DEAD` venue left (fix the URL, or `disabled: true` +
+a `health:` block). `bad TLS cert` → note it for the human list; the crawler does not skip cert checks.
 
 ## 4. Per venue: extraction check
 
@@ -123,17 +113,14 @@ venv/bin/python main.py crawl --city <city> --test-site "<venue name>"
 Prints every extracted event (nothing is saved). Accept: events have title, a real date,
 time where the page shows one, a per-event URL where the page links one.
 
-When `auto` gives 0 events or a thin page, propose a cards adapter from the stored page and
-validate it offline before writing it:
+Thin page / 0 events and no adapter from the probe: validate a cards adapter on the stored page
+(the probe stores it) before writing it:
 ```bash
 venv/bin/python scripts/validate_venues.py --city <city> --adapter-check "<venue name>" \
     --adapter '{kind: cards, card: "li.event", title: "h3", date: ".date", time: ".time", link: "a"}'
 ```
 Accept: `OK` (≥ 3 records, ≥ 80% with a parseable date). Only then add the `adapter:` block
 to the venue, and re-run `main.py crawl --city <city> --test-site "<venue name>" --parse-only`.
-Inline JSON blobs: `{kind: json, script: …, path: …, title: …, date: …}` (src/sources/adapters/README.md).
-Systematic date/time quirks go in `fix:` (`date_order`, `time_default`, `range_means_weekly`,
-`weekly`, `drop_title_re`, `url_pattern`, `collapse` for one-row-per-day listings: docs/venue-hooks.md), not in code.
 
 ## 5. Mini gold set (at least 5 venues, up to 10)
 
@@ -157,6 +144,7 @@ when there are none); runs offline; every mismatch understood. Then add each rem
 
 ```bash
 venv/bin/python main.py crawl --city <city>
+venv/bin/python scripts/build_registry.py --city <city>
 venv/bin/python main.py query --city <city> --when next:14 --quiet
 venv/bin/python scripts/validate_venues.py --city <city> --status
 ```

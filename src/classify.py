@@ -61,7 +61,7 @@ _KIDS_T = re.compile(
     r"(?:class(?:es)?|sensory|rhymes?|music|sessions?|club)\s+for\s+(?:babies|toddlers)|"
     r"ages?\s*\d+|age\s*\d+\s*\+|\d+\s*\+\s*yrs?|for \d+\s?(?:-|–|to)\s?\d+s?)(?!\w)", re.I)
 _PRIVATE = re.compile(
-    r"\b(?:gcse|a[- ]levels?|ks[1-5]|key stage [1-5]|cpd|educators?|members['’]? only|private hire|corporate|"
+    r"\b(?:gcse|a[- ]levels?|ks[1-5]|key stage [1-5]|cpd|educators?|members['’]? only|private hire|private (?:guided )?tours?|corporate|"
     r"members['’]? (?:(?:closing|opening|early|exclusive|private|morning|evening|late)\s+)*(?:weekend\s+)?(?:views?|viewings?|previews?|events?|evenings?|mornings?|hours?|tours?)|"
     r"disabled students['’]? allowance|student finance|prospective students|(?:for|to) (?:current )?students only|applicants?['’]? (?:day|event|session)|"
     r"school (?:groups?|parties|trips?|visits?|bookings?)|schools?\s*(?:&|and)\s*colleges?|(?:for|to) schools?|schools? only|"

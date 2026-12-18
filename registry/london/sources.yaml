@@ -1182,6 +1182,10 @@ sources:
   kind: venue_site
   binding: fixed
   venue_id: royal-college-of-music
+- source: Royal College of Music tickets
+  kind: venue_site
+  binding: fixed
+  venue_id: royal-college-of-music
 - source: Royal Court Theatre
   kind: venue_site
   binding: fixed

@@ -18,6 +18,18 @@ from .textutil import DATE_RE, TIME, R3, future_dates, past_only, squash, strip_
 DATEISH_KEY = re.compile(r"(^|_)(start|date|datetime|startdate|start_date|begin|from|when|performance|time|day)s?($|_)|date|start", re.I)
 TITLE_KEY = re.compile(r"^(title|name|headline|label|event_?name|show|production|heading)$", re.I)
 URL_KEY = re.compile(r"(url|link|href|slug|permalink)$", re.I)
+# an image/media field ("image_url", "thumbnailUrl") or asset value is never the event's own link
+_NOT_PAGE_KEY = re.compile(r"image|img|thumb|photo|picture|video|audio|icon|logo|media|avatar|banner|poster", re.I)
+_ASSET_VAL = re.compile(r"\.(?:jpe?g|png|gif|webp|svg|avif|mp4|mp3|pdf|css|js)(?:$|\?)", re.I)
+
+
+def _event_url(o: dict) -> str:
+    """The record's own page: page-link keys (link/url/permalink/href) before slug and ticket links;
+    never an image/media field or an asset."""
+    cands = [(k, v) for k, v in o.items() if URL_KEY.search(k) and isinstance(v, str) and 0 < len(v) < 300
+             and not _NOT_PAGE_KEY.search(k) and not _ASSET_VAL.search(v)]
+    rank = lambda kv: (bool(re.search(r"slug", kv[0], re.I)), bool(re.search(r"ticket|book|buy", kv[0], re.I)))
+    return min(cands, key=rank)[1] if cands else ""
 _RE_JSON_START = re.compile(r'\[\s*\{\s*"|\{\s*"')
 GENERIC_UI = re.compile(r"(book now|buy tickets?|more info|read more|find out more|learn more|sold out|tickets?|view details|book|see more)", re.I)
 STRIP_TAGS = ["script", "style", "svg", "noscript", "iframe"]
@@ -35,7 +47,7 @@ def _walk(o, out: list, depth: int = 0) -> None:
         dates = [v for k, v in o.items() if isinstance(v, str) and not k.startswith("_")
                  and DATEISH_KEY.search(k) and len(v) < 60 and DATE_RE.search(v)]
         if title and dates:
-            url = next((v for k, v in o.items() if URL_KEY.search(k) and isinstance(v, str) and len(v) < 300), "")
+            url = _event_url(o)
             out.append(dict(title=squash(title), date="; ".join(dict.fromkeys(dates)), url=url))
         for v in o.values():
             _walk(v, out, depth + 1)

@@ -2,6 +2,9 @@
   adapter: {kind: json, script: "script#data", js_after: "new Cal(", path: "a.b.*",
             title: title, date: start, time: t, url: url, each: Rows}
 `each`: key of a nested list; one record per row, parent fields addressed as "^Title".
+`url_template`: link for records whose `url` field is empty (a template or a list, first whose
+  fields are all set wins); '{key}' = the record's field, dotted for nested ones
+  ("https://x/tickets-and-events/{^slug}-details", "{^cta.link}").
 Without `script` the page body itself is the JSON document (Squarespace `/events?format=json`:
   adapter: {kind: json, path: "upcoming.*", title: title, date: startDate, url: fullUrl}).
 Epoch values (seconds or milliseconds, e.g. startDate 1797170400727) in the date/time fields become
@@ -64,6 +67,25 @@ class JsonAdapter(Adapter):
         if c.get("each"):          # one record per nested row (a film's Performances): row keys plain,
             flat = [{**{"^" + k: v for k, v in n.items()}, **ch}      # parent keys as "^key"
                     for n in flat if isinstance(n, dict) for ch in n.get(c["each"]) or [] if isinstance(ch, dict)]
+        tpls = c.get("url_template")
+        tpls = [tpls] if isinstance(tpls, str) else [t for t in tpls or [] if isinstance(t, str)]
+
+        def dotted(n: dict, k: str) -> str:
+            v = n.get(k)
+            if v is None and "." in k:
+                v = n
+                for part in k.split("."):
+                    v = v.get(part) if isinstance(v, dict) else None
+            return str(v or "") if not isinstance(v, (dict, list)) else ""
+
+        def url(n: dict) -> str:
+            u = g(n, c.get("url"))
+            for tpl in tpls if not u else []:
+                vals = {k: dotted(n, k) for k in re.findall(r"\{([^{}]+)\}", tpl)}
+                if all(vals.values()):
+                    return re.sub(r"\{([^{}]+)\}", lambda m: vals[m.group(1)], tpl)
+            return u
+
         return [Rec(title=g(n, c["title"]), date=gd(n, c["date"]), time=gd(n, c.get("time")),
-                    url=g(n, c.get("url")), desc=g(n, c.get("desc"))[:160])
+                    url=url(n), desc=g(n, c.get("desc"))[:160])
                 for n in flat if isinstance(n, dict)]

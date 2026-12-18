@@ -16,7 +16,7 @@
   byday: null
   time: null
   price: null
-  url: https://www.merton.ox.ac.uk/events
+  url: https://www.merton.ox.ac.uk/events/organ-recital-david-hill?from=events
   sessions_known: true
   start_known: true
   evidence: 'Organ Recital: David Hill | Saturday 28 November 2026 | Advent Carol Service I 2026'
@@ -27,7 +27,7 @@
   byday: null
   time: null
   price: null
-  url: https://www.merton.ox.ac.uk/events
+  url: https://www.merton.ox.ac.uk/events/advent-carol-service-i-2026?from=events
   sessions_known: true
   start_known: true
   evidence: Advent Carol Service I 2026 | Sunday 29 November 2026 | Advent Carol Service II 2026
@@ -38,7 +38,7 @@
   byday: null
   time: null
   price: null
-  url: https://www.merton.ox.ac.uk/events
+  url: https://www.merton.ox.ac.uk/events/advent-carol-service-ii-2026?from=events
   sessions_known: true
   start_known: true
   evidence: 'Advent Carol Service II 2026 | Thursday 03 December 2026 | Organ Recital: Hugh Rowlands'
@@ -49,7 +49,7 @@
   byday: null
   time: null
   price: null
-  url: https://www.merton.ox.ac.uk/events
+  url: https://www.merton.ox.ac.uk/events/organ-recital-hugh-rowlands?from=events
   sessions_known: true
   start_known: true
   evidence: 'Organ Recital: Hugh Rowlands | Thursday 03 December 2026 | Christmas Carols I 2026'
@@ -60,7 +60,7 @@
   byday: null
   time: null
   price: null
-  url: https://www.merton.ox.ac.uk/events
+  url: https://www.merton.ox.ac.uk/events/christmas-carols-i-2026?from=events
   sessions_known: true
   start_known: true
   evidence: Christmas Carols I 2026 | Saturday 12 December 2026 | Carols by Candlelight 2026
@@ -71,7 +71,7 @@
   byday: null
   time: null
   price: null
-  url: https://www.merton.ox.ac.uk/events
+  url: https://www.merton.ox.ac.uk/events/carols-by-candlelight-2026?from=events
   sessions_known: true
   start_known: true
   evidence: Carols by Candlelight 2026 | Monday 14 December 2026 | Merton Choir Christmas Concert
@@ -82,7 +82,7 @@
   byday: null
   time: null
   price: null
-  url: https://www.merton.ox.ac.uk/events
+  url: https://www.merton.ox.ac.uk/events/merton-society-christmas-concert?from=events
   sessions_known: true
   start_known: true
   evidence: Merton Choir Christmas Concert | Monday 14 December 2026 | A Ceremony of Carols 2026
@@ -93,7 +93,7 @@
   byday: null
   time: null
   price: null
-  url: https://www.merton.ox.ac.uk/events
+  url: https://www.merton.ox.ac.uk/events/a-ceremony-of-carols-2026?from=events
   sessions_known: true
   start_known: true
   evidence: A Ceremony of Carols 2026 | Thursday 17 December 2026 | Christmas Carols II 2026
@@ -104,7 +104,7 @@
   byday: null
   time: null
   price: null
-  url: https://www.merton.ox.ac.uk/events
+  url: https://www.merton.ox.ac.uk/events/christmas-carols-ii-2026?from=events
   sessions_known: true
   start_known: true
   evidence: Christmas Carols II 2026 | Saturday 20 March 2027 | Gaudy for the Years 1984, 1985 & 1986
@@ -115,7 +115,7 @@
   byday: null
   time: null
   price: null
-  url: https://www.merton.ox.ac.uk/events
+  url: https://www.merton.ox.ac.uk/events/gaudy-for-the-years-1984-1985-and-1986?from=events
   sessions_known: true
   start_known: true
   evidence: Gaudy for the Years 1984, 1985 & 1986 | 1 | GET IN TOUCH

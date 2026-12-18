@@ -78,7 +78,9 @@ def _dedup_by_fingerprint(events: list[Event]) -> list[Event]:
     (Name kept for callers; seen-history still uses Event.fingerprint().)
     On a collision the venue's own source wins over an aggregator/media row (events_db._key_rank)."""
     from src.cluster import family_audience
-    from src.events_db import _key_rank
+    from src.events_db import _key_rank, merged_key_url
+    from src.normalize.event_url import generic_keys
+    gen = generic_keys(events)
     best: dict[str, int] = {}
     out: list[Event] = []
     for e in events:
@@ -89,8 +91,14 @@ def _dedup_by_fingerprint(events: list[Event]) -> list[Event]:
             out.append(e)
         else:
             win, lose = (e, out[i]) if _key_rank(e) < _key_rank(out[i]) else (out[i], e)
+            upd = {}
             fam = family_audience(win, [lose])
-            out[i] = win.model_copy(update={"audience": fam}) if fam else win
+            if fam:
+                upd["audience"] = fam
+            u = merged_key_url(win, lose, gen)          # the loser's own event page beats a listing link
+            if u != win.url:
+                upd["url"] = u
+            out[i] = win.model_copy(update=upd) if upd else win
     return out
 
 

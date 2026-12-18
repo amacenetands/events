@@ -110,6 +110,15 @@ venues:
     - '#onetrust-consent-sdk'
     - .onetrust-pc-dark-filter
     - a.c-btn.c-btn--skip-link
+  discover:              # the main listing shows ~2 weeks; the Family filter's pages reach months ahead (Yoto Daily Live, Feb)
+    pages:
+    - url: https://www.southbankcentre.co.uk/whats-on/?artform-filter=family
+    - url: https://www.southbankcentre.co.uk/whats-on/page/2/?artform-filter=family
+    - url: https://www.southbankcentre.co.uk/whats-on/page/3/?artform-filter=family
+    - url: https://www.southbankcentre.co.uk/whats-on/page/4/?artform-filter=family
+    - url: https://www.southbankcentre.co.uk/whats-on/page/5/?artform-filter=family
+    - url: https://www.southbankcentre.co.uk/whats-on/page/6/?artform-filter=family
+    - url: https://www.southbankcentre.co.uk/whats-on/page/7/?artform-filter=family
   health:
     issue: bot_wall
     verdict: watch
@@ -151,7 +160,7 @@ venues:
   type: concert-hall
   category_hint: concert
   fetch:
-    mode: api                # page is behind a Cloudflare challenge; the public Spektrix API is not
+    mode: chrome             # page is behind a Cloudflare challenge (curl 403); real Chrome loads it, its "Find out more" /whats-on/<genre>/<slug>/ cards give per-event links; the public Spektrix API has the events
   about: King's Cross N1 — classical, jazz, world, folk, family concerts. Has lunchtime series.
   health:
     issue: other
@@ -4673,7 +4682,7 @@ venues:
 # london_batch_5.yaml
 - name: Bloomsbury Theatre
   url: https://www.bloomsburytheatre.com/events
-  adapter: {kind: spektrix, client: bloomsburytheatre, domain: system.spektrix.com}   # /events is JS-loaded (0 events from page); Spektrix API has them
+  adapter: {kind: spektrix, client: bloomsburytheatre, domain: system.spektrix.com, event_url: 'https://www.bloomsburytheatre.com/event/{year}/{month}/{slug}', event_url_check: true}   # /events is JS-loaded (0 events from page); Spektrix API has them. Detail pages are /event/<first-perf yyyy/mm>/<slug>, slug not always the title's -> url check drops 404s (no sitemap, no search)
   venue_id: bloomsbury-theatre
   fix:
     drop_title_re: PPI|patient|clinician coders|behaviour change|symposium|plain english|merchandise|accommodation|snack bags
@@ -4689,7 +4698,7 @@ venues:
 - name: Royal Ballet and Opera
   url: https://www.rbo.org.uk/tickets-and-events
   venue_id: royal-opera-house
-  adapter: {kind: json, script: "script:-soup-contains('REACT_QUERY_DEHYDRATED_STATE')", js_after: "__REACT_QUERY_DEHYDRATED_STATE__ = ", path: "queries.*.state.data.events.events", each: performances, title: '^title', date: date, url: '^productionPageUrl', desc: '^carouselDescription'}   # dehydrated react-query state has every performance (date+time) per production
+  adapter: {kind: json, script: "script:-soup-contains('REACT_QUERY_DEHYDRATED_STATE')", js_after: "__REACT_QUERY_DEHYDRATED_STATE__ = ", path: "queries.*.state.data.events.events", each: performances, title: '^title', date: date, url: '^productionPageUrl', url_template: ['{^ctaBehaviour.primaryCtaLink}', 'https://www.rbo.org.uk/tickets-and-events/{^slug}-details'], desc: '^carouselDescription'}   # url_template: tours/teas (event-detail cards) live at /tickets-and-events/<slug>-details, cinema cards link their CTA; dehydrated react-query state has every performance (date+time) per production
   fix:
     drop_title_re: '^Behind the Scenes Tour|^Exhibition Tours|Friends Rehearsals|Thurrock|^Architecture Tour'   # daily tour slots / members rehearsals swamp the listing
   tags:
@@ -4710,7 +4719,7 @@ venues:
   category_hint: concert
   fetch: {mode: chrome}
   discover:
-    pages: [https://www.royalalberthall.com/tickets/]   # whole programme (films in concert, Star Wars weekender, jazz, carols); /whats-on/ is a 404
+    pages: [https://www.royalalberthall.com/tickets/list]   # "Everything" list: whole programme (117 dated vs 40 on /tickets/; probe 2026-12-18); /whats-on/ is a 404
   about: South Kensington concert hall — Cirque du Soleil, classical, Christmas shows, family events
   health:
     issue: bot_wall
@@ -5016,6 +5025,14 @@ venues:
   discover:
     pages: [https://www.rcm.ac.uk/sparks/events]
   about: South Kensington conservatoire; free lunchtime concerts, RCM Sparks family events
+- name: Royal College of Music tickets
+  url: https://www.rcm.ac.uk/events/
+  venue_id: royal-college-of-music
+  adapter: {kind: spektrix, client: royalcollegeofmusic, domain: tickets.rcm.ac.uk, event_url: 'https://www.rcm.ac.uk/events/details/?id={web_instance_id}'}
+  tags: [family, evening]
+  type: conservatoire
+  category_hint: concert
+  about: Second source for RCM - Spektrix feed (124 events, exact dates, own links; inferred event_url verified 2026-12-18). The LLM entry above keeps RCM-listed events at other venues (St Pancras, St Mary Abbots, RAH, Austrian Cultural Forum)
 - name: London Philharmonic Orchestra
   url: https://lpo.org.uk/whats-on/
   tags: [family, evening]

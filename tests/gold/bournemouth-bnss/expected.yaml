@@ -5,7 +5,7 @@
   byday: null
   time: '10:30'
   price: null
-  url: https://bnss.org.uk/events/upcoming-events/
+  url: https://bnss.org.uk/event/mycology-field-trip-2
   sessions_known: true
   start_known: true
   evidence: Mycology Field Trip | 18th November 2026 at 10.30am to 3.00pm approx
@@ -27,7 +27,7 @@
   byday: null
   time: '14:30'
   price: null
-  url: https://bnss.org.uk/events/upcoming-events/
+  url: https://bnss.org.uk/event/talk-hidden-treasures-in-the-bnss-marine-invertebrate-collections
   sessions_known: true
   start_known: true
   evidence: Talk – Hidden Treasures in the BNSS Marine Invertebrate Collections | 21st November 2026 at 2.30pm (in house and zoom)
@@ -38,7 +38,7 @@
   byday: null
   time: '19:30'
   price: null
-  url: https://bnss.org.uk/events/upcoming-events/
+  url: https://bnss.org.uk/event/talk-urban-wildlife
   sessions_known: true
   start_known: true
   evidence: Talk – Urban Wildlife | 24th November 2026 at 7.30pm (zoom only)
@@ -49,7 +49,7 @@
   byday: null
   time: '19:30'
   price: null
-  url: https://bnss.org.uk/events/upcoming-events/
+  url: https://bnss.org.uk/event/talk-joy-to-the-world
   sessions_known: true
   start_known: true
   evidence: Talk – Joy to the World! | 1st December 2026 at 7.30pm (zoom only)
@@ -60,7 +60,7 @@
   byday: null
   time: '19:30'
   price: null
-  url: https://bnss.org.uk/events/upcoming-events/
+  url: https://bnss.org.uk/event/talk-sink-the-rich-why-are-orca-attacking-ships-off-the-iberian-coast
   sessions_known: true
   start_known: true
   evidence: 'Talk – ‘Sink the Rich’: Why Are Orca Attacking Ships Off the Iberian Coast? | 8th December 2026 at 7.30pm (in house and zoom)'
@@ -71,7 +71,7 @@
   byday: null
   time: '14:30'
   price: null
-  url: https://bnss.org.uk/events/upcoming-events/
+  url: https://bnss.org.uk/event/agm-and-assembly-4
   sessions_known: true
   start_known: true
   evidence: AGM and Assembly | 12th December 2026 at 2.30pm (in house and zoom)
@@ -82,7 +82,7 @@
   byday: null
   time: '19:30'
   price: null
-  url: https://bnss.org.uk/events/upcoming-events/
+  url: https://bnss.org.uk/event/talk-the-new-forest-a-landscape-shaped-by-the-ancient-tradition-of-commoning
   sessions_known: true
   start_known: true
   evidence: 'Talk – The New Forest: A Landscape Shaped by the Ancient Tradition of Commoning | 15th December 2026 at 7.30pm (zoom only)'
